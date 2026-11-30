@@ -23,9 +23,9 @@ thonny
 
 # Minecraft side (no Minecraft bundled)
 prismlauncher
-modrinth-app
 openjdk-17-jre-headless
 openjdk-21-jre-headless
+# modrinth-app: installed via Flatpak (see hooks/07-flatpak-modrinth.chroot)
 
 # Parental controls
 timekpr-next

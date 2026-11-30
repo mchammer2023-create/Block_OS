@@ -1,0 +1,31 @@
+#!/bin/bash
+# Set up Flatpak with Flathub and install Modrinth App
+# Runs in chroot during live-build for both Lite and Full editions
+
+set -euo pipefail
+
+echo "Setting up Flatpak and installing Modrinth App..."
+
+# Ensure flatpak is installed (should be from base.list)
+apt-get update
+apt-get install -y flatpak
+
+# Add Flathub remote system-wide (for all users)
+flatpak remote-add --if-not-exists --system flathub https://flathub.org/repo/flathub.flatpakrepo
+
+# Install Modrinth App (Minecraft mod manager) system-wide
+# Modrinth App Flatpak ID: app.modrinth.Modrinth
+flatpak install --system --noninteractive --assumeyes flathub app.modrinth.Modrinth
+
+# Verify installation
+if flatpak list --system | grep -q "app.modrinth.Modrinth"; then
+    echo "Modrinth App installed successfully via Flatpak."
+else
+    echo "WARNING: Modrinth App installation may have failed."
+    exit 1
+fi
+
+# Flatpak installs .desktop files to /var/lib/flatpak/exports/share/applications/
+# which should be in XDG_DATA_DIRS
+
+echo "Flatpak and Modrinth App setup complete."
