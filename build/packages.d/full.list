@@ -1,0 +1,27 @@
+# Full edition packages (target: 4 GB RAM)
+# Includes all lite packages plus additional apps
+
+# Inherits all from lite.list (make-iso.sh will concatenate)
+
+# Additional creative apps
+audacity
+kdenlive
+
+# Additional learning apps
+kalzium
+stellarium
+marble
+geogebra
+kiwix
+kiwix-tools
+
+# Coding additions
+# TurboWarp via Flatpak (handled in hooks)
+# Luanti (minetest) - free voxel game
+minetest
+
+# Additional fonts
+fonts-noto-extra
+
+# Documentation
+libreoffice-help-en-us

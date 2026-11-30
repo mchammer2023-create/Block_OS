@@ -1,0 +1,38 @@
+# Lite edition packages (target: 2 GB RAM)
+# Minimal set for older PCs
+
+# Office (lightweight)
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-l10n-de
+libreoffice-help-de
+
+# Creative (lightweight)
+tuxpaint
+kolourpaint
+
+# Learning
+gcompris-qt
+tuxmath
+ktouch
+klavaro
+
+# Coding
+thonny
+
+# Minecraft side (no Minecraft bundled)
+prismlauncher
+modrinth-app
+openjdk-17-jre-headless
+openjdk-21-jre-headless
+
+# Parental controls
+timekpr-next
+
+# System optimization for low RAM
+zram-config
+zram-tools
+
+# Disable snap, use flatpak/apt only
+# snapd is NOT included

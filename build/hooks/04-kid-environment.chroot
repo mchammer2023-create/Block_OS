@@ -1,0 +1,152 @@
+#!/bin/bash
+# Configure kid user environment: no sudo, German locale, autostart settings
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Configuring kid user environment..."
+
+# Ensure kid user has no sudo access (double-check)
+# Remove from all admin groups
+for group in sudo admin wheel; do
+    deluser kid "$group" 2>/dev/null || true
+done
+
+# Create a polkit rule to allow kid to run specific admin actions via authentication agent
+# (not sudo, but pkexec with parent credentials)
+mkdir -p /etc/polkit-1/localauthority/50-local.d
+
+cat > /etc/polkit-1/localauthority/50-local.d/10-blockos-kid.pkla <<'EOF'
+[BlockOS Kid User Restrictions]
+Identity=unix-user:kid
+Action=org.freedesktop.policykit.exec;org.freedesktop.systemtoolsbackends.*;org.freedesktop.upower.*;org.freedesktop.udisks2.*;org.freedesktop.login1.*
+ResultAny=no
+ResultInactive=no
+ResultActive=no
+
+[BlockOS Kid Network Manager]
+Identity=unix-user:kid
+Action=org.freedesktop.NetworkManager.*
+ResultAny=yes
+ResultInactive=yes
+ResultActive=yes
+
+[BlockOS Kid Color Manager]
+Identity=unix-user:kid
+Action=org.freedesktop.color-manager.*
+ResultAny=yes
+ResultInactive=yes
+ResultActive=yes
+EOF
+
+# Configure kid's autostart to disable any screen locking
+mkdir -p /home/kid/.config/autostart
+
+cat > /home/kid/.config/autostart/blockos-disable-locking.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=BlockOS Disable Screen Locking
+Exec=bash -c "xset -dpms; xset s off; xset s noblank; gsettings set org.gnome.desktop.screensaver lock-enabled false 2>/dev/null || true; gsettings set org.gnome.desktop.session idle-delay 0 2>/dev/null || true"
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=LXQt;XFCE;GNOME;
+EOF
+
+# Configure LXQt session settings for kid
+mkdir -p /home/kid/.config/lxqt
+
+cat > /home/kid/.config/lxqt/session.conf <<'EOF'
+[General]
+AutoLoad=true
+AutoSave=true
+
+[Environment]
+XDG_CURRENT_DESKTOP=LXQt
+
+[WindowManager]
+WindowManager=openbox
+
+[KeyboardLayout]
+model=pc105
+layout=de
+variant=
+options=
+
+[LockScreen]
+enable=false
+lockOnSuspend=false
+EOF
+
+# Set ownership
+chown -R kid:kid /home/kid/.config
+
+# Configure default applications for kid
+mkdir -p /home/kid/.config/mimeapps.list
+cat > /home/kid/.config/mimeapps.list <<'EOF'
+[Default Applications]
+text/html=brave-browser.desktop
+x-scheme-handler/http=brave-browser.desktop
+x-scheme-handler/https=brave-browser.desktop
+x-scheme-handler/ftp=brave-browser.desktop
+application/pdf=libreoffice-writer.desktop
+image/png=kolourpaint.desktop
+image/jpeg=kolourpaint.desktop
+EOF
+
+chown kid:kid /home/kid/.config/mimeapps.list
+
+# Disable update-notifier for kid (no admin privileges to install updates)
+mkdir -p /home/kid/.config/autostart
+cat > /home/kid/.config/autostart/update-notifier.desktop <<'EOF'
+[Desktop Entry]
+Hidden=true
+EOF
+
+# Configure GTK settings for German locale
+mkdir -p /home/kid/.config/gtk-3.0
+cat > /home/kid/.config/gtk-3.0/settings.ini <<'EOF'
+[Settings]
+gtk-theme-name=BlockOS
+gtk-icon-theme-name=BlockOS
+gtk-font-name=Noto Sans 10
+gtk-cursor-theme-name=BlockOS
+gtk-cursor-theme-size=24
+gtk-toolbar-style=GTK_TOOLBAR_BOTH
+gtk-toolbar-icon-size=GTK_ICON_SIZE_LARGE
+gtk-button-images=1
+gtk-menu-images=1
+gtk-enable-event-sounds=1
+gtk-enable-input-feedback-sounds=1
+gtk-xft-antialias=1
+gtk-xft-hinting=1
+gtk-xft-hintstyle=hintslight
+gtk-xft-rgba=rgb
+EOF
+
+chown -R kid:kid /home/kid/.config/gtk-3.0
+
+# Configure Qt settings for German locale
+mkdir -p /home/kid/.config/QtProject
+cat > /home/kid/.config/QtProject/qt.conf <<'EOF'
+[Paths]
+Prefix=/usr
+
+[General]
+Locale=de_DE
+EOF
+
+chown -R kid:kid /home/kid/.config/QtProject
+
+# Set up .bashrc for kid with German locale
+cat >> /home/kid/.bashrc <<'EOF'
+
+# BlockOS: Force German locale
+export LANG=de_DE.UTF-8
+export LANGUAGE=de_DE:de
+export LC_ALL=de_DE.UTF-8
+EOF
+
+chown kid:kid /home/kid/.bashrc
+
+echo "Kid environment configuration complete."

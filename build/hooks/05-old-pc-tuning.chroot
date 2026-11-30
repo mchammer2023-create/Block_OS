@@ -1,0 +1,569 @@
+#!/bin/bash
+# Old-PC tuning: zram/zswap, disable unneeded services, no snap, light compositor settings
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Applying old-PC tuning..."
+
+# 1. Configure zram (compressed RAM swap)
+echo "Configuring zram..."
+cat > /etc/systemd/zram-generator.conf <<'EOF'
+[zram0]
+# Use zstd compression (better ratio than lzo, good speed)
+compression-algorithm = zstd
+# Use 50% of RAM for zram, max 2 GB (good for 2-4 GB systems)
+memory-limit = 2147483648
+zram-size = min(ram / 2, 2147483648)
+# No swap priority needed; systemd manages it
+EOF
+
+# Also configure zswap (compressed swap cache in front of disk swap)
+echo "Configuring zswap..."
+cat > /etc/default/zswap <<'EOF'
+# zswap configuration for BlockOS
+# Enabled by default on kernels 3.11+
+# Compressed cache for swap pages before they hit disk
+
+# Use zstd compression (best ratio)
+ZSWAP_COMPRESSOR=zstd
+# Use z3fold allocator (better memory utilization than zbud)
+ZSWAP_ZPOOL=z3fold
+# Accept threshold: only compress pages that compress well (75% = good balance)
+ZSWAP_ACCEPT_THRESHOLD_PERCENT=75
+# Maximum pool size as percent of RAM (20% default, conservative)
+ZSWAP_MAX_POOL_PERCENT=20
+# Same-filled pages (deduplication)
+ZSWAP_SAME_FILLED_PAGES_ENABLED=1
+EOF
+
+# Enable zswap via kernel cmdline (also in GRUB config)
+# This is handled by live-build's --bootappend-live but we ensure it here
+mkdir -p /etc/default/grub.d
+cat > /etc/default/grub.d/99-blockos-zswap.cfg <<'EOF'
+# BlockOS: enable zswap for better memory management on low-RAM systems
+GRUB_CMDLINE_LINUX_DEFAULT="${GRUB_CMDLINE_LINUX_DEFAULT} zswap.enabled=1 zswap.compressor=zstd zswap.zpool=z3fold zswap.max_pool_percent=20 zswap.accept_threshold_percent=75"
+EOF
+
+# 2. Disable unneeded services for faster boot and less RAM usage
+echo "Disabling unneeded services..."
+
+SERVICES_TO_DISABLE=(
+    # Bluetooth (not needed on most old PCs, can be re-enabled by parent)
+    bluetooth.service
+
+    # CUPS printing (optional, can be started on demand)
+    cups.service
+    cups-browsed.service
+
+    # Avahi/mDNS (local network discovery, not critical)
+    avahi-daemon.service
+
+    # ModemManager (not needed on most old PCs)
+    ModemManager.service
+
+    # Whoopsie (Ubuntu error reporting)
+    whoopsie.service
+
+    # Bolt (Thunderbolt device management)
+    bolt.service
+
+    # fwupd (firmware updates - runs periodically, not at boot)
+    fwupd-refresh.service
+
+    # Thermald (thermal management - often not needed on old hardware)
+    thermald.service
+
+    # Kerneloops (kernel crash reporting)
+    kerneloops.service
+
+    # Speech dispatcher (accessibility - optional)
+    speech-dispatcher.service
+
+    # apport (already removed in 03-remove-lockers but ensure)
+    apport.service
+    apport-autoreport.service
+    apport-forward@.service
+
+    # snapd (should not be installed, but disable if present)
+    snapd.service
+    snapd.socket
+    snapd.seeded.service
+)
+
+for svc in "${SERVICES_TO_DISABLE[@]}"; do
+    if systemctl list-unit-files | grep -q "^$svc"; then
+        echo "Disabling $svc..."
+        systemctl disable "$svc" 2>/dev/null || true
+        systemctl mask "$svc" 2>/dev/null || true
+    fi
+done
+
+# 3. Ensure snapd is not installed and cannot be installed
+echo "Blocking snapd..."
+# Create apt preference to prevent snapd installation
+cat > /etc/apt/preferences.d/99-blockos-no-snap <<'EOF'
+Package: snapd
+Pin: release *
+Pin-Priority: -1
+
+Package: *snap*
+Pin: release *
+Pin-Priority: -1
+EOF
+
+# Remove snapd if somehow present
+apt-get remove -y --purge snapd 2>/dev/null || true
+rm -rf /var/snap /snap /var/lib/snapd 2>/dev/null || true
+
+# 4. Light compositor settings (OpenBox + picom for LXQt)
+echo "Configuring light compositor..."
+
+# OpenBox configuration for minimal decorations and no animations
+mkdir -p /etc/xdg/openbox
+cat > /etc/xdg/openbox/rc.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <resistance>
+    <strength>10</strength>
+    <screen_edge_strength>20</screen_edge_strength>
+  </resistance>
+  <focus>
+    <focusNew>yes</focusNew>
+    <followMouse>no</followMouse>
+    <focusLast>yes</focusLast>
+    <underMouse>no</underMouse>
+    <focusDelay>100</focusDelay>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+  <placement>
+    <policy>Smart</policy>
+    <center>yes</center>
+    <monitor>Primary</monitor>
+    <primaryMonitor>1</primaryMonitor>
+  </placement>
+  <theme>
+    <name>BlockOS</name>
+    <titleLayout>NLIMC</titleLayout>
+    <keepBorder>yes</keepBorder>
+    <animateIconify>no</animateIconify>
+    <font place="ActiveWindow">
+      <name>Noto Sans</name>
+      <size>10</size>
+      <weight>Bold</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="InactiveWindow">
+      <name>Noto Sans</name>
+      <size>10</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="MenuHeader">
+      <name>Noto Sans</name>
+      <size>10</size>
+      <weight>Bold</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="MenuItem">
+      <name>Noto Sans</name>
+      <size>10</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="ActiveOnScreenDisplay">
+      <name>Noto Sans</name>
+      <size>10</size>
+      <weight>Bold</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="InactiveOnScreenDisplay">
+      <name>Noto Sans</name>
+      <size>10</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+  </theme>
+  <desktops>
+    <number>1</number>
+    <firstdesk>1</firstdesk>
+    <names/>
+    <popupTime>0</popupTime>
+  </desktops>
+  <resize>
+    <drawContents>yes</drawContents>
+    <popupShow>Nonpixel</popupShow>
+    <popupPosition>Center</popupPosition>
+    <popupFixedPosition>
+      <x>0</x>
+      <y>0</y>
+    </popupFixedPosition>
+  </resize>
+  <margins>
+    <top>0</top>
+    <bottom>0</bottom>
+    <left>0</left>
+    <right>0</right>
+  </margins>
+  <dock>
+    <position>Bottom</position>
+    <floatingX>0</floatingX>
+    <floatingY>0</floatingY>
+    <noStrut>no</noStrut>
+    <stacking>Above</stacking>
+    <direction>Horizontal</direction>
+    <autoHide>no</autoHide>
+    <hideDelay>300</hideDelay>
+    <showDelay>300</showDelay>
+    <moveButton>Middle</moveButton>
+  </dock>
+  <keyboard>
+    <chainQuitKey>C-g</chainQuitKey>
+    <!-- Keybindings for hotbar (handled by hotbar app) -->
+    <keybind key="W-1"><action name="Execute"><command>blockos-hotbar-slot 1</command></action></keybind>
+    <keybind key="W-2"><action name="Execute"><command>blockos-hotbar-slot 2</command></action></keybind>
+    <keybind key="W-3"><action name="Execute"><command>blockos-hotbar-slot 3</command></action></keybind>
+    <keybind key="W-4"><action name="Execute"><command>blockos-hotbar-slot 4</command></action></keybind>
+    <keybind key="W-5"><action name="Execute"><command>blockos-hotbar-slot 5</command></action></keybind>
+    <keybind key="W-6"><action name="Execute"><command>blockos-hotbar-slot 6</command></action></keybind>
+    <keybind key="W-7"><action name="Execute"><command>blockos-hotbar-slot 7</command></action></keybind>
+    <keybind key="W-8"><action name="Execute"><command>blockos-hotbar-slot 8</command></action></keybind>
+    <keybind key="W-9"><action name="Execute"><command>blockos-hotbar-slot 9</command></action></keybind>
+    <keybind key="W-e"><action name="Execute"><command>blockos-hotbar-inventory</command></action></keybind>
+  </keyboard>
+  <mouse>
+    <dragThreshold>8</dragThreshold>
+    <doubleClickTime>200</doubleClickTime>
+    <screenEdgeWarpTime>0</screenEdgeWarpTime>
+    <context name="Frame">
+      <mousebind button="A-Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="A-Left" action="Drag"><action name="Move"/></mousebind>
+      <mousebind button="A-Right" action="Press"><action name="Focus"/><action name="Raise"/><action name="Unshade"/></mousebind>
+      <mousebind button="A-Right" action="Drag"><action name="Resize"/></mousebind>
+      <mousebind button="A-Middle" action="Press"><action name="Lower"/><action name="FocusToBottom"/><action name="Unshade"/></mousebind>
+      <mousebind button="A-Up" action="Click"><action name="DesktopPrevious"/></mousebind>
+      <mousebind button="A-Down" action="Click"><action name="DesktopNext"/></mousebind>
+      <mousebind button="C-A-Left" action="Click"><action name="DesktopPrevious"/></mousebind>
+      <mousebind button="C-A-Right" action="Click"><action name="DesktopNext"/></mousebind>
+      <mousebind button="A-S-Up" action="Click"><action name="SendToDesktopPrevious"/></mousebind>
+      <mousebind button="A-S-Down" action="Click"><action name="SendToDesktopNext"/></mousebind>
+    </context>
+  </mouse>
+  <menu>
+    <file>/var/lib/openbox/debian-menu.xml</file>
+    <file>menu.xml</file>
+    <hideDelay>200</hideDelay>
+    <middle>no</middle>
+    <submenuShowDelay>100</submenuShowDelay>
+    <submenuHideDelay>400</submenuHideDelay>
+    <applicationIcons>yes</applicationIcons>
+    <manageDesktops>no</manageDesktops>
+  </menu>
+  <applications>
+    <application class="blockos-hotbar">
+      <layer>above</layer>
+      <decor>no</decor>
+      <skip_taskbar>yes</skip_taskbar>
+      <skip_pager>yes</skip_pager>
+      <position force="yes">
+        <x>center</x>
+        <y>0</y>
+      </position>
+    </application>
+  </applications>
+</openbox_config>
+EOF
+
+# picom (compositor) configuration - lightweight, no animations for Lite edition
+mkdir -p /etc/xdg/picom.conf
+cat > /etc/xdg/picom.conf <<'EOF'
+# BlockOS picom configuration - lightweight compositor
+# No animations, minimal effects for old PCs
+
+backend = "glx";
+vsync = true;
+
+# No shadows (saves GPU/CPU)
+shadow = false;
+
+# No fading
+fading = false;
+fade-in-step = 1.0;
+fade-out-step = 1.0;
+
+# No transparency effects on inactive windows
+inactive-opacity = 1.0;
+active-opacity = 1.0;
+frame-opacity = 1.0;
+
+# No blur
+blur-background = false;
+blur-background-frame = false;
+
+# Corner radius (slight rounding for block feel)
+corner-radius = 0;
+
+# No dimming
+dimming = 0.0;
+
+# Exclude hotbar from compositor effects
+wintypes:
+{
+  dock = { shadow = false; };
+  panel = { shadow = false; };
+  tooltip = { shadow = false; };
+  notification = { shadow = false; };
+};
+
+# Performance: reduce repaints
+refresh-rate = 60;
+use-damage = true;
+unredir-if-possible = true;
+detect-transient = true;
+detect-client-leader = true;
+
+# GLX backend settings
+glx-no-stencil = true;
+glx-copy-from-front = false;
+glx-use-copysubbuffermesa = true;
+xrender-sync-fence = true;
+EOF
+
+# 5. Systemd-tuned profile for power saving on old hardware
+echo "Configuring systemd-tuned for power saving..."
+mkdir -p /etc/systemd/tuned
+cat > /etc/systemd/tuned/blockos-powersave.conf <<'EOF'
+[Profile]
+summary=BlockOS power saving profile for old hardware
+description=Optimized for older PCs with limited RAM and CPU
+
+[CPUScheduler]
+# Prefer power saving
+policy=powersave
+# Use conservative governor
+governor=conservative
+# Energy performance preference
+energy_perf_preference=power
+
+[Disk]
+# Reduce disk activity
+alpm=min_power
+
+[Sysfs]
+# Reduce writeback
+vm.dirty_writeback_centisecs=1500
+vm.dirty_expire_centisecs=3000
+
+[Service]
+# Disable some services by default
+systemd.services=bluetooth.service;cups.service;avahi-daemon.service
+EOF
+
+# 6. Kernel parameters for low memory (sysctl)
+echo "Configuring kernel parameters for low memory..."
+cat > /etc/sysctl.d/99-blockos-lowmem.conf <<'EOF'
+# BlockOS kernel tuning for low-RAM systems (2-4 GB)
+
+# Swap aggressiveness: start swapping earlier to keep system responsive
+vm.swappiness = 100
+
+# Keep more memory for page cache vs reclaim
+vm.vfs_cache_pressure = 50
+
+# Dirty page handling: write back more frequently to avoid stalls
+vm.dirty_background_ratio = 5
+vm.dirty_ratio = 15
+
+# Overcommit: allow some overcommit but not unlimited
+vm.overcommit_memory = 1
+vm.overcommit_ratio = 50
+
+# Min free kbytes: keep some reserve for allocations
+vm.min_free_kbytes = 65536
+
+# OOM killer: prefer to kill user apps over system
+vm.oom_kill_allocating_task = 1
+
+# Page clustering: read more pages at once
+vm.page-cluster = 3
+
+# Zswap settings (also in kernel cmdline)
+vm.zswap.enabled = 1
+vm.zswap.compressor = zstd
+vm.zswap.zpool = z3fold
+vm.zswap.max_pool_percent = 20
+vm.zswap.accept_threshold_percent = 75
+vm.zswap.same_filled_pages_enabled = 1
+
+# Reduce inotify watches (saves memory)
+fs.inotify.max_user_watches = 524288
+fs.inotify.max_user_instances = 256
+EOF
+
+# 7. LXQt session: disable compositor by default for Lite edition
+# Edition config is already written by make-iso.sh to /etc/blockos/edition.conf
+# Just ensure the directory exists
+mkdir -p /etc/blockos
+
+# 8. Create a systemd service to apply edition-specific settings at boot
+cat > /etc/systemd/system/blockos-edition-apply.service <<'EOF'
+[Unit]
+Description=Apply BlockOS edition-specific settings
+After=graphical.target
+Before=lxqt-session.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/blockos/apply-edition-settings.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target
+EOF
+
+# Create the edition settings script
+mkdir -p /usr/lib/blockos
+cat > /usr/lib/blockos/apply-edition-settings.sh <<'EOF'
+#!/bin/bash
+# Apply edition-specific settings at boot
+# Reads /etc/blockos/edition.conf and configures the session accordingly
+
+set -euo pipefail
+
+EDITION_CONF="/etc/blockos/edition.conf"
+if [[ ! -f "$EDITION_CONF" ]]; then
+    echo "No edition config found, defaulting to lite"
+    EDITION="lite"
+else
+    source "$EDITION_CONF"
+fi
+
+# Apply settings based on edition
+case "$EDITION" in
+    lite)
+        # Disable compositor for Lite edition (saves ~50-100 MB RAM)
+        # LXQt will read this via its config
+        mkdir -p /home/kid/.config/lxqt
+        cat > /home/kid/.config/lxqt/compton.conf <<'COMPTON_EOF'
+[Compositing]
+backend=none
+enabled=false
+COMPTON_EOF
+        chown -R kid:kid /home/kid/.config/lxqt
+        ;;
+    full)
+        # Enable lightweight compositor for Full edition
+        mkdir -p /home/kid/.config/lxqt
+        cat > /home/kid/.config/lxqt/compton.conf <<'COMPTON_EOF'
+[Compositing]
+backend=glx
+enabled=true
+vsync=true
+shadow=false
+fading=false
+inactive-opacity=1.0
+active-opacity=1.0
+frame-opacity=1.0
+corner-radius=0
+detect-transient=true
+detect-client-leader=true
+refresh-rate=60
+use-damage=true
+unredir-if-possible=true
+COMPTON_EOF
+        chown -R kid:kid /home/kid/.config/lxqt
+        ;;
+esac
+
+# Always apply these for both editions
+# Disable LXQt panel for kid (hotbar replaces it)
+mkdir -p /home/kid/.config/lxqt
+cat > /home/kid/.config/lxqt/panel.conf <<'PANEL_EOF'
+[quicklaunch]
+apps\size=0
+
+[taskbar]
+show=true
+
+[systemtray]
+show=true
+
+[clock]
+show=true
+format=HH:mm
+
+[general]
+panelwidth=100
+panelsize=0
+panelsizeunit=0
+PANEL_EOF
+
+chown -R kid:kid /home/kid/.config/lxqt
+
+exit 0
+EOF
+
+chmod +x /usr/lib/blockos/apply-edition-settings.sh
+
+# Enable the service
+systemctl enable blockos-edition-apply.service
+
+# 9. Disable unnecessary kernel modules from loading at boot
+echo "Configuring kernel module blacklist..."
+cat > /etc/modprobe.d/blockos-blacklist.conf <<'EOF'
+# BlockOS: Blacklist modules not needed on typical old PCs
+# Saves boot time and memory
+
+# Bluetooth
+blacklist bluetooth
+blacklist btusb
+blacklist btrtl
+blacklist btintel
+blacklist btbcm
+
+# Thunderbolt
+blacklist thunderbolt
+
+# Firewire (legacy)
+blacklist firewire-core
+blacklist firewire-ohci
+blacklist firewire-sbp2
+
+# PCMCIA (legacy laptops)
+blacklist pcmcia
+blacklist yenta_socket
+
+# Infrared
+blacklist irda
+
+# ISDN
+blacklist isdn
+
+# Amateur radio
+blacklist ax25
+blacklist netrom
+blacklist rose
+
+# CAN bus
+blacklist can
+blacklist can_raw
+blacklist can_bcm
+blacklist vcan
+blacklist slcan
+
+# Rare filesystems
+blacklist cramfs
+blacklist freevxfs
+blacklist jffs2
+blacklist hfs
+blacklist hfsplus
+blacklist udf
+blacklist affs
+blacklist romfs
+blacklist squashfs
+EOF
+
+# 10. Update initramfs to include zram config
+update-initramfs -u -k all 2>/dev/null || true
+
+echo "Old-PC tuning complete."

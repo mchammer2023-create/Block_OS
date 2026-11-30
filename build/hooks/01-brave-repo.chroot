@@ -1,0 +1,27 @@
+#!/bin/bash
+# Add Brave browser official apt repository
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Adding Brave browser repository..."
+
+# Install prerequisites
+apt-get update
+apt-get install -y curl gnupg apt-transport-https
+
+# Add Brave's official GPG key
+curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg \
+    https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+
+# Add Brave repository
+echo "deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg arch=amd64] https://brave-browser-apt-release.s3.brave.com/ stable main" \
+    > /etc/apt/sources.list.d/brave-browser-release.list
+
+# Update package list
+apt-get update
+
+# Install Brave browser
+apt-get install -y brave-browser
+
+echo "Brave browser repository added and browser installed."

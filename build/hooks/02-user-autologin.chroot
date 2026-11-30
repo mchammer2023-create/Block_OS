@@ -1,0 +1,155 @@
+#!/bin/bash
+# Configure user 'kid' with no sudo and permanent autologin
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Configuring user 'kid' and autologin..."
+
+# Ensure kid user exists (live-build creates it with --username kid)
+if ! id "kid" &>/dev/null; then
+    echo "Creating user 'kid'..."
+    useradd -m -s /bin/bash -G video,audio,plugdev,netdev kid
+fi
+
+# Remove kid from sudo group if present (kid must NOT have sudo)
+deluser kid sudo 2>/dev/null || true
+
+# Ensure sudo group exists but kid is not in it
+getent group sudo >/dev/null || groupadd sudo
+
+# Configure LightDM for permanent autologin
+mkdir -p /etc/lightdm/lightdm.conf.d
+
+cat > /etc/lightdm/lightdm.conf.d/50-blockos-autologin.conf <<'EOF'
+[Seat:*]
+# Permanent autologin for kid user - no timeout, no password prompt
+autologin-user=kid
+autologin-user-timeout=0
+autologin-session=lxqt
+
+# Disable screen locking and user switching
+user-session=lxqt
+greeter-session=lightdm-gtk-greeter
+allow-guest=false
+EOF
+
+# Disable LightDM screen locker / idle lock
+cat > /etc/lightdm/lightdm.conf.d/51-blockos-no-lock.conf <<'EOF'
+[Seat:*]
+# Disable any session locking
+session-wrapper=/etc/lightdm/blockos-session-wrapper
+EOF
+
+# Create session wrapper that disables locking
+cat > /etc/lightdm/blockos-session-wrapper <<'EOF'
+#!/bin/bash
+# Session wrapper that disables screen locking for kid user
+# This prevents XScreenSaver, light-locker, etc. from activating
+
+# Disable DPMS and screen blanking
+xset -dpms 2>/dev/null || true
+xset s off 2>/dev/null || true
+xset s noblank 2>/dev/null || true
+
+# Execute the actual session
+exec "$@"
+EOF
+
+chmod +x /etc/lightdm/blockos-session-wrapper
+
+# Configure lightdm-gtk-greeter to not show user list (only kid auto-logs in anyway)
+mkdir -p /etc/lightdm
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOF'
+[greeter]
+# Hide user list since we auto-login
+show-user-list=false
+show-clock=true
+clock-format=%H:%M
+background=/usr/share/backgrounds/blockos/lightdm-background.svg
+theme-name=BlockOS
+icon-theme-name=BlockOS
+font-name=Noto Sans 10
+xft-antialias=true
+xft-hintstyle=hintslight
+xft-rgba=rgb
+EOF
+
+# Disable XScreenSaver if installed (prevent it from running)
+mkdir -p /etc/xdg/autostart
+cat > /etc/xdg/autostart/blockos-disable-screensaver.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=BlockOS Disable Screensaver
+Exec=bash -c "xset -dpms; xset s off; xset s noblank"
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=LXQt;
+EOF
+
+# Configure LXQt to disable screen locking and power management
+mkdir -p /etc/xdg/lxqt
+cat > /etc/xdg/lxqt/globalkeyshortcuts.conf <<'EOF'
+[general]
+__user_file_version=1
+EOF
+
+# Disable LXQt power management screen locking
+mkdir -p /etc/xdg/lxqt/powermanagement.conf
+cat > /etc/xdg/lxqt/powermanagement.conf <<'EOF'
+[General]
+lidOnBattery=0
+lidOnAc=0
+idleOnBattery=0
+idleOnAc=0
+lockOnSuspend=false
+lockOnIdle=false
+dpmsEnabled=false
+dpmsStandby=0
+dpmsSuspend=0
+dpmsOff=0
+brightnessControl=true
+EOF
+
+# Configure locale: de_DE.UTF-8 default, en_US.UTF-8 available
+echo "Configuring locales..."
+locale-gen de_DE.UTF-8 en_US.UTF-8
+update-locale LANG=de_DE.UTF-8 LANGUAGE=de_DE:de LC_ALL=de_DE.UTF-8
+
+# Set German keyboard as default
+echo "Configuring keyboard..."
+cat > /etc/default/keyboard <<'EOF'
+# KEYBOARD CONFIGURATION FILE
+XKBMODEL="pc105"
+XKBLAYOUT="de"
+XKBVARIANT=""
+XKBOPTIONS=""
+BACKSPACE="guess"
+EOF
+
+# Set hostname
+echo "blockos" > /etc/hostname
+
+# Update /etc/hosts
+cat > /etc/hosts <<'EOF'
+127.0.0.1	localhost
+127.0.1.1	blockos
+
+# The following lines are desirable for IPv6 capable hosts
+::1		localhost ip6-localhost ip6-loopback
+ff02::1		ip6-allnodes
+ff02::2		ip6-allrouters
+EOF
+
+# Configure console-setup for German keyboard
+cat > /etc/default/console-setup <<'EOF'
+# Console-setup configuration for BlockOS
+CHARMAP="UTF-8"
+CODESET="Lat15"
+FONTFACE="Terminus"
+FONTSIZE="16x32"
+VIDEOMODE=
+EOF
+
+echo "User and autologin configuration complete."

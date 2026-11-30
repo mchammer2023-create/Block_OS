@@ -1,0 +1,50 @@
+#!/bin/bash
+# Remove screen lockers and unwanted packages that conflict with autologin
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Removing screen lockers and unwanted packages..."
+
+# Remove screen lockers and savers that may be pulled as dependencies
+PACKAGES_TO_REMOVE=(
+    light-locker
+    xscreensaver
+    xscreensaver-data
+    xscreensaver-gl
+    gnome-screensaver
+    mate-screensaver
+    cinnamon-screensaver
+    xfce4-screensaver
+    i3lock
+    slock
+    physlock
+    xautolock
+    xtrlock
+)
+
+for pkg in "${PACKAGES_TO_REMOVE[@]}"; do
+    if dpkg -l | grep -q "^ii  $pkg "; then
+        echo "Removing $pkg..."
+        apt-get remove -y --purge "$pkg" || true
+    fi
+done
+
+# Also remove snapd if it somehow got installed
+if dpkg -l | grep -q "^ii  snapd "; then
+    echo "Removing snapd..."
+    apt-get remove -y --purge snapd || true
+    rm -rf /var/snap /snap /var/lib/snapd 2>/dev/null || true
+fi
+
+# Remove apport (crash reporter) to reduce noise
+if dpkg -l | grep -q "^ii  apport "; then
+    echo "Removing apport..."
+    apt-get remove -y --purge apport || true
+fi
+
+# Clean up
+apt-get autoremove -y || true
+apt-get autoclean || true
+
+echo "Screen locker removal complete."

@@ -1,0 +1,104 @@
+# Base packages for BlockOS (both Lite and Full editions)
+# Lubuntu LTS base system
+
+# Core system
+live-boot
+live-config
+live-config-systemd
+lubuntu-default-settings
+lubuntu-desktop
+lxqt
+lightdm
+lightdm-gtk-greeter
+
+# German locale and keyboard
+language-pack-de
+language-pack-de-base
+language-pack-gnome-de
+language-pack-gnome-de-base
+keyboard-configuration
+console-setup
+
+# Essential utilities
+sudo
+curl
+wget
+ca-certificates
+gnupg
+software-properties-common
+apt-transport-https
+flatpak
+flatpak-builder
+
+# File system tools
+ntfs-3g
+exfat-fuse
+exfatprogs
+dosfstools
+
+# Network
+network-manager
+network-manager-gnome
+resolvconf
+
+# Hardware support
+linux-firmware
+intel-microcode
+amd64-microcode
+
+# Compression and archives
+p7zip-full
+unzip
+zip
+tar
+gzip
+bzip2
+xz-utils
+
+# System monitoring
+htop
+iotop
+lshw
+lsb-release
+
+# Audio
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+
+# Printing
+cups
+cups-client
+system-config-printer
+
+# Accessibility
+orca
+onboard
+
+# Time sync
+systemd-timesyncd
+
+# Firmware updates
+fwupd
+
+# BlockOS specific: Brave browser repo key and source will be added in hooks
+# BlockOS specific: timekpr-next will be added in hooks
+
+# Fonts
+fonts-noto
+fonts-noto-color-emoji
+fonts-dejavu-core
+fonts-liberation2
+
+# Essential apps for kids
+# firefox removed - using Brave instead (added via hook)
+# chromium-browser  # We'll use Brave instead
+
+# Language packs for core apps (LibreOffice, Brave, GCompris)
+libreoffice-l10n-de
+libreoffice-help-de
+# Brave browser language packs are included in the browser package
+# GCompris Qt language support
+gcompris-qt
+gcompris-qt-data
