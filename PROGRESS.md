@@ -8,7 +8,7 @@ Details of each task are in PLAN.md.
 - [x] T0.2 Write README.md (German first, English second) and push
 
 ## Phase 1: Base ISO
-- [ ] T1.1 scripts/make-iso.sh (live-build on Lubuntu LTS), package lists in build/packages.d/, scripts/test-qemu.sh
+- [x] T1.1 scripts/make-iso.sh (live-build on Lubuntu LTS), package lists in build/packages.d/, scripts/test-qemu.sh
 - [ ] T1.2 User kid (no sudo), permanent autologin, hostname blockos, de_DE default, German keyboard, language packs
 - [ ] T1.3 Old-PC tuning: zram/zswap, disable unneeded services, no snap, light compositor settings
 - [ ] T1.4 Build flag --edition lite|full
