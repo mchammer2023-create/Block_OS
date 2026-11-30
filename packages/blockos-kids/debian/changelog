@@ -1,0 +1,8 @@
+blockos-kids (1.0.0-1) noble; urgency=medium
+
+  * Initial release of BlockOS Kids metapackage
+  * Lite edition: core apps for 2 GB RAM systems
+  * Full edition: all Lite packages plus additional creative, learning, and coding apps
+  * German locale (de_DE.UTF-8) as default
+
+ -- BlockOS Team <blockos@example.com>  Sat, 30 Nov 2026 00:00:00 +0100

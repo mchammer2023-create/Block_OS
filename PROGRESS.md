@@ -14,7 +14,7 @@ Details of each task are in PLAN.md.
 - [x] T1.4 Build flag --edition lite|full
 
 ## Phase 2: Software
-- [ ] T2.1 Metapackage skeleton blockos-kids (packages/blockos-kids) with Lite and Full dependency lists
+- [x] T2.1 Metapackage skeleton blockos-kids (packages/blockos-kids) with Lite and Full dependency lists
 - [ ] T2.2 Office and creative apps (LibreOffice, Tux Paint, KolourPaint, Audacity, Kdenlive in Full)
 - [ ] T2.3 Learning apps (GCompris, Tux Math, Klavaro, KTouch, Kalzium, Stellarium, Marble, GeoGebra, Kiwix in Full)
 - [ ] T2.4 Coding apps (Thonny, TurboWarp via Flatpak, Luanti)

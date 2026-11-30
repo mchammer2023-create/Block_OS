@@ -1,0 +1,6 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+
+override_dh_gencontrol:
+	dh_gencontrol -- -Vdist:Depends="$(shell dpkg-query -f '${Depends}' -W blockos-kids-lite 2>/dev/null | sed 's/blockos-kids-lite //')"

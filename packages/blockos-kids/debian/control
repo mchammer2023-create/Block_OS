@@ -1,0 +1,73 @@
+Source: blockos-kids
+Section: metapackages
+Priority: optional
+Maintainer: BlockOS Team <blockos@example.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/mchammer2023-create/Block_OS
+
+Package: blockos-kids-lite
+Architecture: all
+Depends: ${misc:Depends},
+ libreoffice-writer,
+ libreoffice-calc,
+ libreoffice-impress,
+ libreoffice-l10n-de,
+ libreoffice-help-de,
+ tuxpaint,
+ kolourpaint,
+ gcompris-qt,
+ tuxmath,
+ ktouch,
+ klavaro,
+ thonny,
+ prismlauncher,
+ modrinth-app,
+ openjdk-17-jre-headless,
+ openjdk-21-jre-headless,
+ timekpr-next,
+ zram-config,
+ zram-tools,
+ brave-browser,
+ flatpak,
+ fonts-noto,
+ fonts-noto-color-emoji,
+ fonts-dejavu-core,
+ fonts-liberation2,
+ gcompris-qt-data,
+ libreoffice-help-en-us
+Description: BlockOS Kids metapackage (Lite edition)
+ BlockOS is a kid-friendly, block/pixel-themed Linux distribution based on
+ Lubuntu LTS for older PCs.
+ .
+ This metapackage installs the Lite edition software selection, targeting
+ systems with 2 GB RAM. It includes office, creative, learning, coding apps,
+ Minecraft launcher tools (Prism Launcher, Modrinth App, OpenJDK), parental
+ controls (timekpr-next), and Brave browser with managed policies.
+ .
+ German locale (de_DE.UTF-8) is the default, with English as a secondary language.
+
+Package: blockos-kids-full
+Architecture: all
+Depends: ${misc:Depends},
+ blockos-kids-lite,
+ audacity,
+ kdenlive,
+ kalzium,
+ stellarium,
+ marble,
+ geogebra,
+ kiwix,
+ kiwix-tools,
+ minetest,
+ fonts-noto-extra
+Description: BlockOS Kids metapackage (Full edition)
+ BlockOS is a kid-friendly, block/pixel-themed Linux distribution based on
+ Lubuntu LTS for older PCs.
+ .
+ This metapackage installs the Full edition software selection, targeting
+ systems with 4 GB RAM. It includes all Lite edition packages plus additional
+ creative apps (Audacity, Kdenlive), learning apps (Kalzium, Stellarium,
+ Marble, GeoGebra, Kiwix), coding additions (Luanti/Minetest), and extra fonts.
+ .
+ German locale (de_DE.UTF-8) is the default, with English as a secondary language.
