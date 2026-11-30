@@ -19,7 +19,7 @@ Details of each task are in PLAN.md.
 - [x] T2.3 Learning apps (GCompris, Tux Math, Klavaro, KTouch, Kalzium, Stellarium, Marble, GeoGebra, Kiwix in Full)
 - [x] T2.4 Coding apps (Thonny, TurboWarp via Flatpak, Luanti)
 - [x] T2.5 Minecraft side: Prism Launcher, Modrinth App, OpenJDK 17+21 (NO Minecraft bundled)
-- [ ] T2.6 Brave from official apt repo, default browser, managed policies, YouTube Kids shortcut, Lite memory flags
+- [x] T2.6 Brave from official apt repo, default browser, managed policies, YouTube Kids shortcut, Lite memory flags
 - [ ] T2.7 Parental: timekpr-next, family-safe DNS, SafeSearch
 
 ## Phase 3: Block look and feel

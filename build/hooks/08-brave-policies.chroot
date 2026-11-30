@@ -1,0 +1,357 @@
+#!/bin/bash
+# Configure Brave browser managed policies for BlockOS
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Configuring Brave browser managed policies..."
+
+# Create Brave policy directory
+mkdir -p /etc/brave/policies/managed
+
+# Read edition to apply edition-specific settings
+EDITION_CONF="/etc/blockos/edition.conf"
+if [[ -f "$EDITION_CONF" ]]; then
+    source "$EDITION_CONF"
+else
+    EDITION="lite"
+fi
+
+# Base policies for both editions (German first, safe for kids)
+cat > /etc/brave/policies/managed/blockos.json <<'EOF'
+{
+    "HomepageLocation": "https://www.youtubekids.com/",
+    "HomepageIsNewTabPage": false,
+    "DefaultSearchProviderEnabled": true,
+    "DefaultSearchProviderName": "DuckDuckGo",
+    "DefaultSearchProviderSearchURL": "https://duckduckgo.com/?q={searchTerms}&kl=de-de",
+    "DefaultSearchProviderSuggestURL": "https://duckduckgo.com/ac/?q={searchTerms}&kl=de-de",
+    "DefaultSearchProviderIconURL": "https://duckduckgo.com/favicon.ico",
+    "DefaultSearchProviderEncodings": ["UTF-8"],
+    "DefaultSearchProviderInstantSearchEnabled": false,
+
+    // SafeSearch and content filtering
+    "ForceGoogleSafeSearch": true,
+    "ForceYouTubeRestrict": 2,
+    "SafeBrowsingProtectionLevel": 2,
+
+    // Block adult content
+    "URLBlocklist": [
+        "*://*.porn*/*",
+        "*://*.xxx/*",
+        "*://*.adult*/*",
+        "*://*.sex*/*",
+        "*://*.erotic*/*",
+        "*://*redtube.com/*",
+        "*://*pornhub.com/*",
+        "*://*xvideos.com/*",
+        "*://*xhamster.com/*",
+        "*://*youporn.com/*",
+        "*://*spankbang.com/*",
+        "*://*xnxx.com/*",
+        "*://*tube8.com/*",
+        "*://*redtube.com/*",
+        "*://*porn.com/*",
+        "*://*hqporner.com/*",
+        "*://*eporner.com/*",
+        "*://*pornhd.com/*",
+        "*://*beeg.com/*",
+        "*://*tnaflix.com/*",
+        "*://*vporn.com/*",
+        "*://*sunporno.com/*",
+        "*://*porntube.com/*",
+        "*://*keezmovies.com/*",
+        "*://*extremetube.com/*",
+        "*://*fapdu.com/*",
+        "*://*empflix.com/*",
+        "*://*cliphunter.com/*",
+        "*://*pornerbros.com/*",
+        "*://*madthumbs.com/*",
+        "*://*theporndude.com/*",
+        "*://*pornmd.com/*",
+        "*://*nudeporn.xxx/*",
+        "*://*xxx.com/*",
+        "*://*adult*/*",
+        "*://*sex*/*"
+    ],
+    "URLAllowlist": [
+        "https://www.youtubekids.com/*",
+        "https://youtubekids.com/*",
+        "https://www.youtube.com/*",
+        "https://duckduckgo.com/*",
+        "https://duckduckgo.com/?q=*",
+        "https://www.google.com/*",
+        "https://www.bing.com/*",
+        "https://www.wikipedia.org/*",
+        "https://de.wikipedia.org/*",
+        "https://en.wikipedia.org/*",
+        "https://www.khanacademy.org/*",
+        "https://de.khanacademy.org/*",
+        "https://scratch.mit.edu/*",
+        "https://code.org/*",
+        "https://www.tynker.com/*",
+        "https://www.modrinth.com/*",
+        "https://prismlauncher.org/*",
+        "https://github.com/*",
+        "https://gitlab.com/*"
+    ],
+
+    // Disable sign-in and sync
+    "SigninAllowed": false,
+    "SyncDisabled": true,
+    "BrowserSignin": 0,
+
+    // Disable private/incognito mode
+    "IncognitoModeAvailability": 1,
+
+    // Block extensions install
+    "ExtensionInstallBlocklist": ["*"],
+    "ExtensionInstallAllowlist": [],
+    "ExtensionInstallForcelist": [],
+    "ExtensionInstallSources": [],
+
+    // German UI
+    "ApplicationLocaleValue": "de",
+
+    // Disable password manager prompts (kids shouldn't manage passwords)
+    "PasswordManagerEnabled": false,
+    "PasswordManagerBlocklist": ["*"],
+
+    // Disable autofill
+    "AutofillEnabled": false,
+    "AutofillAddressEnabled": false,
+    "AutofillCreditCardEnabled": false,
+
+    // Disable translations (keep German)
+    "TranslateEnabled": false,
+
+    // Disable metrics/reporting
+    "MetricsReportingEnabled": false,
+    "CrashReportingEnabled": false,
+
+    // Disable background mode
+    "BackgroundModeEnabled": false,
+
+    // Disable developer tools for kid user
+    "DeveloperToolsAvailability": 2,
+
+    // Disable printing
+    "PrintingEnabled": false,
+
+    // Disable screenshot
+    "ScreenCaptureAllowed": false,
+
+    // Disable web store (kids shouldn't install extensions/themes)
+    "WebStoreEnabled": false,
+
+    // Disable Brave Rewards, News, Wallet, VPN, AI features
+    "BraveRewardsEnabled": false,
+    "BraveNewsEnabled": false,
+    "BraveWalletEnabled": false,
+    "BraveVPNEnabled": false,
+    "BraveAIEnabled": false,
+    "BraveTalkEnabled": false,
+
+    // Privacy settings
+    "BlockThirdPartyCookies": true,
+    "CookiesAllowedForUrls": [],
+    "CookiesBlockedForUrls": ["*"],
+    "DefaultCookiesSetting": 2,
+
+    // Disable JavaScript on non-allowlisted sites (optional, strict)
+    // "DefaultJavaScriptSetting": 2,
+    // "JavaScriptAllowedForUrls": ["https://www.youtubekids.com/*", "https://duckduckgo.com/*"],
+
+    // Disable plugins
+    "PluginsAllowedForUrls": [],
+    "PluginsBlockedForUrls": ["*"],
+
+    // Disable popups
+    "DefaultPopupsSetting": 2,
+
+    // Disable geolocation
+    "DefaultGeolocationSetting": 2,
+
+    // Disable notifications
+    "DefaultNotificationsSetting": 2,
+
+    // Disable microphone/camera
+    "DefaultMediaStreamSetting": 2,
+
+    // Disable automatic downloads
+    "DownloadRestrictions": 3,
+
+    // Force HTTPS
+    "HSTSPolicy": "strict",
+
+    // Certificate transparency
+    "CertificateTransparencyEnforcementDisabled": false,
+
+    // Network prediction
+    "NetworkPredictionEnabled": false,
+
+    // DNS over HTTPS (use family-safe DNS)
+    "DnsOverHttpsMode": "secure",
+    "DnsOverHttpsTemplates": "https://doh.cleanbrowsing.org/doh/family-filter/"
+}
+EOF
+
+# Apply Lite edition specific memory-saving flags
+if [[ "$EDITION" == "lite" ]]; then
+    echo "Applying Lite edition Brave memory optimizations..."
+
+    # Create a Brave flags file for Lite edition
+    mkdir -p /etc/brave/flags
+    cat > /etc/brave/flags/lite-edition.conf <<'EOF'
+# BlockOS Lite edition Brave flags - memory optimizations for 2 GB RAM systems
+
+# Disable Brave features that consume memory
+--disable-brave-rewards
+--disable-brave-news
+--disable-brave-wallet
+--disable-brave-vpn
+--disable-brave-ai
+--disable-brave-talk
+
+# Reduce renderer process limit (default is unbounded)
+--renderer-process-limit=2
+
+# Disable site isolation for memory savings (trade-off: less security)
+# Only for very low memory systems
+--disable-site-isolation-trials
+
+# Reduce GPU memory usage
+--disable-gpu-rasterization
+--disable-gpu-compositing
+--disable-accelerated-2d-canvas
+--disable-accelerated-video-decode
+--use-gl=angle
+--use-angle=swiftshader
+
+# Reduce memory footprint
+--memory-pressure-off
+--max_old_space_size=256
+--js-flags="--max-old-space-size=256"
+
+# Disable background tabs from loading
+--disable-background-timer-throttling
+--disable-backgrounding-occluded-windows
+--disable-renderer-backgrounding
+
+# Disable preloading
+--no-pings
+--disable-prefetch
+--disable-prerender-local-predictor
+
+# Reduce cache sizes
+--disk-cache-size=52428800
+--media-cache-size=26214400
+
+# Disable extensions system entirely (already blocked by policy, but saves init time)
+--disable-extensions
+--disable-plugins
+--disable-default-apps
+
+# Disable sync service
+--disable-sync
+
+# Disable crash reporter
+--disable-breakpad
+
+# Disable metrics
+--disable-metrics
+--disable-metrics-reporting
+
+# Disable component updates
+--disable-component-update
+--disable-component-extensions-with-background-pages
+
+# Reduce process priority
+--low-priority-renderer
+EOF
+
+    # Create a wrapper script that applies these flags
+    cat > /usr/bin/brave-browser-lite <<'EOF'
+#!/bin/bash
+# Brave browser launcher with Lite edition memory flags
+# This wrapper is used for the Lite edition to reduce memory usage
+
+FLAGS_FILE="/etc/brave/flags/lite-edition.conf"
+
+if [[ -f "$FLAGS_FILE" ]]; then
+    # Read flags, ignoring comments and empty lines
+    FLAGS=$(grep -v '^#' "$FLAGS_FILE" | grep -v '^$' | tr '\n' ' ')
+    exec /usr/bin/brave-browser $FLAGS "$@"
+else
+    exec /usr/bin/brave-browser "$@"
+fi
+EOF
+    chmod +x /usr/bin/brave-browser-lite
+
+    # Update the desktop file to use the lite wrapper for the kid user
+    mkdir -p /home/kid/.local/share/applications
+    cat > /home/kid/.local/share/applications/brave-browser.desktop <<'EOF'
+[Desktop Entry]
+Version=1.0
+Name=Brave Browser
+GenericName=Web Browser
+Comment=Access the Internet (Lite edition - memory optimized)
+Exec=brave-browser-lite %U
+Terminal=false
+Type=Application
+Icon=brave-browser
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;application/xml;application/rss+xml;application/rdf+xml;image/gif;image/jpeg;image/png;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;
+StartupNotify=true
+StartupWMClass=Brave-browser
+EOF
+    chown kid:kid /home/kid/.local/share/applications/brave-browser.desktop
+
+else
+    # Full edition - use standard Brave with policies only
+    echo "Full edition: using standard Brave with managed policies only"
+fi
+
+# Create YouTube Kids web app shortcut for both editions
+echo "Creating YouTube Kids shortcut..."
+mkdir -p /home/kid/.local/share/applications
+cat > /home/kid/.local/share/applications/youtube-kids.desktop <<'EOF'
+[Desktop Entry]
+Version=1.0
+Name=YouTube Kids
+GenericName=YouTube Kids
+Comment=Kinderfreundliche Video-Plattform / Kid-friendly video platform
+Exec=brave-browser --app=https://www.youtubekids.com/ --name="YouTube Kids" --class="YouTube Kids"
+Terminal=false
+Type=Application
+Icon=brave-browser
+Categories=AudioVideo;Video;Education;Kids;
+StartupNotify=true
+StartupWMClass=YouTube Kids
+Keywords=YouTube;Kids;Video;Kinder;Video;
+EOF
+chown kid:kid /home/kid/.local/share/applications/youtube-kids.desktop
+
+# Also create a system-wide YouTube Kids shortcut (for all users)
+mkdir -p /usr/share/applications
+cat > /usr/share/applications/youtube-kids.desktop <<'EOF'
+[Desktop Entry]
+Version=1.0
+Name=YouTube Kids
+GenericName=YouTube Kids
+Comment=Kinderfreundliche Video-Plattform / Kid-friendly video platform
+Exec=brave-browser --app=https://www.youtubekids.com/ --name="YouTube Kids" --class="YouTube Kids"
+Terminal=false
+Type=Application
+Icon=brave-browser
+Categories=AudioVideo;Video;Education;Kids;
+StartupNotify=true
+StartupWMClass=YouTube Kids
+Keywords=YouTube;Kids;Video;Kinder;Video;
+EOF
+
+# Ensure the kid user owns their config directories
+chown -R kid:kid /home/kid/.local/share/applications 2>/dev/null || true
+chown -R kid:kid /home/kid/.config 2>/dev/null || true
+
+echo "Brave browser managed policies and YouTube Kids shortcut configured."
