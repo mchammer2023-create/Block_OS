@@ -5,7 +5,7 @@ Details of each task are in PLAN.md.
 
 ## Phase 0: Setup
 - [x] T0.1 Create repo structure, .gitignore (credentials/, *.iso, build/cache/, *.env), LICENSES.md
-- [ ] T0.2 Write README.md (German first, English second) and push
+- [x] T0.2 Write README.md (German first, English second) and push
 
 ## Phase 1: Base ISO
 - [ ] T1.1 scripts/make-iso.sh (live-build on Lubuntu LTS), package lists in build/packages.d/, scripts/test-qemu.sh
