@@ -1,0 +1,32 @@
+#!/bin/bash
+# Set up Flatpak with Flathub and install TurboWarp
+# Runs in chroot during live-build for both Lite and Full editions
+
+set -euo pipefail
+
+echo "Setting up Flatpak and installing TurboWarp..."
+
+# Ensure flatpak is installed (should be from base.list)
+apt-get update
+apt-get install -y flatpak
+
+# Add Flathub remote system-wide (for all users)
+flatpak remote-add --if-not-exists --system flathub https://flathub.org/repo/flathub.flatpakrepo
+
+# Install TurboWarp (Scratch-based coding app) system-wide
+# TurboWarp Flatpak ID: org.turbowarp.TurboWarp
+flatpak install --system --noninteractive --assumeyes flathub org.turbowarp.TurboWarp
+
+# Verify installation
+if flatpak list --system | grep -q "org.turbowarp.TurboWarp"; then
+    echo "TurboWarp installed successfully via Flatpak."
+else
+    echo "WARNING: TurboWarp installation may have failed."
+    exit 1
+fi
+
+# Create a desktop file symlink for easier access (optional, Flatpak should handle this)
+# Flatpak installs .desktop files to /var/lib/flatpak/exports/share/applications/
+# which should be in XDG_DATA_DIRS
+
+echo "Flatpak and TurboWarp setup complete."
