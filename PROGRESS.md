@@ -4,7 +4,7 @@ Rule for the automation loop: do the FIRST line that still has `[ ]`. When done,
 Details of each task are in PLAN.md.
 
 ## Phase 0: Setup
-- [ ] T0.1 Create repo structure, .gitignore (credentials/, *.iso, build/cache/, *.env), LICENSES.md
+- [x] T0.1 Create repo structure, .gitignore (credentials/, *.iso, build/cache/, *.env), LICENSES.md
 - [ ] T0.2 Write README.md (German first, English second) and push
 
 ## Phase 1: Base ISO
