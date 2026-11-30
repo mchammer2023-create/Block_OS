@@ -24,7 +24,7 @@ Details of each task are in PLAN.md.
 
 ## Phase 3: Block look and feel
 - [x] T3.1 branding/palette.json, OFL pixel font, original/CC0 wallpapers, record in LICENSES.md
-- [ ] T3.2 LXQt + Qt theme
+- [x] T3.2 LXQt + Qt theme
 - [ ] T3.3 Pixel icon theme and block cursor theme
 - [ ] T3.4 GRUB theme
 - [ ] T3.5 Plymouth splash (block-building progress bar)

@@ -1,0 +1,661 @@
+#!/bin/bash
+# Install BlockOS theme (LXQt, OpenBox, Qt/QSS, fonts)
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Installing BlockOS theme..."
+
+# ============================================================
+# 1. Install Press Start 2P font
+# ============================================================
+echo "Installing Press Start 2P font..."
+mkdir -p /usr/share/fonts/blockos
+# Font is copied from branding/fonts/ by live-build includes
+# If not present, download it
+if [ ! -f /usr/share/fonts/blockos/PressStart2P-Regular.ttf ]; then
+    wget -q "https://github.com/google/fonts/raw/main/ofl/pressstart2p/PressStart2P-Regular.ttf" \
+        -O /usr/share/fonts/blockos/PressStart2P-Regular.ttf || true
+fi
+chmod 644 /usr/share/fonts/blockos/PressStart2P-Regular.ttf
+fc-cache -f /usr/share/fonts/blockos
+
+# Also install to system font directory for broader availability
+cp /usr/share/fonts/blockos/PressStart2P-Regular.ttf /usr/local/share/fonts/ 2>/dev/null || true
+fc-cache -f
+
+# ============================================================
+# 2. Install LXQt theme
+# ============================================================
+echo "Installing LXQt theme..."
+mkdir -p /usr/share/lxqt/themes/BlockOS
+cp -r /usr/share/blockos-branding/themes/BlockOS/lxqt/* /usr/share/lxqt/themes/BlockOS/ 2>/dev/null || true
+
+# ============================================================
+# 3. Install OpenBox theme
+# ============================================================
+echo "Installing OpenBox theme..."
+mkdir -p /usr/share/themes/BlockOS/openbox-3
+cp -r /usr/share/blockos-branding/themes/BlockOS/openbox-3/* /usr/share/themes/BlockOS/openbox-3/ 2>/dev/null || true
+
+# Also create a GTK theme symlink for GTK apps
+mkdir -p /usr/share/themes/BlockOS/gtk-3.0
+cat > /usr/share/themes/BlockOS/gtk-3.0/gtk.css <<'GTKEOF'
+/* BlockOS GTK3 Theme - Minimal fallback for GTK apps */
+/* Colors from branding/palette.json */
+
+@define-color bg_color #363636;
+@define-color fg_color #FFFFFF;
+@define-color base_color #505050;
+@define-color text_color #FFFFFF;
+@define-color selected_bg_color #5EAB2B;
+@define-color selected_fg_color #FFFFFF;
+@define-color tooltip_bg_color #505050;
+@define-color tooltip_fg_color #FFFFFF;
+@define-color border_color #7A7A7A;
+
+* {
+    font-family: "Press Start 2P", "Noto Sans", sans-serif;
+    font-size: 10pt;
+}
+
+window, dialog, panel {
+    background-color: @bg_color;
+    color: @fg_color;
+}
+
+button {
+    background-color: @base_color;
+    color: @fg_color;
+    border: 1px solid @border_color;
+    border-radius: 4px;
+    padding: 6px 12px;
+}
+
+button:hover {
+    background-color: #7A7A7A;
+    border-color: #A0A0A0;
+}
+
+button:active {
+    background-color: @selected_bg_color;
+    border-color: @selected_bg_color;
+}
+
+button:disabled {
+    background-color: #363636;
+    color: #999999;
+    border-color: #505050;
+}
+
+entry, spinbutton, combobox, textview {
+    background-color: @base_color;
+    color: @text_color;
+    border: 1px solid @border_color;
+    border-radius: 4px;
+    padding: 6px 10px;
+}
+
+entry:focus, spinbutton:focus, combobox:focus, textview:focus {
+    border-color: @selected_bg_color;
+}
+
+entry:disabled, spinbutton:disabled, combobox:disabled, textview:disabled {
+    background-color: #363636;
+    color: #999999;
+    border-color: #505050;
+}
+
+scrollbar {
+    background-color: @bg_color;
+}
+
+scrollbar slider {
+    background-color: @border_color;
+    border: 1px solid @base_color;
+    border-radius: 6px;
+    min-width: 12px;
+    min-height: 12px;
+}
+
+scrollbar slider:hover {
+    background-color: #A0A0A0;
+}
+
+scrollbar slider:active {
+    background-color: @selected_bg_color;
+}
+
+progressbar {
+    background-color: @base_color;
+    border: 1px solid @border_color;
+    border-radius: 4px;
+}
+
+progressbar trough {
+    background-color: @selected_bg_color;
+    border-radius: 3px;
+}
+
+scale {
+    background-color: transparent;
+}
+
+scale slider {
+    background-color: @selected_bg_color;
+    border: 1px solid @selected_bg_color;
+    border-radius: 9px;
+    width: 18px;
+    height: 18px;
+}
+
+scale slider:hover {
+    background-color: #7FD13D;
+    border-color: #7FD13D;
+}
+
+notebook tab {
+    background-color: @base_color;
+    color: #CCCCCC;
+    border: 1px solid @border_color;
+    border-bottom: none;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    padding: 6px 12px;
+}
+
+notebook tab:hover {
+    background-color: #7A7A7A;
+    color: @fg_color;
+}
+
+notebook tab:checked {
+    background-color: @bg_color;
+    color: @fg_color;
+    border-color: @border_color;
+}
+
+menu, menubar {
+    background-color: @bg_color;
+    color: @fg_color;
+    border: 1px solid @border_color;
+}
+
+menuitem {
+    padding: 6px 20px;
+}
+
+menuitem:hover {
+    background-color: @selected_bg_color;
+    color: @selected_fg_color;
+}
+
+separator {
+    background-color: @border_color;
+}
+
+tooltip {
+    background-color: @tooltip_bg_color;
+    color: @tooltip_fg_color;
+    border: 1px solid @border_color;
+    border-radius: 4px;
+}
+GTKEOF
+
+# Create GTK2 theme for compatibility
+mkdir -p /usr/share/themes/BlockOS/gtk-2.0
+cat > /usr/share/themes/BlockOS/gtk-2.0/gtkrc <<'GTK2EOF'
+# BlockOS GTK2 Theme
+style "blockos-default" {
+    font_name = "Press Start 2P 10"
+    bg[NORMAL] = "#363636"
+    bg[PRELIGHT] = "#505050"
+    bg[ACTIVE] = "#5EAB2B"
+    bg[SELECTED] = "#5EAB2B"
+    bg[INSENSITIVE] = "#363636"
+    fg[NORMAL] = "#FFFFFF"
+    fg[PRELIGHT] = "#FFFFFF"
+    fg[ACTIVE] = "#FFFFFF"
+    fg[SELECTED] = "#FFFFFF"
+    fg[INSENSITIVE] = "#999999"
+    base[NORMAL] = "#505050"
+    base[PRELIGHT] = "#505050"
+    base[ACTIVE] = "#5EAB2B"
+    base[SELECTED] = "#5EAB2B"
+    base[INSENSITIVE] = "#363636"
+    text[NORMAL] = "#FFFFFF"
+    text[PRELIGHT] = "#FFFFFF"
+    text[ACTIVE] = "#FFFFFF"
+    text[SELECTED] = "#FFFFFF"
+    text[INSENSITIVE] = "#999999"
+}
+
+style "blockos-button" = "blockos-default" {
+    xthickness = 2
+    ythickness = 2
+    engine "pixmap" {
+        image {
+            function = BOX
+            state = NORMAL
+            file = "button-normal.png"
+            stretch = TRUE
+        }
+        image {
+            function = BOX
+            state = PRELIGHT
+            file = "button-prelight.png"
+            stretch = TRUE
+        }
+        image {
+            function = BOX
+            state = ACTIVE
+            file = "button-active.png"
+            stretch = TRUE
+        }
+        image {
+            function = BOX
+            state = INSENSITIVE
+            file = "button-insensitive.png"
+            stretch = TRUE
+        }
+    }
+}
+
+class "GtkWidget" style "blockos-default"
+class "GtkButton" style "blockos-button"
+class "GtkToggleButton" style "blockos-button"
+class "GtkCheckButton" style "blockos-button"
+class "GtkRadioButton" style "blockos-button"
+GTK2EOF
+
+# ============================================================
+# 4. Install Qt theme (QSS)
+# ============================================================
+echo "Installing Qt theme..."
+mkdir -p /usr/share/blockos/qt
+cp /usr/share/blockos-branding/themes/BlockOS/qt/blockos.qss /usr/share/blockos/qt/ 2>/dev/null || true
+cp /usr/share/blockos-branding/themes/BlockOS/qt/qt.conf /usr/share/blockos/qt/ 2>/dev/null || true
+
+# Create a Qt platform theme plugin configuration
+mkdir -p /etc/xdg/QtProject
+cat > /etc/xdg/QtProject/qt.conf <<'QTEOF'
+[Paths]
+Prefix=/usr
+
+[General]
+# Use the BlockOS stylesheet
+StyleSheet=/usr/share/blockos/qt/blockos.qss
+
+# Font
+Font=Press Start 2P,10,-1,5,50,0,0,0,0,0
+
+# Icon theme
+IconTheme=BlockOS
+
+# Cursor
+CursorTheme=BlockOS
+CursorSize=24
+QTEOF
+
+# Also create a profile.d script to set QT_STYLESHEET for all Qt apps
+cat > /etc/profile.d/blockos-qt.sh <<'PROFILEEOF'
+#!/bin/sh
+# BlockOS Qt theme environment
+export QT_STYLESHEET=/usr/share/blockos/qt/blockos.qss
+export QT_QPA_PLATFORMTHEME=lxqt
+export QT_FONT_DPI=96
+export QT_AUTO_SCREEN_SCALE_FACTOR=0
+PROFILEEOF
+chmod +x /etc/profile.d/blockos-qt.sh
+
+# ============================================================
+# 5. Set default LXQt theme for all users
+# ============================================================
+echo "Setting default LXQt theme..."
+mkdir -p /etc/xdg/lxqt
+cat > /etc/xdg/lxqt/lxqt.conf <<'LXQTEOF'
+[General]
+theme=BlockOS
+font=Press Start 2P,10,-1,5,50,0,0,0,0,0
+icon_theme=BlockOS
+cursor_theme=BlockOS
+cursor_size=24
+double_click_interval=400
+single_click=false
+enable_animations=false
+LXQTEOF
+
+# Set default OpenBox theme
+mkdir -p /etc/xdg/openbox
+cat > /etc/xdg/openbox/rc.xml <<'OBXMLEOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <resistance>
+    <strength>10</strength>
+    <screen_edge_strength>20</screen_edge_strength>
+  </resistance>
+  <focus>
+    <focusNew>yes</focusNew>
+    <followMouse>no</followMouse>
+    <focusLast>yes</focusLast>
+    <underMouse>no</underMouse>
+    <focusDelay>200</focusDelay>
+    <raiseOnFocus>yes</raiseOnFocus>
+  </focus>
+  <placement>
+    <policy>Smart</policy>
+    <center>yes</center>
+    <monitor>Primary</monitor>
+    <primaryMonitor>1</primaryMonitor>
+  </placement>
+  <theme>
+    <name>BlockOS</name>
+    <titleLayout>NLIMC</titleLayout>
+    <keepBorder>yes</keepBorder>
+    <animateIconify>yes</animateIconify>
+    <font place="ActiveWindow">
+      <name>Press Start 2P</name>
+      <size>10</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="InactiveWindow">
+      <name>Press Start 2P</name>
+      <size>10</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="MenuHeader">
+      <name>Press Start 2P</name>
+      <size>10</size>
+      <weight>Bold</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="MenuItem">
+      <name>Press Start 2P</name>
+      <size>9</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="OnScreenDisplay">
+      <name>Press Start 2P</name>
+      <size>10</size>
+      <weight>Bold</weight>
+      <slant>Normal</slant>
+    </font>
+  </theme>
+  <desktops>
+    <number>4</number>
+    <firstdesk>1</firstdesk>
+    <names>
+      <name>Desktop 1</name>
+      <name>Desktop 2</name>
+      <name>Desktop 3</name>
+      <name>Desktop 4</name>
+    </names>
+    <popupTime>875</popupTime>
+  </desktops>
+  <resize>
+    <drawContents>yes</drawContents>
+    <popupShow>Nonpixel</popupShow>
+    <popupPosition>Center</popupPosition>
+    <popupFixedPosition>
+      <x>0</x>
+      <y>0</y>
+    </popupFixedPosition>
+  </resize>
+  <margins>
+    <top>0</top>
+    <bottom>0</bottom>
+    <left>0</left>
+    <right>0</right>
+  </margins>
+  <dock>
+    <position>Bottom</position>
+    <floatingX>0</floatingX>
+    <floatingY>0</floatingY>
+    <noStrut>no</noStrut>
+    <stacking>Above</stacking>
+    <direction>Horizontal</direction>
+    <autoHide>no</autoHide>
+    <hideDelay>300</hideDelay>
+    <showDelay>300</showDelay>
+    <moveButton>Middle</moveButton>
+  </dock>
+  <keyboard>
+    <chainQuitKey>C-g</chainQuitKey>
+    <keybind key="A-F4">
+      <action name="Close"/>
+    </keybind>
+    <keybind key="A-Escape">
+      <action name="Lower"/>
+      <action name="FocusToBottom"/>
+      <action name="Unfocus"/>
+    </keybind>
+    <keybind key="A-Tab">
+      <action name="NextWindow"/>
+    </keybind>
+    <keybind key="A-S-Tab">
+      <action name="PreviousWindow"/>
+    </keybind>
+    <keybind key="W-d">
+      <action name="ToggleShowDesktop"/>
+    </keybind>
+  </keyboard>
+  <mouse>
+    <dragThreshold>8</dragThreshold>
+    <doubleClickTime>200</doubleClickTime>
+    <screenEdgeWarpTime>400</screenEdgeWarpTime>
+    <context name="Frame">
+      <mousebind button="A-Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+      <mousebind button="A-Left" action="Click">
+        <action name="Unshade"/>
+      </mousebind>
+      <mousebind button="A-Left" action="Drag">
+        <action name="Move"/>
+      </mousebind>
+      <mousebind button="A-Right" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+      <mousebind button="A-Middle" action="Press">
+        <action name="Lower"/>
+        <action name="FocusToBottom"/>
+        <action name="Unfocus"/>
+      </mousebind>
+      <mousebind button="A-Up" action="Click">
+        <action name="DesktopPrevious"/>
+      </mousebind>
+      <mousebind button="A-Down" action="Click">
+        <action name="DesktopNext"/>
+      </mousebind>
+      <mousebind button="C-A-Up" action="Click">
+        <action name="DesktopPrevious"/>
+      </mousebind>
+      <mousebind button="C-A-Down" action="Click">
+        <action name="DesktopNext"/>
+      </mousebind>
+      <mousebind button="A-S-Up" action="Click">
+        <action name="SendToDesktopPrevious"/>
+      </mousebind>
+      <mousebind button="A-S-Down" action="Click">
+        <action name="SendToDesktopNext"/>
+      </mousebind>
+    </context>
+    <context name="Titlebar">
+      <mousebind button="Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+      <mousebind button="Left" action="Drag">
+        <action name="Move"/>
+      </mousebind>
+      <mousebind button="Left" action="DoubleClick">
+        <action name="ToggleMaximizeFull"/>
+      </mousebind>
+      <mousebind button="Middle" action="Press">
+        <action name="Lower"/>
+        <action name="FocusToBottom"/>
+        <action name="Unfocus"/>
+      </mousebind>
+      <mousebind button="Right" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+        <action name="ShowMenu">
+          <menu>client-menu</menu>
+        </action>
+      </mousebind>
+    </context>
+    <context name="Top">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize">
+          <edge>top</edge>
+        </action>
+      </mousebind>
+    </context>
+    <context name="Left">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize">
+          <edge>left</edge>
+        </action>
+      </mousebind>
+    </context>
+    <context name="Right">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize">
+          <edge>right</edge>
+        </action>
+      </mousebind>
+    </context>
+    <context name="Bottom">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize">
+          <edge>bottom</edge>
+        </action>
+      </mousebind>
+    </context>
+    <context name="BLCorner">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="BRCorner">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="TLCorner">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="TRCorner">
+      <mousebind button="Left" action="Drag">
+        <action name="Resize"/>
+      </mousebind>
+    </context>
+    <context name="Client">
+      <mousebind button="Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+      <mousebind button="Middle" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+      <mousebind button="Right" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+    </context>
+    <context name="Icon">
+      <mousebind button="Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+      <mousebind button="Left" action="Click">
+        <action name="ShowMenu">
+          <menu>client-menu</menu>
+        </action>
+      </mousebind>
+    </context>
+    <context name="AllDesktops">
+      <mousebind button="Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+      <mousebind button="Left" action="Click">
+        <action name="ToggleOmnipresent"/>
+      </mousebind>
+    </context>
+    <context name="Shade">
+      <mousebind button="Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+      <mousebind button="Left" action="Click">
+        <action name="ToggleShade"/>
+      </mousebind>
+    </context>
+  </mouse>
+  <menu>
+    <file>/var/lib/openbox/debian-menu.xml</file>
+    <file>debian-menu.xml</file>
+    <hideDelay>200</hideDelay>
+    <middle>no</middle>
+    <submenuShowDelay>100</submenuShowDelay>
+    <submenuHideDelay>400</submenuHideDelay>
+    <applicationIcons>yes</applicationIcons>
+    <manageDesktops>yes</manageDesktops>
+  </menu>
+  <applications>
+    <application class="*">
+      <decor>yes</decor>
+    </application>
+  </applications>
+</openbox_config>
+OBXMLEOF
+
+# ============================================================
+# 6. Configure LightDM greeter to use BlockOS theme
+# ============================================================
+echo "Configuring LightDM greeter..."
+mkdir -p /etc/lightdm
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'GREETEREOF'
+[greeter]
+# BlockOS themed greeter
+theme-name=BlockOS
+icon-theme-name=BlockOS
+font-name=Press Start 2P 10
+xft-antialias=true
+xft-hintstyle=hintslight
+xft-rgba=rgb
+background=/usr/share/backgrounds/blockos/lightdm-background.svg
+show-user-list=false
+show-clock=true
+clock-format=%H:%M
+position=50%,center
+panel-position=bottom
+default-user-image=#blockos-logo
+GREETEREOF
+
+# ============================================================
+# 7. Set system-wide GTK/Qt environment
+# ============================================================
+cat > /etc/environment.d/90-blockos.conf <<'ENVEOF'
+# BlockOS theme environment
+GTK_THEME=BlockOS
+QT_QPA_PLATFORMTHEME=lxqt
+QT_STYLESHEET=/usr/share/blockos/qt/blockos.qss
+XCURSOR_THEME=BlockOS
+XCURSOR_SIZE=24
+ENVEOF
+
+# ============================================================
+# 8. Update font cache
+# ============================================================
+fc-cache -f -v
+
+echo "BlockOS theme installation complete."
