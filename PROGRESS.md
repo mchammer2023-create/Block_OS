@@ -16,7 +16,7 @@ Details of each task are in PLAN.md.
 ## Phase 2: Software
 - [x] T2.1 Metapackage skeleton blockos-kids (packages/blockos-kids) with Lite and Full dependency lists
 - [x] T2.2 Office and creative apps (LibreOffice, Tux Paint, KolourPaint, Audacity, Kdenlive in Full)
-- [ ] T2.3 Learning apps (GCompris, Tux Math, Klavaro, KTouch, Kalzium, Stellarium, Marble, GeoGebra, Kiwix in Full)
+- [x] T2.3 Learning apps (GCompris, Tux Math, Klavaro, KTouch, Kalzium, Stellarium, Marble, GeoGebra, Kiwix in Full)
 - [ ] T2.4 Coding apps (Thonny, TurboWarp via Flatpak, Luanti)
 - [ ] T2.5 Minecraft side: Prism Launcher, Modrinth App, OpenJDK 17+21 (NO Minecraft bundled)
 - [ ] T2.6 Brave from official apt repo, default browser, managed policies, YouTube Kids shortcut, Lite memory flags
