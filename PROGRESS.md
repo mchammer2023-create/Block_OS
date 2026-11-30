@@ -20,7 +20,7 @@ Details of each task are in PLAN.md.
 - [x] T2.4 Coding apps (Thonny, TurboWarp via Flatpak, Luanti)
 - [x] T2.5 Minecraft side: Prism Launcher, Modrinth App, OpenJDK 17+21 (NO Minecraft bundled)
 - [x] T2.6 Brave from official apt repo, default browser, managed policies, YouTube Kids shortcut, Lite memory flags
-- [ ] T2.7 Parental: timekpr-next, family-safe DNS, SafeSearch
+- [x] T2.7 Parental: timekpr-next, family-safe DNS, SafeSearch
 
 ## Phase 3: Block look and feel
 - [ ] T3.1 branding/palette.json, OFL pixel font, original/CC0 wallpapers, record in LICENSES.md

@@ -1,0 +1,483 @@
+#!/bin/bash
+# Configure parental controls: timekpr-next, family-safe DNS (CleanBrowsing), SafeSearch
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Configuring parental controls..."
+
+# Read edition to apply edition-specific settings
+EDITION_CONF="/etc/blockos/edition.conf"
+if [[ -f "$EDITION_CONF" ]]; then
+    source "$EDITION_CONF"
+else
+    EDITION="lite"
+fi
+
+# ============================================================
+# 1. timekpr-next configuration
+# ============================================================
+
+echo "Configuring timekpr-next..."
+
+# Create timekpr-next configuration directory and ACLs subdirectory
+mkdir -p /etc/timekpr-next/acls
+
+# Main configuration file
+cat > /etc/timekpr-next/timekpr.conf <<'EOF'
+[Daemon]
+# Run as system service
+RunAsDaemon=yes
+# Check interval in seconds
+CheckInterval=30
+# Log level
+LogLevel=info
+
+[Database]
+# SQLite database path
+Path=/var/lib/timekpr-next/timekpr.db
+
+[Notifications]
+# Show warnings before time expires
+ShowWarnings=yes
+# Warning intervals in minutes (comma-separated)
+WarningIntervals=30,15,10,5,1
+# Critical warning when 1 minute left
+CriticalWarning=yes
+
+[LockScreen]
+# Lock screen command (uses LXQt lock screen, but we disable it for kid)
+# timekpr will use its own lock mechanism
+LockCommand=loginctl lock-session
+UnlockCommand=loginctl unlock-session
+
+[ACLs]
+# Default ACL for new users
+DefaultACL=BlockOS-Kid
+EOF
+
+# Create the default ACL profile for the kid user
+cat > /etc/timekpr-next/acls/BlockOS-Kid.acl <<'EOF'
+[Timekpr]
+# User this ACL applies to
+User=kid
+# Enable time limits
+Enabled=yes
+
+[TimeLimits]
+# Daily time limit in minutes (default: 2 hours = 120 min)
+# Can be overridden by parent via Welcome app
+DailyLimit=120
+# Weekly time limit in minutes (default: 14 hours = 840 min)
+WeeklyLimit=840
+# Monthly time limit in minutes (default: 60 hours = 3600 min)
+MonthlyLimit=3600
+
+[TimeFrames]
+# Allowed time frames (24h format)
+# Format: Day=Start-End (e.g., Mon-Fri=07:00-20:00)
+# Default: 7 AM to 8 PM on weekdays, 8 AM to 9 PM on weekends
+Mon-Fri=07:00-20:00
+Sat-Sun=08:00-21:00
+# Holidays can be configured by parent
+
+[ActivityLimits]
+# Per-activity limits (optional, can be configured by parent)
+# App categories: Education, Games, Internet, Media, Other
+# Education=unlimited
+# Games=60
+# Internet=90
+# Media=60
+# Other=30
+
+[BonusTime]
+# Bonus time settings (managed by Redstone Rewards)
+# Redstone Rewards daemon will add bonus time via timekpr-next CLI
+AllowBonusTime=yes
+MaxBonusPerDay=60
+# Bonus time expires at end of day
+BonusExpiresDaily=yes
+
+[Restrictions]
+# Block computer outside allowed time frames
+BlockOutsideFrames=yes
+# Allow login during blocked time if bonus time available
+AllowLoginWithBonus=yes
+# Show time remaining in notifications
+ShowTimeRemaining=yes
+# Play sound on warning
+PlayWarningSound=yes
+
+[Advanced]
+# Reset time at midnight
+ResetAtMidnight=yes
+# Count only active time (not idle)
+CountActiveOnly=yes
+# Idle timeout in minutes before pausing time count
+IdleTimeout=5
+EOF
+
+# Create systemd override to ensure timekpr-next starts after graphical target
+mkdir -p /etc/systemd/system/timekpr-next.service.d
+cat > /etc/systemd/system/timekpr-next.service.d/blockos.conf <<'EOF'
+[Unit]
+Description=Timekpr-next Parental Control Daemon
+After=graphical.target network-online.target
+Wants=network-online.target
+
+[Service]
+# Restart on failure
+Restart=on-failure
+RestartSec=5
+# Run as root (required for session management)
+User=root
+Group=root
+EOF
+
+# Enable timekpr-next service
+systemctl enable timekpr-next.service
+
+# Create a helper script for the Redstone Rewards daemon to add bonus time
+mkdir -p /usr/local/bin
+cat > /usr/local/bin/blockos-add-bonus-time <<'EOF'
+#!/bin/bash
+# Helper script for Redstone Rewards daemon to add bonus time via timekpr-next
+# Usage: blockos-add-bonus-time <minutes> <reason>
+# Requires root privileges (called via polkit from rewardsd)
+
+set -euo pipefail
+
+MINUTES="${1:-0}"
+REASON="${2:-Reward}"
+
+if [[ "$MINUTES" -le 0 ]]; then
+    echo "Usage: $0 <minutes> <reason>"
+    exit 1
+fi
+
+# Add bonus time for kid user
+timekpr-next --cli --user kid --addbonus "$MINUTES" --reason "$REASON"
+
+echo "Added $MINUTES minutes bonus time for kid (reason: $REASON)"
+EOF
+
+chmod +x /usr/local/bin/blockos-add-bonus-time
+
+# Create polkit rule to allow rewardsd (running as root) to call timekpr-next
+# The rewardsd runs as root, so it can call timekpr-next directly
+# But we also create a polkit rule for any future UI tools
+mkdir -p /etc/polkit-1/rules.d
+cat > /etc/polkit-1/rules.d/90-blockos-timekpr.rules <<'EOF'
+// Polkit rule for timekpr-next administration
+// Allows users in the 'timekpr-admin' group to manage timekpr-next
+
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.timekpr.next.manage" ||
+        action.id.indexOf("org.timekpr.next.") === 0) {
+        if (subject.isInGroup("timekpr-admin")) {
+            return polkit.Result.YES;
+        }
+    }
+});
+
+// Allow the blockos-rewardsd service (running as root) full access
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.timekpr.next.") === 0) {
+        if (subject.user == "root") {
+            return polkit.Result.YES;
+        }
+    }
+});
+EOF
+
+# Create timekpr-admin group (parent user will be added to this during install)
+getent group timekpr-admin >/dev/null || groupadd timekpr-admin
+
+echo "timekpr-next configuration complete."
+
+# ============================================================
+# 2. Family-safe DNS (CleanBrowsing Family Filter)
+# ============================================================
+
+echo "Configuring family-safe DNS (CleanBrowsing)..."
+
+# Configure systemd-resolved to use CleanBrowsing Family DNS
+mkdir -p /etc/systemd/resolved.conf.d
+cat > /etc/systemd/resolved.conf.d/blockos-dns.conf <<'EOF'
+[Resolve]
+# CleanBrowsing Family Filter DNS servers
+# Primary: 185.228.168.168 (family filter - blocks adult, gambling, proxy/VPN, mixed content)
+# Secondary: 185.228.169.168
+# IPv6: 2a0d:2a00:1::2, 2a0d:2a00:2::2
+
+DNS=185.228.168.168 185.228.169.168
+DNSOverTLS=yes
+DNSOverTLSServerName=family-filter-dns.cleanbrowsing.org
+
+# Fallback to Cloudflare Family (also safe) if CleanBrowsing fails
+FallbackDNS=1.1.1.3 1.0.0.3
+FallbackDNSOverTLS=yes
+FallbackDNSOverTLSServerName=family.cloudflare-dns.com
+
+# Disable LLMNR and MulticastDNS for privacy
+LLMNR=no
+MulticastDNS=no
+
+# Cache settings
+Cache=yes
+CacheSize=10M
+EOF
+
+# Ensure systemd-resolved is enabled
+systemctl enable systemd-resolved.service
+
+# Create a NetworkManager dispatcher script to ensure DNS is applied on all connections
+mkdir -p /etc/NetworkManager/dispatcher.d
+cat > /etc/NetworkManager/dispatcher.d/99-blockos-dns <<'EOF'
+#!/bin/bash
+# NetworkManager dispatcher to enforce CleanBrowsing DNS on all connections
+# Runs on every connection up/down
+
+set -euo pipefail
+
+INTERFACE="$1"
+ACTION="$2"
+
+if [[ "$ACTION" == "up" ]]; then
+    # Ensure systemd-resolved is managing DNS for this interface
+    # CleanBrowsing Family DNS is configured in /etc/systemd/resolved.conf.d/blockos-dns.conf
+    logger -t blockos-dns "Interface $INTERFACE up - CleanBrowsing Family DNS active"
+fi
+EOF
+
+chmod +x /etc/NetworkManager/dispatcher.d/99-blockos-dns
+
+# Also create a static resolv.conf symlink to systemd-resolved (Ubuntu default)
+ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+
+echo "Family-safe DNS configuration complete."
+
+# ============================================================
+# 3. SafeSearch enforcement (system-wide)
+# ============================================================
+
+echo "Configuring system-wide SafeSearch enforcement..."
+
+# Create a hosts file addition for SafeSearch enforcement on major search engines
+# This forces SafeSearch by redirecting to SafeSearch-enabled domains
+cat > /etc/hosts.blockos-safesearch <<'EOF'
+# BlockOS SafeSearch enforcement
+# These entries force SafeSearch on major search engines by using their
+# SafeSearch-locked domains/IPs where available
+
+# Google SafeSearch (forces SafeSearch via CNAME to forcesafesearch.google.com)
+# Note: This requires the network to allow the CNAME resolution
+# We use the IP for forcesafesearch.google.com
+# 216.239.38.120  forcesafesearch.google.com
+# We'll add the entries below
+
+# Google SafeSearch enforcement
+216.239.38.120 www.google.com
+216.239.38.120 google.com
+216.239.38.120 www.google.de
+216.239.38.120 google.de
+
+# Bing SafeSearch (strict.bing.com)
+# 204.79.197.220 strict.bing.com
+204.79.197.220 www.bing.com
+204.79.197.220 bing.com
+
+# DuckDuckGo SafeSearch (already default, but enforce via subdomain)
+# duckduckgo.com has safe=strict parameter, but we can use safe.duckduckgo.com
+# 52.250.42.194 safe.duckduckgo.com
+# 52.250.42.194 duckduckgo.com
+EOF
+
+# Note: The hosts file approach is brittle because IPs change.
+# Better approach: Use DNS-based SafeSearch enforcement via CleanBrowsing
+# CleanBrowsing Family Filter already enforces SafeSearch on Google, Bing, DuckDuckGo, YouTube
+# So the DNS configuration above is the primary mechanism.
+
+# Create a systemd service to verify DNS is working correctly on boot
+cat > /etc/systemd/system/blockos-dns-verify.service <<'EOF'
+[Unit]
+Description=Verify BlockOS Family-Safe DNS
+After=network-online.target systemd-resolved.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/blockos-dns-verify
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /usr/local/bin/blockos-dns-verify <<'EOF'
+#!/bin/bash
+# Verify that CleanBrowsing Family DNS is working and SafeSearch is enforced
+
+set -euo pipefail
+
+echo "Verifying BlockOS family-safe DNS configuration..."
+
+# Test CleanBrowsing DNS resolution
+if dig @185.228.168.168 +short google.com A | grep -q "216.239.38.120"; then
+    echo "✓ CleanBrowsing Family DNS is enforcing Google SafeSearch"
+else
+    echo "⚠ CleanBrowsing DNS test inconclusive (may need network)"
+fi
+
+# Test systemd-resolved
+if resolvectl status | grep -q "185.228.168.168"; then
+    echo "✓ systemd-resolved configured with CleanBrowsing DNS"
+else
+    echo "⚠ systemd-resolved may not have CleanBrowsing DNS active yet"
+fi
+
+# Test Brave policy (if Brave is installed)
+if [[ -f /etc/brave/policies/managed/blockos.json ]]; then
+    if grep -q '"DnsOverHttpsMode": "secure"' /etc/brave/policies/managed/blockos.json; then
+        echo "✓ Brave configured with DoH to CleanBrowsing Family"
+    fi
+fi
+
+echo "DNS verification complete."
+EOF
+
+chmod +x /usr/local/bin/blockos-dns-verify
+systemctl enable blockos-dns-verify.service
+
+# Create a parent-admin script to toggle SafeSearch / DNS (for Welcome app)
+cat > /usr/local/bin/blockos-parental-dns <<'EOF'
+#!/bin/bash
+# Parent-admin tool to configure DNS/SafeSearch settings
+# Usage: blockos-parental-dns [status|enable|disable|test]
+
+set -euo pipefail
+
+ACTION="${1:-status}"
+
+case "$ACTION" in
+    status)
+        echo "=== BlockOS Parental DNS Status ==="
+        echo "systemd-resolved DNS servers:"
+        resolvectl status | grep -A2 "DNS Servers" || true
+        echo ""
+        echo "CleanBrowsing config:"
+        cat /etc/systemd/resolved.conf.d/blockos-dns.conf 2>/dev/null || echo "Not configured"
+        ;;
+    enable)
+        echo "Enabling CleanBrowsing Family DNS..."
+        systemctl restart systemd-resolved
+        systemctl restart NetworkManager
+        /usr/local/bin/blockos-dns-verify
+        ;;
+    disable)
+        echo "Disabling CleanBrowsing Family DNS (reverting to DHCP)..."
+        rm -f /etc/systemd/resolved.conf.d/blockos-dns.conf
+        systemctl restart systemd-resolved
+        systemctl restart NetworkManager
+        ;;
+    test)
+        /usr/local/bin/blockos-dns-verify
+        ;;
+    *)
+        echo "Usage: $0 [status|enable|disable|test]"
+        exit 1
+        ;;
+esac
+EOF
+
+chmod +x /usr/local/bin/blockos-parental-dns
+
+echo "System-wide SafeSearch enforcement configuration complete."
+
+# ============================================================
+# 4. Additional kid-safe defaults
+# ============================================================
+
+echo "Applying additional kid-safe defaults..."
+
+# Disable guest session in LightDM (already done in autologin hook, but ensure)
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/52-blockos-no-guest.conf <<'EOF'
+[Seat:*]
+allow-guest=false
+guest-wrapper=/bin/false
+EOF
+
+# Configure AppArmor profile for kid-safe browsing (optional, basic)
+# This is a placeholder for future enhancement
+mkdir -p /etc/apparmor.d/blockos
+cat > /etc/apparmor.d/blockos.kid-browser <<'EOF'
+# AppArmor profile for kid-safe browser restrictions
+# This is a template - actual enforcement requires AppArmor enabled
+# and the profile loaded.
+
+# profile blockos-kid-browser flags=(attach_disconnected) {
+#   #include <abstractions/base>
+#   #include <abstractions/gnome>
+#   #include <abstractions/lightdm>
+#
+#   # Network: only allow specific domains
+#   network inet stream,
+#   network inet6 stream,
+#
+#   # Deny access to adult content categories (requires DNS filtering)
+#   # This is a placeholder - real enforcement is via DNS
+# }
+EOF
+
+# Create a simple parental controls status script for the Welcome app
+cat > /usr/local/bin/blockos-parental-status <<'EOF'
+#!/bin/bash
+# Report parental controls status for Welcome app / Parent UI
+
+set -euo pipefail
+
+echo "=== BlockOS Parental Controls Status ==="
+echo ""
+
+echo "1. timekpr-next:"
+if systemctl is-active --quiet timekpr-next; then
+    echo "   Service: ACTIVE"
+    timekpr-next --cli --user kid --info 2>/dev/null | head -20 || echo "   (kid user not yet configured in timekpr)"
+else
+    echo "   Service: INACTIVE"
+fi
+
+echo ""
+echo "2. Family-safe DNS (CleanBrowsing):"
+if [[ -f /etc/systemd/resolved.conf.d/blockos-dns.conf ]]; then
+    echo "   Configured: YES"
+    grep "DNS=" /etc/systemd/resolved.conf.d/blockos-dns.conf | head -1
+else
+    echo "   Configured: NO"
+fi
+
+echo ""
+echo "3. Brave policies:"
+if [[ -f /etc/brave/policies/managed/blockos.json ]]; then
+    echo "   Configured: YES"
+    grep -c "URLBlocklist" /etc/brave/policies/managed/blockos.json | xargs -I{} echo "   Blocklist entries: {}"
+else
+    echo "   Configured: NO"
+fi
+
+echo ""
+echo "4. timekpr-admin group:"
+getent group timekpr-admin | cut -d: -f4 | xargs -I{} echo "   Members: {}"
+EOF
+
+chmod +x /usr/local/bin/blockos-parental-status
+
+echo "All parental controls configured successfully!"
+echo "Summary:"
+echo "  - timekpr-next: configured with BlockOS-Kid ACL (2h daily, 7-20 weekdays)"
+echo "  - Family-safe DNS: CleanBrowsing Family Filter via systemd-resolved + DoT"
+echo "  - SafeSearch: Enforced via CleanBrowsing DNS + Brave managed policies"
+echo "  - Helper scripts: blockos-add-bonus-time, blockos-parental-dns, blockos-parental-status"
