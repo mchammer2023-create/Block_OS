@@ -11,7 +11,7 @@ Details of each task are in PLAN.md.
 - [x] T1.1 scripts/make-iso.sh (live-build on Lubuntu LTS), package lists in build/packages.d/, scripts/test-qemu.sh
 - [x] T1.2 User kid (no sudo), permanent autologin, hostname blockos, de_DE default, German keyboard, language packs
 - [x] T1.3 Old-PC tuning: zram/zswap, disable unneeded services, no snap, light compositor settings
-- [ ] T1.4 Build flag --edition lite|full
+- [x] T1.4 Build flag --edition lite|full
 
 ## Phase 2: Software
 - [ ] T2.1 Metapackage skeleton blockos-kids (packages/blockos-kids) with Lite and Full dependency lists
