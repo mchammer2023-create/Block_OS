@@ -33,7 +33,7 @@ Details of each task are in PLAN.md.
 ## Phase 4: Installer
 - [x] T4.1 Calamares branding (colors, font, logo)
 - [x] T4.2 Calamares config: German default, parent admin account, forced hidden autologin for kid
-- [ ] T4.3 Slideshow with tips (German first, English second)
+- [x] T4.3 Slideshow with tips (German first, English second)
 
 ## Phase 5: Welcome app
 - [ ] T5.1 Welcome app skeleton (PySide6, gettext, German source language)

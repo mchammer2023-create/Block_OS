@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="800" height="600" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Calamares Slide 5: Ready to Install (English) -->
+  <!-- Colors from branding/palette.json -->
+
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD860"/>
+      <stop offset="100%" style="stop-color:#F0C040"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="#363636"/>
+  <pattern id="stonePattern" width="40" height="40" patternUnits="userSpaceOnUse">
+    <rect width="40" height="40" fill="#363636"/>
+    <path d="M0,20 L20,0 L40,20 L20,40 Z" fill="#505050" opacity="0.15"/>
+    <path d="M0,20 L20,40 L20,80 L0,60 Z" fill="#363636" opacity="0.2"/>
+    <path d="M40,20 L20,40 L20,80 L40,60 Z" fill="#505050" opacity="0.15"/>
+  </pattern>
+  <rect width="800" height="600" fill="url(#stonePattern)"/>
+
+  <g transform="translate(400, 300)">
+    <rect x="-300" y="-200" width="600" height="400" fill="#363636" rx="8"/>
+    <rect x="-300" y="-200" width="600" height="10" fill="url(#goldGrad)" rx="8 8 0 0"/>
+    <rect x="-300" y="-200" width="10" height="400" fill="url(#goldGrad)" rx="8 0 0 8"/>
+    <rect x="290" y="-200" width="10" height="400" fill="url(#goldGrad)" rx="0 8 8 0"/>
+    <rect x="-300" y="190" width="600" height="10" fill="#5EAB2B" rx="0 0 8 8"/>
+
+    <text x="0" y="-140" font-family="Press Start 2P" font-size="24" fill="#F0C040" text-anchor="middle" font-weight="bold">READY TO INSTALL</text>
+
+    <text x="0" y="-90" font-family="Press Start 2P" font-size="14" fill="#7FD13D" text-anchor="middle">FINAL STEP</text>
+
+    <!-- Summary -->
+    <g font-family="Press Start 2P" font-size="10" fill="#CCCCCC" text-anchor="middle">
+      <text x="0" y="-30">The following settings will be applied:</text>
+
+      <text x="0" y="10" font-size="9" fill="#999999">🌍 Language: German (Germany)</text>
+      <text x="0" y="30" font-size="9" fill="#999999">⌨️ Keyboard: German (QWERTZ)</text>
+      <text x="0" y="50" font-size="9" fill="#999999">💾 Disk: Use entire disk</text>
+      <text x="0" y="70" font-size="9" fill="#999999">👤 Parent: Admin account with password</text>
+      <text x="0" y="90" font-size="9" fill="#999999">👶 Child: Auto-login (no password)</text>
+    </g>
+
+    <!-- Warning -->
+    <rect x="-250" y="120" width="500" height="60" fill="#E03E3E" opacity="0.2" rx="4"/>
+    <rect x="-248" y="122" width="496" height="56" fill="none" stroke="#E03E3E" stroke-width="2" rx="4"/>
+    <text x="0" y="145" font-family="Press Start 2P" font-size="8" fill="#E03E3E" text-anchor="middle" font-weight="bold">⚠ ALL DATA ON THE DISK WILL BE ERASED!</text>
+    <text x="0" y="165" font-family="Press Start 2P" font-size="7" fill="#F06060" text-anchor="middle">Back up important files to USB first</text>
+
+    <!-- Install button hint -->
+    <text x="0" y="210" font-family="Press Start 2P" font-size="10" fill="#5EAB2B" text-anchor="middle" font-weight="bold">CLICK "INSTALL" TO BEGIN</text>
+
+    <text x="0" y="240" font-family="Press Start 2P" font-size="8" fill="#7A7A7A" text-anchor="middle">Installation takes approx. 10-20 minutes</text>
+  </g>
+
+  <!-- Corner blocks -->
+  <g transform="translate(60, 60)">
+    <rect x="0" y="0" width="48" height="48" fill="#5EAB2B" opacity="0.3"/>
+    <rect x="0" y="0" width="48" height="4" fill="#7FD13D" opacity="0.4"/>
+    <rect x="0" y="4" width="48" height="20" fill="#5EAB2B" opacity="0.2"/>
+    <rect x="0" y="24" width="48" height="24" fill="#8B6B45" opacity="0.2"/>
+  </g>
+  <g transform="translate(692, 60)">
+    <rect x="0" y="0" width="48" height="48" fill="#3ECFCF" opacity="0.3"/>
+    <rect x="0" y="0" width="48" height="4" fill="#60E8E8" opacity="0.4"/>
+    <rect x="0" y="4" width="48" height="20" fill="#3ECFCF" opacity="0.2"/>
+    <rect x="0" y="24" width="48" height="24" fill="#2EAFAF" opacity="0.2"/>
+  </g>
+  <g transform="translate(60, 492)">
+    <rect x="0" y="0" width="48" height="48" fill="#F0C040" opacity="0.3"/>
+    <rect x="0" y="0" width="48" height="4" fill="#FFD860" opacity="0.4"/>
+    <rect x="0" y="4" width="48" height="20" fill="#F0C040" opacity="0.2"/>
+    <rect x="0" y="24" width="48" height="24" fill="#C89C30" opacity="0.2"/>
+  </g>
+  <g transform="translate(692, 492)">
+    <rect x="0" y="0" width="48" height="48" fill="#E03E3E" opacity="0.3"/>
+    <rect x="0" y="0" width="48" height="4" fill="#F06060" opacity="0.4"/>
+    <rect x="0" y="4" width="48" height="20" fill="#E03E3E" opacity="0.2"/>
+    <rect x="0" y="24" width="48" height="24" fill="#B82E2E" opacity="0.2"/>
+  </g>
+</svg>
