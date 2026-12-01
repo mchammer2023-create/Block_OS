@@ -270,6 +270,13 @@ All Calamares theme assets are original BlockOS assets, created in a pixel/block
 - **Author:** BlockOS team
 - **Date added:** 2026-12-01
 
+#### Calamares Module Configurations (German first, simplified for parents)
+- **File paths:** `branding/themes/BlockOS/calamares/modules/*.conf` (8 files: settings, users, locale, keyboard, partition, welcome, summary, install, finished)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
 ## License Types
 
 - **CC0** (Creative Commons Zero): Public domain dedication
