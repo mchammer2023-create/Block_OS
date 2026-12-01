@@ -31,7 +31,7 @@ Details of each task are in PLAN.md.
 - [x] T3.6 Login/greeter theme and original UI sounds
 
 ## Phase 4: Installer
-- [ ] T4.1 Calamares branding (colors, font, logo)
+- [x] T4.1 Calamares branding (colors, font, logo)
 - [ ] T4.2 Calamares config: German default, parent admin account, forced hidden autologin for kid
 - [ ] T4.3 Slideshow with tips (German first, English second)
 
