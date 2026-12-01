@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Shared Emblem - Pixel art two users -->
+  <defs>
+    <linearGradient id="userGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="userOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#228888"/>
+      <stop offset="100%" style="stop-color:#1A6666"/>
+    </linearGradient>
+  </defs>
+  <!-- Left user -->
+  <circle cx="96" cy="96" r="40" fill="url(#userGrad)" stroke="url(#userOutline)" stroke-width="4"/>
+  <path d="M56,180 Q96,120 136,180" fill="url(#userGrad)" stroke="url(#userOutline)" stroke-width="4"/>
+  <!-- Right user -->
+  <circle cx="192" cy="96" r="40" fill="url(#userGrad)" stroke="url(#userOutline)" stroke-width="4"/>
+  <path d="M152,180 Q192,120 232,180" fill="url(#userGrad)" stroke="url(#userOutline)" stroke-width="4"/>
+  <!-- Link between -->
+  <path d="M136,96 L152,96" stroke="#F0C040" stroke-width="6" stroke-linecap="round" stroke-dasharray="8,4"/>
+</svg>

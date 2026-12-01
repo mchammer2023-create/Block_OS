@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Network Offline - Pixel art wifi with slash -->
+  <defs>
+    <linearGradient id="wifiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7A7A7A"/>
+      <stop offset="100%" style="stop-color:#505050"/>
+    </linearGradient>
+    <linearGradient id="wifiOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#363636"/>
+      <stop offset="100%" style="stop-color:#222222"/>
+    </linearGradient>
+    <linearGradient id="slashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E03E3E"/>
+      <stop offset="100%" style="stop-color:#B82E2E"/>
+    </linearGradient>
+  </defs>
+  <!-- Wifi arcs -->
+  <path d="M64,192 Q128,104 192,192" fill="none" stroke="url(#wifiGrad)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M88,192 Q128,144 168,192" fill="none" stroke="url(#wifiGrad)" stroke-width="12" stroke-linecap="round" opacity="0.7"/>
+  <path d="M112,192 Q128,172 144,192" fill="none" stroke="url(#wifiGrad)" stroke-width="12" stroke-linecap="round" opacity="0.5"/>
+  <!-- Center dot -->
+  <circle cx="128" cy="200" r="12" fill="url(#wifiGrad)"/>
+  <!-- Slash -->
+  <line x1="48" y1="48" x2="208" y2="208" stroke="url(#slashGrad)" stroke-width="8" stroke-linecap="round"/>
+</svg>

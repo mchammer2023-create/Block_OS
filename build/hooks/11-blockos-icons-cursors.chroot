@@ -1,0 +1,158 @@
+#!/bin/bash
+# Build BlockOS icon theme (PNGs from SVGs) and cursor theme (X11 cursors from SVGs)
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Building BlockOS icon and cursor themes..."
+
+# Install required tools
+apt-get update -qq
+apt-get install -y -qq librsvg2-bin x11-xcursor-utils > /dev/null
+
+# ============================================================
+# 1. Build Icon Theme - Generate PNGs from SVGs at all sizes
+# ============================================================
+echo "Generating icon PNGs from SVGs..."
+
+ICON_SRC="/usr/share/blockos-branding/themes/BlockOS/icons"
+ICON_DST="/usr/share/icons/BlockOS"
+
+# Sizes to generate
+SIZES="16 24 32 48 64"
+
+# Function to render SVG to PNG at a specific size
+render_icon() {
+    local src="$1"
+    local dst_dir="$2"
+    local size="$3"
+    local basename="$(basename "$src" .svg)"
+    local dst="${dst_dir}/${basename}.png"
+
+    mkdir -p "$dst_dir"
+    rsvg-convert -w "$size" -h "$size" "$src" -o "$dst" 2>/dev/null || true
+}
+
+# Process all SVG files in scalable directories
+for category in apps categories devices emblems emotes mimetypes places status; do
+    src_dir="${ICON_SRC}/scalable/${category}"
+    if [ -d "$src_dir" ]; then
+        for svg in "$src_dir"/*.svg; do
+            [ -f "$svg" ] || continue
+            for size in $SIZES; do
+                dst_dir="${ICON_DST}/${size}x${size}/${category}"
+                render_icon "$svg" "$dst_dir" "$size"
+            done
+        done
+    fi
+done
+
+# Also copy scalable SVGs to the theme directory for scalable support
+mkdir -p "$ICON_DST"
+cp -r "$ICON_SRC"/* "$ICON_DST"/ 2>/dev/null || true
+
+# Update icon cache
+gtk-update-icon-cache -f -q "$ICON_DST" 2>/dev/null || true
+
+echo "Icon theme PNG generation complete."
+
+# ============================================================
+# 2. Build Cursor Theme - Compile X11 cursors from SVGs
+# ============================================================
+echo "Compiling cursor theme..."
+
+CURSOR_SRC="/usr/share/blockos-branding/themes/BlockOS/cursors"
+CURSOR_DST="/usr/share/icons/BlockOS/cursors"
+CURSOR_BUILD_DIR="/tmp/blockos-cursor-build"
+
+mkdir -p "$CURSOR_BUILD_DIR"
+mkdir -p "$CURSOR_DST"
+
+# Hotspot definitions for each cursor type
+# Format: cursor_name "xhot yhot"
+declare -A HOTSPOTS=(
+    ["default"]="4 4"
+    ["pointer"]="6 4"
+    ["text"]="16 16"
+    ["crosshair"]="16 16"
+    ["move"]="16 16"
+    ["wait"]="16 16"
+    ["progress"]="16 16"
+    ["help"]="16 16"
+    ["n-resize"]="16 16"
+    ["ne-resize"]="16 16"
+    ["e-resize"]="16 16"
+    ["se-resize"]="16 16"
+    ["s-resize"]="16 16"
+    ["sw-resize"]="16 16"
+    ["w-resize"]="16 16"
+    ["nw-resize"]="16 16"
+    ["not-allowed"]="16 16"
+    ["copy"]="16 16"
+    ["link"]="16 16"
+    ["cell"]="16 16"
+    ["vertical-text"]="16 16"
+    ["alias"]="16 16"
+    ["context-menu"]="16 16"
+    ["grab"]="16 16"
+    ["grabbing"]="16 16"
+    ["zoom-in"]="16 16"
+    ["zoom-out"]="16 16"
+    ["ew-resize"]="16 16"
+    ["ns-resize"]="16 16"
+    ["nesw-resize"]="16 16"
+    ["nwse-resize"]="16 16"
+)
+
+# Convert each SVG to PNG at multiple sizes, then compile with xcursorgen
+for svg in "$CURSOR_SRC"/*.svg; do
+    [ -f "$svg" ] || continue
+    name="$(basename "$svg" .svg)"
+
+    # Skip if no hotspot defined
+    if [ -z "${HOTSPOTS[$name]:-}" ]; then
+        echo "  Warning: No hotspot defined for $name, skipping"
+        continue
+    fi
+
+    hotspot="${HOTSPOTS[$name]}"
+    xhot="${hotspot%% *}"
+    yhot="${hotspot##* }"
+
+    # Render at multiple sizes (xcursorgen can handle multiple sizes in one .cursor file)
+    for size in 16 24 32 48; do
+        png="${CURSOR_BUILD_DIR}/${name}-${size}.png"
+        rsvg-convert -w "$size" -h "$size" "$svg" -o "$png" 2>/dev/null || continue
+
+        # Scale hotspot for size
+        scaled_x=$(( xhot * size / 32 ))
+        scaled_y=$(( yhot * size / 32 ))
+
+        # Create .cursor.in entry for this size
+        echo "${size} ${scaled_x} ${scaled_y} ${name}-${size}.png 0" >> "${CURSOR_BUILD_DIR}/${name}.cursor.in"
+    done
+
+    # Compile the cursor
+    if [ -f "${CURSOR_BUILD_DIR}/${name}.cursor.in" ]; then
+        xcursorgen "${CURSOR_BUILD_DIR}/${name}.cursor.in" "${CURSOR_DST}/${name}" 2>/dev/null || true
+    fi
+done
+
+# Copy cursor.theme file
+cp "$CURSOR_SRC/cursor.theme" "$CURSOR_DST/../cursor.theme" 2>/dev/null || true
+
+# Also copy to legacy location
+mkdir -p /usr/share/icons/BlockOS
+cp -r "$CURSOR_DST"/* /usr/share/icons/BlockOS/cursors/ 2>/dev/null || true
+cp "$CURSOR_SRC/cursor.theme" /usr/share/icons/BlockOS/cursor.theme 2>/dev/null || true
+
+echo "Cursor theme compilation complete."
+
+# ============================================================
+# 3. Verify themes are installed
+# ============================================================
+echo "Verifying theme installation..."
+ls -la /usr/share/icons/BlockOS/ | head -20
+ls -la /usr/share/icons/BlockOS/cursors/ | head -20
+
+echo "BlockOS icon and cursor theme build complete."

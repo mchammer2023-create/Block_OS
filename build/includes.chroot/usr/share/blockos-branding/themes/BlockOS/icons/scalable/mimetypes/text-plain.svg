@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Text File - Pixel art document -->
+  <defs>
+    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFFFFF"/>
+      <stop offset="100%" style="stop-color:#E0E0E0"/>
+    </linearGradient>
+    <linearGradient id="paperOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7A7A7A"/>
+      <stop offset="100%" style="stop-color:#505050"/>
+    </linearGradient>
+  </defs>
+  <!-- Document base -->
+  <rect x="48" y="32" width="160" height="192" rx="8" fill="url(#paperGrad)" stroke="url(#paperOutline)" stroke-width="4"/>
+  <!-- Folded corner -->
+  <path d="M168,32 L208,32 L208,72 Z" fill="#CCCCCC" stroke="#505050" stroke-width="2"/>
+  <path d="M168,32 L168,72 L208,72" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.5"/>
+  <!-- Text lines -->
+  <rect x="72" y="64" width="112" height="8" rx="2" fill="#7A7A7A"/>
+  <rect x="72" y="84" width="144" height="8" rx="2" fill="#7A7A7A" opacity="0.7"/>
+  <rect x="72" y="104" width="128" height="8" rx="2" fill="#7A7A7A" opacity="0.5"/>
+  <rect x="72" y="124" width="136" height="8" rx="2" fill="#7A7A7A" opacity="0.7"/>
+  <rect x="72" y="144" width="104" height="8" rx="2" fill="#7A7A7A" opacity="0.5"/>
+</svg>

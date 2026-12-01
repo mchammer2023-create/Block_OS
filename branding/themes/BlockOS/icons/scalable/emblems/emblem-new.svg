@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS New Emblem - Pixel art sparkle -->
+  <defs>
+    <linearGradient id="sparkleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#7FD13D"/>
+    </linearGradient>
+    <linearGradient id="sparkleOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A8722"/>
+      <stop offset="100%" style="stop-color:#36661A"/>
+    </linearGradient>
+  </defs>
+  <!-- Sparkle (4-pointed star) -->
+  <path d="M128,24 L136,80 L192,88 L148,132 L156,192 L128,160 L100,192 L108,132 L64,88 L120,80 Z" fill="url(#sparkleGrad)" stroke="url(#sparkleOutline)" stroke-width="4"/>
+  <path d="M128,48 L134,88 L176,94 L144,118 L150,164 L128,140 L106,164 L112,118 L80,94 L122,88 Z" fill="#7FD13D" opacity="0.5"/>
+</svg>

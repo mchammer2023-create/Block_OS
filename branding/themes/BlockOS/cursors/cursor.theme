@@ -1,0 +1,44 @@
+[Icon Theme]
+Name=BlockOS Cursors
+Comment=BlockOS pixel/block cursor theme
+Inherits=Adwaita,breeze_cursors,default
+Size=32
+
+# Standard cursors
+Default=default
+Pointer=pointer
+Text=text
+Crosshair=crosshair
+Move=move
+Wait=wait
+Progress=progress
+Help=help
+
+# Resize cursors
+N-Resize=n-resize
+NE-Resize=ne-resize
+E-Resize=e-resize
+SE-Resize=se-resize
+S-Resize=s-resize
+SW-Resize=sw-resize
+W-Resize=w-resize
+NW-Resize=nw-resize
+
+# Other cursors
+Not-Allowed=not-allowed
+Copy=copy
+Link=link
+Cell=cell
+Vertical-Text=vertical-text
+Alias=alias
+Context-Menu=context-menu
+Grab=grab
+Grabbing=grabbing
+Zoom-In=zoom-in
+Zoom-Out=zoom-out
+EW-Resize=ew-resize
+NS-Resize=ns-resize
+NESW-Resize=nesw-resize
+NWSE-Resize=nwse-resize
+Col-Resize=ew-resize
+Row-Resize=ns-resize

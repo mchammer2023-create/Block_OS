@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS E-Resize Cursor - Right arrow (hotspot at 16,16) -->
+  <defs>
+    <linearGradient id="eResizeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+    <linearGradient id="eResizeOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#36661A"/>
+      <stop offset="100%" style="stop-color:#2A4D14"/>
+    </linearGradient>
+  </defs>
+  <!-- Right arrow (hotspot at center 16,16) -->
+  <g fill="url(#eResizeGrad)" stroke="url(#eResizeOutline)" stroke-width="1">
+    <polygon points="28,16 18,10 18,22"/>
+    <rect x="4" y="13" width="12" height="6"/>
+  </g>
+  <!-- Center highlight -->
+  <polygon points="26,16 20,13 20,19" fill="#7FD13D" opacity="0.5"/>
+</svg>

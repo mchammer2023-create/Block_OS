@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Internet category - Block-style globe with connection lines -->
+  <defs>
+    <linearGradient id="globeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F0C040"/>
+      <stop offset="100%" style="stop-color:#C89C30"/>
+    </linearGradient>
+    <linearGradient id="nodeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+  </defs>
+  <!-- Globe sphere -->
+  <circle cx="128" cy="128" r="88" fill="url(#globeGrad)" stroke="#363636" stroke-width="4"/>
+  <!-- Meridians -->
+  <g stroke="#2EAFAF" stroke-width="3" fill="none">
+    <path d="M128 40 Q180 80 128 128 Q180 176 128 216"/>
+    <path d="M128 40 Q80 80 128 128 Q80 176 128 216"/>
+    <ellipse cx="128" cy="128" rx="88" ry="28"/>
+    <ellipse cx="128" cy="128" rx="88" ry="52"/>
+  </g>
+  <!-- Connection rings (orbiting) -->
+  <g stroke="url(#ringGrad)" stroke-width="3" fill="none" stroke-dasharray="12,8">
+    <ellipse cx="128" cy="128" rx="104" ry="32" transform="rotate(-30 128 128)"/>
+    <ellipse cx="128" cy="128" rx="104" ry="32" transform="rotate(30 128 128)"/>
+  </g>
+  <!-- Network nodes -->
+  <circle cx="60" cy="60" r="10" fill="url(#nodeGrad)" stroke="#363636" stroke-width="2"/>
+  <circle cx="196" cy="60" r="10" fill="url(#nodeGrad)" stroke="#363636" stroke-width="2"/>
+  <circle cx="60" cy="196" r="10" fill="url(#nodeGrad)" stroke="#363636" stroke-width="2"/>
+  <circle cx="196" cy="196" r="10" fill="url(#nodeGrad)" stroke="#363636" stroke-width="2"/>
+  <!-- Connection lines between nodes -->
+  <g stroke="#5EAB2B" stroke-width="2" stroke-dasharray="8,4" opacity="0.6">
+    <line x1="70" y1="60" x2="186" y2="60"/>
+    <line x1="70" y1="196" x2="186" y2="196"/>
+    <line x1="60" y1="70" x2="60" y2="186"/>
+    <line x1="196" y1="70" x2="196" y2="186"/>
+  </g>
+</svg>

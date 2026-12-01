@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Cool Emote - Pixel art sunglasses face -->
+  <defs>
+    <linearGradient id="faceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F0C040"/>
+      <stop offset="100%" style="stop-color:#C89C30"/>
+    </linearGradient>
+    <linearGradient id="faceOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9E7A24"/>
+      <stop offset="100%" style="stop-color:#7A5C1A"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1A1A1A"/>
+      <stop offset="100%" style="stop-color:#0A0A0A"/>
+    </linearGradient>
+  </defs>
+  <!-- Face circle -->
+  <circle cx="128" cy="128" r="104" fill="url(#faceGrad)" stroke="url(#faceOutline)" stroke-width="6"/>
+  <!-- Sunglasses -->
+  <rect x="48" y="88" width="72" height="48" rx="8" fill="url(#glassGrad)"/>
+  <rect x="136" y="88" width="72" height="48" rx="8" fill="url(#glassGrad)"/>
+  <!-- Glass bridge -->
+  <rect x="116" y="104" width="24" height="8" rx="2" fill="url(#glassGrad)"/>
+  <!-- Glass shine -->
+  <rect x="56" y="96" width="16" height="12" rx="2" fill="#FFFFFF" opacity="0.2"/>
+  <rect x="144" y="96" width="16" height="12" rx="2" fill="#FFFFFF" opacity="0.2"/>
+  <!-- Smile -->
+  <path d="M72,184 Q128,216 184,184" fill="none" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Create/Graphics category - Block-style palette and brush -->
+  <defs>
+    <linearGradient id="paletteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#A6845C"/>
+      <stop offset="100%" style="stop-color:#4D3824"/>
+    </linearGradient>
+    <linearGradient id="paintRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E03E3E"/>
+      <stop offset="100%" style="stop-color:#B82E2E"/>
+    </linearGradient>
+    <linearGradient id="paintBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="paintGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+    <linearGradient id="paintGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F0C040"/>
+      <stop offset="100%" style="stop-color:#C89C30"/>
+    </linearGradient>
+    <linearGradient id="brushHandle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B6B45"/>
+      <stop offset="100%" style="stop-color:#4D3824"/>
+    </linearGradient>
+  </defs>
+  <!-- Palette (block style) -->
+  <ellipse cx="128" cy="152" rx="72" ry="48" fill="url(#paletteGrad)" stroke="#363636" stroke-width="4"/>
+  <ellipse cx="128" cy="144" rx="60" ry="36" fill="#D4A574" stroke="#363636" stroke-width="1"/>
+  <!-- Paint wells -->
+  <circle cx="84" cy="136" r="18" fill="url(#paintRed)" stroke="#363636" stroke-width="2"/>
+  <circle cx="128" cy="120" r="18" fill="url(#paintBlue)" stroke="#363636" stroke-width="2"/>
+  <circle cx="172" cy="136" r="18" fill="url(#paintGreen)" stroke="#363636" stroke-width="2"/>
+  <circle cx="106" cy="168" r="18" fill="url(#paintGold)" stroke="#363636" stroke-width="2"/>
+  <circle cx="150" cy="168" r="18" fill="#FF6B9D" stroke="#363636" stroke-width="2"/>
+  <!-- Brush -->
+  <rect x="180" y="48" width="16" height="88" fill="url(#brushHandle)" stroke="#363636" stroke-width="2" transform="rotate(-30 180 48)"/>
+  <ellipse cx="188" cy="40" rx="20" ry="16" fill="url(#paintBlue)" stroke="#363636" stroke-width="3" transform="rotate(-30 188 40)"/>
+</svg>

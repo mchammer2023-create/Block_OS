@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Alias Cursor - Arrow with curved arrow (hotspot at 4,4) -->
+  <defs>
+    <linearGradient id="aliasArrowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F0C040"/>
+      <stop offset="100%" style="stop-color:#C89C30"/>
+    </linearGradient>
+    <linearGradient id="aliasArrowOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9E7A24"/>
+      <stop offset="100%" style="stop-color:#7A5C1A"/>
+    </linearGradient>
+    <linearGradient id="aliasCurveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="aliasCurveOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#228888"/>
+      <stop offset="100%" style="stop-color:#1A6B6B"/>
+    </linearGradient>
+  </defs>
+  <!-- Arrow pointer (hotspot at 4,4 = tip) -->
+  <path d="M4,4 L4,20 L10,20 L14,28 L18,20 L12,20 L12,4 Z" fill="url(#aliasArrowGrad)" stroke="url(#aliasArrowOutline)" stroke-width="1"/>
+  <!-- Inner highlight -->
+  <path d="M5,5 L5,18 L9,18 L12,24 L15,18 L11,18 L11,5 Z" fill="#FFD860" opacity="0.5"/>
+  <!-- Curved arrow at bottom-right -->
+  <g transform="translate(18,16)" fill="none" stroke="url(#aliasCurveGrad)" stroke-width="2" stroke-linecap="round">
+    <path d="M4,8 Q4,4 8,4 L10,4"/>
+    <polygon points="8,4 4,4 6,8" fill="url(#aliasCurveGrad)"/>
+  </g>
+</svg>

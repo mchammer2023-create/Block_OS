@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- LibreOffice Writer - Block-style document with text lines -->
+  <defs>
+    <linearGradient id="docBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="paperWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFFFFF"/>
+      <stop offset="100%" style="stop-color:#E0E0E0"/>
+    </linearGradient>
+  </defs>
+  <!-- Document page (isometric block) -->
+  <polygon points="64,48 192,48 224,80 224,208 192,240 64,240 32,208 32,80" fill="url(#paperWhite)" stroke="#363636" stroke-width="4"/>
+  <!-- Top fold -->
+  <polygon points="128,48 160,48 160,80 128,80" fill="#CCCCCC" stroke="#363636" stroke-width="2"/>
+  <!-- Text lines -->
+  <g stroke="#5EAB2B" stroke-width="3" stroke-linecap="round">
+    <line x1="56" y1="80" x2="180" y2="80"/>
+    <line x1="56" y1="108" x2="160" y2="108"/>
+    <line x1="56" y1="136" x2="190" y2="136"/>
+    <line x1="56" y1="164" x2="140" y2="164"/>
+    <line x1="56" y1="192" x2="170" y2="192"/>
+    <line x1="56" y1="220" x2="120" y2="220"/>
+  </g>
+  <!-- Blue accent bar on left -->
+  <rect x="36" y="56" width="8" height="176" fill="url(#docBlue)" rx="4"/>
+</svg>

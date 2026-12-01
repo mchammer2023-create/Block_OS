@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Code/Development category - Block-style command block with brackets -->
+  <defs>
+    <linearGradient id="cmdBlock" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#A0A0A0"/>
+      <stop offset="100%" style="stop-color:#7A7A7A"/>
+    </linearGradient>
+    <linearGradient id="cmdAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#60E8E8"/>
+      <stop offset="100%" style="stop-color:#3ECFCF"/>
+    </linearGradient>
+  </defs>
+  <!-- Command block (Minecraft-style) -->
+  <rect x="48" y="48" width="160" height="160" rx="8" fill="url(#cmdBlock)" stroke="#363636" stroke-width="5"/>
+  <!-- Block texture lines -->
+  <g stroke="#505050" stroke-width="1">
+    <line x1="48" y1="80" x2="208" y2="80"/>
+    <line x1="48" y1="112" x2="208" y2="112"/>
+    <line x1="48" y1="144" x2="208" y2="144"/>
+    <line x1="48" y1="176" x2="208" y2="176"/>
+  </g>
+  <!-- Code brackets -->
+  <text x="128" y="108" font-family="monospace" font-size="48" font-weight="bold" fill="url(#textGrad)" text-anchor="middle">{ }</text>
+  <text x="128" y="160" font-family="monospace" font-size="32" fill="#F0C040" text-anchor="middle">code()</text>
+  <!-- Green accent corners -->
+  <rect x="52" y="52" width="12" height="12" fill="url(#cmdAccent)"/>
+  <rect x="192" y="52" width="12" height="12" fill="url(#cmdAccent)"/>
+  <rect x="52" y="192" width="12" height="12" fill="url(#cmdAccent)"/>
+  <rect x="192" y="192" width="12" height="12" fill="url(#cmdAccent)"/>
+</svg>

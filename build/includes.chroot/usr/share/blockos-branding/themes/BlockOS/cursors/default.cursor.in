@@ -1,0 +1,5 @@
+# BlockOS Default Cursor - Block-style arrow pointer
+# Format: size xhot yhot filename delay_ms
+32 4 4 default.png 0
+24 3 3 default.png 0
+16 2 2 default.png 0

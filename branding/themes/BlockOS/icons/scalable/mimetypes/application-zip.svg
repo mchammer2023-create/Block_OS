@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Archive - Pixel art zipper box -->
+  <defs>
+    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFFFFF"/>
+      <stop offset="100%" style="stop-color:#E0E0E0"/>
+    </linearGradient>
+    <linearGradient id="paperOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7A7A7A"/>
+      <stop offset="100%" style="stop-color:#505050"/>
+    </linearGradient>
+    <linearGradient id="zipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B6B45"/>
+      <stop offset="100%" style="stop-color:#6B4F33"/>
+    </linearGradient>
+  </defs>
+  <!-- Document base -->
+  <rect x="48" y="32" width="160" height="192" rx="8" fill="url(#paperGrad)" stroke="url(#paperOutline)" stroke-width="4"/>
+  <!-- Folded corner -->
+  <path d="M168,32 L208,32 L208,72 Z" fill="#CCCCCC" stroke="#505050" stroke-width="2"/>
+  <!-- Zipper -->
+  <rect x="104" y="72" width="48" height="112" rx="4" fill="url(#zipGrad)"/>
+  <rect x="112" y="80" width="32" height="96" rx="2" fill="#A6845C"/>
+  <!-- Zipper teeth -->
+  <g stroke="#6B4F33" stroke-width="2">
+    <line x1="112" y1="92" x2="144" y2="92"/>
+    <line x1="112" y1="108" x2="144" y2="108"/>
+    <line x1="112" y1="124" x2="144" y2="124"/>
+    <line x1="112" y1="140" x2="144" y2="140"/>
+    <line x1="112" y1="156" x2="144" y2="156"/>
+  </g>
+</svg>

@@ -5,7 +5,124 @@ Only CC0, OFL, or original assets are permitted.
 
 ## Assets
 
-*None yet. Assets will be added in Phase 3 (Branding).*
+### Fonts
+
+#### Press Start 2P
+- **File path:** `branding/fonts/PressStart2P-Regular.ttf`
+- **Source URL:** https://fonts.google.com/specimen/Press+Start+2P
+- **License:** SIL Open Font License 1.1 (OFL)
+- **Author:** Codeman38
+- **Date added:** 2026-11-30
+
+### Wallpapers (Original Assets)
+
+#### Stone Blocks
+- **File path:** `branding/wallpapers/stone_blocks.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-11-30
+
+#### Grass Landscape
+- **File path:** `branding/wallpapers/grass_landscape.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-11-30
+
+#### Redstone Caves
+- **File path:** `branding/wallpapers/redstone_caves.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-11-30
+
+#### Creative Inventory
+- **File path:** `branding/wallpapers/creative_inventory.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-11-30
+
+### Color Palette
+
+#### BlockOS Palette
+- **File path:** `branding/palette.json`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-11-30
+
+### Icons (Original Assets)
+
+All icon SVGs are original BlockOS assets, created in a pixel/block style using colors from `branding/palette.json`.
+
+#### Application Icons
+- **File paths:** `branding/themes/BlockOS/icons/scalable/apps/*.svg` (9 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Category Icons
+- **File paths:** `branding/themes/BlockOS/icons/scalable/categories/*.svg` (5 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Device Icons
+- **File paths:** `branding/themes/BlockOS/icons/scalable/devices/*.svg` (2 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Mimetype Icons
+- **File paths:** `branding/themes/BlockOS/icons/scalable/mimetypes/*.svg` (6 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Emblem Icons
+- **File paths:** `branding/themes/BlockOS/icons/scalable/emblems/*.svg` (5 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Emote Icons
+- **File paths:** `branding/themes/BlockOS/icons/scalable/emotes/*.svg` (4 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Place Icons
+- **File paths:** `branding/themes/BlockOS/icons/scalable/places/*.svg` (7 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Status Icons
+- **File paths:** `branding/themes/BlockOS/icons/scalable/status/*.svg` (9 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+### Cursors (Original Assets)
+
+All cursor SVGs and compiled X11 cursors are original BlockOS assets, created in a pixel/block style using colors from `branding/palette.json`.
+
+#### Cursor Theme
+- **File paths:** `branding/themes/BlockOS/cursors/*.svg` (31 files), `branding/themes/BlockOS/cursors/cursor.theme`
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
 
 ## License Types
 

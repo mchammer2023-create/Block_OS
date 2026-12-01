@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Bluetooth Active - Pixel art bluetooth symbol -->
+  <defs>
+    <linearGradient id="btGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="btOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#228888"/>
+      <stop offset="100%" style="stop-color:#1A6666"/>
+    </linearGradient>
+  </defs>
+  <!-- Bluetooth symbol (pixel art) -->
+  <path d="M128,24 L128,232 M128,24 L64,80 L128,136 L64,192 L128,232 M128,24 L192,80 L128,136 L192,192 L128,232" fill="none" stroke="url(#btGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128,40 L128,216 M128,40 L84,96 L128,136 L84,176 L128,216 M128,40 L172,96 L128,136 L172,176 L128,216" fill="none" stroke="url(#btGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+</svg>

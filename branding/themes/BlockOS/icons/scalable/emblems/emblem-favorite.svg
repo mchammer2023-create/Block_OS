@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Favorite Emblem - Pixel art star -->
+  <defs>
+    <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F0C040"/>
+      <stop offset="100%" style="stop-color:#C89C30"/>
+    </linearGradient>
+    <linearGradient id="starOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9E7A24"/>
+      <stop offset="100%" style="stop-color:#7A5C1A"/>
+    </linearGradient>
+  </defs>
+  <!-- Star (5-pointed, pixel art style) -->
+  <polygon points="128,24 144,88 208,96 152,140 160,208 128,176 96,208 104,140 48,96 112,88" fill="url(#starGrad)" stroke="url(#starOutline)" stroke-width="4"/>
+  <polygon points="128,48 138,92 184,98 144,128 150,176 128,152 106,176 112,128 72,98 118,92" fill="#FFD860" opacity="0.5"/>
+</svg>

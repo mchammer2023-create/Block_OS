@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Smile Emote - Pixel art happy face -->
+  <defs>
+    <linearGradient id="faceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F0C040"/>
+      <stop offset="100%" style="stop-color:#C89C30"/>
+    </linearGradient>
+    <linearGradient id="faceOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9E7A24"/>
+      <stop offset="100%" style="stop-color:#7A5C1A"/>
+    </linearGradient>
+  </defs>
+  <!-- Face circle -->
+  <circle cx="128" cy="128" r="104" fill="url(#faceGrad)" stroke="url(#faceOutline)" stroke-width="6"/>
+  <!-- Left eye -->
+  <rect x="72" y="96" width="24" height="24" rx="4" fill="#1A1A1A"/>
+  <rect x="76" y="100" width="8" height="8" rx="2" fill="#FFFFFF"/>
+  <!-- Right eye -->
+  <rect x="160" y="96" width="24" height="24" rx="4" fill="#1A1A1A"/>
+  <rect x="164" y="100" width="8" height="8" rx="2" fill="#FFFFFF"/>
+  <!-- Smile -->
+  <path d="M72,168 Q128,216 184,168" fill="none" stroke="#1A1A1A" stroke-width="8" stroke-linecap="round"/>
+</svg>

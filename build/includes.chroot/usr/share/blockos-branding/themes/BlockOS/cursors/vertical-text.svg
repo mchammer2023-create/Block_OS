@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Vertical-Text Cursor - Horizontal I-beam (hotspot at 16,16) -->
+  <defs>
+    <linearGradient id="vtextGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+  </defs>
+  <!-- Horizontal I-beam (hotspot at center 16,16) -->
+  <!-- Left bar -->
+  <rect x="4" y="14" width="3" height="4" rx="1" fill="url(#vtextGrad)"/>
+  <!-- Middle bar -->
+  <rect x="14" y="8" width="4" height="16" rx="1" fill="url(#vtextGrad)"/>
+  <!-- Right bar -->
+  <rect x="25" y="14" width="3" height="4" rx="1" fill="url(#vtextGrad)"/>
+  <!-- Center highlight -->
+  <rect x="15" y="10" width="2" height="12" fill="#7FD13D" opacity="0.5"/>
+</svg>

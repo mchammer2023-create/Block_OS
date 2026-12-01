@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Downloads Folder - Pixel art folder with down arrow -->
+  <defs>
+    <linearGradient id="folderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="folderOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#228888"/>
+      <stop offset="100%" style="stop-color:#1A6666"/>
+    </linearGradient>
+  </defs>
+  <!-- Folder tab -->
+  <path d="M32,80 L56,80 L72,56 L184,56 L200,80 L224,80 L224,200 L32,200 Z" fill="url(#folderGrad)" stroke="url(#folderOutline)" stroke-width="4"/>
+  <!-- Down arrow in folder -->
+  <path d="M128,112 L128,176 L96,176 L96,208 L128,240 L160,208 L160,176 L128,176 Z" fill="#1A1A1A"/>
+</svg>

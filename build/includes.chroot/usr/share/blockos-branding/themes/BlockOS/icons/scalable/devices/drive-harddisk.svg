@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Hard drive - Block-style HDD -->
+  <defs>
+    <linearGradient id="driveCase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7A7A7A"/>
+      <stop offset="100%" style="stop-color:#505050"/>
+    </linearGradient>
+    <linearGradient id="driveTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#A0A0A0"/>
+      <stop offset="100%" style="stop-color:#7A7A7A"/>
+    </linearGradient>
+    <linearGradient id="driveAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+  </defs>
+  <!-- Drive body (isometric block) -->
+  <polygon points="32,104 224,104 240,136 240,200 224,232 32,232 16,200 16,136" fill="url(#driveCase)" stroke="#363636" stroke-width="4"/>
+  <!-- Top face -->
+  <polygon points="32,104 224,104 240,136 48,136" fill="url(#driveTop)" stroke="#363636" stroke-width="2"/>
+  <!-- Side face -->
+  <polygon points="224,104 240,136 240,200 224,232" fill="#505050" stroke="#363636" stroke-width="2"/>
+  <!-- Front face details -->
+  <rect x="48" y="120" width="160" height="100" fill="#363636" stroke="#505050" stroke-width="2"/>
+  <!-- Green activity LED -->
+  <circle cx="200" cy="160" r="10" fill="url(#driveAccent)" stroke="#363636" stroke-width="2"/>
+  <circle cx="200" cy="160" r="5" fill="#7FD13D"/>
+  <!-- Label area -->
+  <rect x="56" y="136" width="136" height="32" rx="4" fill="#1A1A1A" stroke="#505050" stroke-width="1"/>
+  <text x="128" y="158" font-family="monospace" font-size="16" font-weight="bold" fill="#5EAB2B" text-anchor="middle">BLOCKOS OS</text>
+  <!-- Mounting holes -->
+  <circle cx="56" cy="136" r="4" fill="#363636"/>
+  <circle cx="192" cy="136" r="4" fill="#363636"/>
+  <circle cx="56" cy="216" r="4" fill="#363636"/>
+  <circle cx="192" cy="216" r="4" fill="#363636"/>
+</svg>

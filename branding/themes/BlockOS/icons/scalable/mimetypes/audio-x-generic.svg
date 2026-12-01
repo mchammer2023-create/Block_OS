@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Audio File - Pixel art audio file -->
+  <defs>
+    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFFFFF"/>
+      <stop offset="100%" style="stop-color:#E0E0E0"/>
+    </linearGradient>
+    <linearGradient id="paperOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7A7A7A"/>
+      <stop offset="100%" style="stop-color:#505050"/>
+    </linearGradient>
+    <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+  </defs>
+  <!-- Document base -->
+  <rect x="48" y="32" width="160" height="192" rx="8" fill="url(#paperGrad)" stroke="url(#paperOutline)" stroke-width="4"/>
+  <!-- Folded corner -->
+  <path d="M168,32 L208,32 L208,72 Z" fill="#CCCCCC" stroke="#505050" stroke-width="2"/>
+  <!-- Music note -->
+  <path d="M104,180 L104,72 Q128,60 152,72 L152,180" fill="none" stroke="url(#noteGrad)" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="92" cy="172" r="14" fill="url(#noteGrad)"/>
+  <circle cx="164" cy="172" r="14" fill="url(#noteGrad)"/>
+</svg>

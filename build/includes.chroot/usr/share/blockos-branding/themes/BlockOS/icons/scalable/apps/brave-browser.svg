@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Brave Browser - Block-style compass/globe -->
+  <defs>
+    <linearGradient id="braveOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF8C00"/>
+      <stop offset="100%" style="stop-color:#E05E00"/>
+    </linearGradient>
+    <linearGradient id="braveRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E03E3E"/>
+      <stop offset="100%" style="stop-color:#B82E2E"/>
+    </linearGradient>
+    <linearGradient id="bravePurple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B5CF6"/>
+      <stop offset="100%" style="stop-color:#6D28D9"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer circle (compass ring) -->
+  <circle cx="128" cy="128" r="112" fill="none" stroke="#363636" stroke-width="8"/>
+  <circle cx="128" cy="128" r="108" fill="none" stroke="#505050" stroke-width="4"/>
+  <!-- Compass marks -->
+  <g stroke="#7A7A7A" stroke-width="3">
+    <line x1="128" y1="24" x2="128" y2="44"/>
+    <line x1="128" y1="212" x2="128" y2="232"/>
+    <line x1="24" y1="128" x2="44" y2="128"/>
+    <line x1="212" y1="128" x2="232" y2="128"/>
+  </g>
+  <!-- Lion shield shape (simplified) -->
+  <path d="M128 48 L184 88 L184 168 L128 208 L72 168 L72 88 Z" fill="url(#braveOrange)" stroke="#363636" stroke-width="4"/>
+  <!-- Brave "B" as pixel art -->
+  <g fill="#FFFFFF">
+    <rect x="100" y="104" width="8" height="56"/>
+    <rect x="108" y="104" width="24" height="8"/>
+    <rect x="132" y="104" width="8" height="24"/>
+    <rect x="108" y="128" width="24" height="8"/>
+    <rect x="132" y="136" width="8" height="24"/>
+    <rect x="108" y="160" width="24" height="8"/>
+  </g>
+</svg>

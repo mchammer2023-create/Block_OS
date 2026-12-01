@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Wired Network - Pixel art ethernet plug -->
+  <defs>
+    <linearGradient id="plugGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="plugOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#228888"/>
+      <stop offset="100%" style="stop-color:#1A6666"/>
+    </linearGradient>
+    <linearGradient id="cableGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B6B45"/>
+      <stop offset="100%" style="stop-color:#6B4F33"/>
+    </linearGradient>
+  </defs>
+  <!-- Cable -->
+  <rect x="120" y="160" width="16" height="80" fill="url(#cableGrad)"/>
+  <!-- Plug body -->
+  <rect x="80" y="80" width="96" height="80" rx="8" fill="url(#plugGrad)" stroke="url(#plugOutline)" stroke-width="4"/>
+  <!-- Plug clip -->
+  <path d="M80,80 L80,48 L176,48 L176,80" fill="url(#plugGrad)" stroke="url(#plugOutline)" stroke-width="4"/>
+  <!-- Gold contacts -->
+  <g fill="#F0C040">
+    <rect x="96" y="100" width="12" height="40" rx="2"/>
+    <rect x="116" y="100" width="12" height="40" rx="2"/>
+    <rect x="136" y="100" width="12" height="40" rx="2"/>
+    <rect x="156" y="100" width="12" height="40" rx="2"/>
+  </g>
+</svg>

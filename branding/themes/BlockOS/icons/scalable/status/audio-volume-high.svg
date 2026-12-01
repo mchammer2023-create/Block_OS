@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Volume high - Block-style speaker with 3 waves -->
+  <defs>
+    <linearGradient id="speakerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7A7A7A"/>
+      <stop offset="100%" style="stop-color:#505050"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+  </defs>
+  <!-- Speaker body -->
+  <path d="M48,104 L80,72 L80,184 L48,152 Z" fill="url(#speakerGrad)" stroke="#363636" stroke-width="4"/>
+  <rect x="48" y="72" width="32" height="112" fill="url(#speakerGrad)" stroke="#363636" stroke-width="2"/>
+  <!-- Sound waves (3 for high) -->
+  <g fill="none" stroke="url(#waveGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M96,112 Q120,96 144,112 Q120,128 96,112"/>
+    <path d="M112,88 Q144,64 176,112 Q144,160 112,88"/>
+    <path d="M128,64 Q168,32 208,112 Q168,192 128,64"/>
+  </g>
+</svg>

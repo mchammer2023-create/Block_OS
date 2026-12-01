@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Games category - Block-style game controller -->
+  <defs>
+    <linearGradient id="ctrlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#505050"/>
+      <stop offset="100%" style="stop-color:#363636"/>
+    </linearGradient>
+    <linearGradient id="btnRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E03E3E"/>
+      <stop offset="100%" style="stop-color:#B82E2E"/>
+    </linearGradient>
+    <linearGradient id="btnBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3ECFCF"/>
+      <stop offset="100%" style="stop-color:#2EAFAF"/>
+    </linearGradient>
+    <linearGradient id="btnGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+    <linearGradient id="btnGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F0C040"/>
+      <stop offset="100%" style="stop-color:#C89C30"/>
+    </linearGradient>
+  </defs>
+  <!-- Controller body -->
+  <path d="M40,128 L40,80 Q40,48 72,48 L184,48 Q216,48 216,80 L216,128 L184,160 L184,176 Q184,208 128,208 Q72,208 72,176 L72,160 L40,128 Z" fill="url(#ctrlGrad)" stroke="#363636" stroke-width="4"/>
+  <!-- D-pad (left) -->
+  <g transform="translate(80,104)">
+    <rect x="-4" y="-20" width="24" height="8" rx="2" fill="#363636"/>
+    <rect x="-4" y="12" width="24" height="8" rx="2" fill="#363636"/>
+    <rect x="-20" y="-4" width="8" height="24" rx="2" fill="#363636"/>
+    <rect x="16" y="-4" width="8" height="24" rx="2" fill="#363636"/>
+    <rect x="-4" y="-4" width="8" height="8" rx="2" fill="#5EAB2B"/>
+  </g>
+  <!-- ABXY buttons (right) -->
+  <circle cx="176" cy="88" r="16" fill="url(#btnRed)" stroke="#363636" stroke-width="2"/>
+  <text x="176" y="96" font-family="monospace" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text>
+  <circle cx="200" cy="64" r="16" fill="url(#btnBlue)" stroke="#363636" stroke-width="2"/>
+  <text x="200" y="72" font-family="monospace" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Y</text>
+  <circle cx="152" cy="64" r="16" fill="url(#btnGreen)" stroke="#363636" stroke-width="2"/>
+  <text x="152" y="72" font-family="monospace" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">X</text>
+  <circle cx="176" cy="40" r="16" fill="url(#btnGold)" stroke="#363636" stroke-width="2"/>
+  <text x="176" y="48" font-family="monospace" font-size="16" font-weight="bold" fill="#363636" text-anchor="middle">B</text>
+  <!-- Start/Select -->
+  <rect x="112" y="112" width="16" height="8" rx="2" fill="#363636"/>
+  <rect x="128" y="112" width="16" height="8" rx="2" fill="#363636"/>
+</svg>

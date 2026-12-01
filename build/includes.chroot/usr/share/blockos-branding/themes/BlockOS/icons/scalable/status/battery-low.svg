@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Battery Low - Pixel art battery with red level -->
+  <defs>
+    <linearGradient id="battGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7A7A7A"/>
+      <stop offset="100%" style="stop-color:#505050"/>
+    </linearGradient>
+    <linearGradient id="battOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#363636"/>
+      <stop offset="100%" style="stop-color:#222222"/>
+    </linearGradient>
+    <linearGradient id="lowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E03E3E"/>
+      <stop offset="100%" style="stop-color:#B82E2E"/>
+    </linearGradient>
+  </defs>
+  <!-- Battery body -->
+  <rect x="64" y="64" width="128" height="128" rx="12" fill="url(#battGrad)" stroke="url(#battOutline)" stroke-width="6"/>
+  <!-- Battery tip -->
+  <rect x="192" y="104" width="16" height="48" rx="4" fill="url(#battGrad)"/>
+  <!-- Low charge level -->
+  <rect x="72" y="160" width="104" height="16" rx="4" fill="url(#lowGrad)"/>
+  <!-- Exclamation mark -->
+  <circle cx="128" cy="120" r="12" fill="url(#lowGrad)"/>
+  <rect x="124" y="136" width="8" height="24" rx="2" fill="#FFFFFF"/>
+</svg>

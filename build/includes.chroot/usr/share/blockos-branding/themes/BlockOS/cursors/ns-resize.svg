@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS NS-Resize Cursor - Vertical double arrow (hotspot at 16,16) -->
+  <defs>
+    <linearGradient id="nsResizeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5EAB2B"/>
+      <stop offset="100%" style="stop-color:#4A8722"/>
+    </linearGradient>
+    <linearGradient id="nsResizeOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#36661A"/>
+      <stop offset="100%" style="stop-color:#2A4D14"/>
+    </linearGradient>
+  </defs>
+  <!-- Vertical double arrow (hotspot at center 16,16) -->
+  <g fill="url(#nsResizeGrad)" stroke="url(#nsResizeOutline)" stroke-width="1">
+    <!-- Up arrow -->
+    <polygon points="16,4 10,14 22,14"/>
+    <rect x="13" y="14" width="6" height="4"/>
+    <!-- Down arrow -->
+    <polygon points="16,28 10,18 22,18"/>
+    <rect x="13" y="14" width="6" height="4"/>
+  </g>
+  <!-- Center highlights -->
+  <polygon points="16,6 13,12 19,12" fill="#7FD13D" opacity="0.5"/>
+  <polygon points="16,26 13,20 19,20" fill="#7FD13D" opacity="0.5"/>
+</svg>

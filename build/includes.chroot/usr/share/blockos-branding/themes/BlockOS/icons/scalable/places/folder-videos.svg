@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Videos Folder - Pixel art folder with film strip -->
+  <defs>
+    <linearGradient id="folderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B6B45"/>
+      <stop offset="100%" style="stop-color:#6B4F33"/>
+    </linearGradient>
+    <linearGradient id="folderOutline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4D3824"/>
+      <stop offset="100%" style="stop-color:#362818"/>
+    </linearGradient>
+  </defs>
+  <!-- Folder tab -->
+  <path d="M32,80 L56,80 L72,56 L184,56 L200,80 L224,80 L224,200 L32,200 Z" fill="url(#folderGrad)" stroke="url(#folderOutline)" stroke-width="4"/>
+  <!-- Film strip in folder -->
+  <rect x="72" y="104" width="112" height="88" rx="4" fill="#1A1A1A" stroke="#7A7A7A" stroke-width="2"/>
+  <rect x="80" y="112" width="16" height="16" rx="2" fill="#363636"/>
+  <rect x="80" y="160" width="16" height="16" rx="2" fill="#363636"/>
+  <rect x="152" y="112" width="16" height="16" rx="2" fill="#363636"/>
+  <rect x="152" y="160" width="16" height="16" rx="2" fill="#363636"/>
+  <polygon points="112,132 112,148 132,140" fill="#E03E3E"/>
+</svg>
