@@ -149,6 +149,24 @@ All GRUB theme assets are original BlockOS assets, created in a pixel/block styl
 - **Author:** BlockOS team
 - **Date added:** 2026-12-01
 
+### Plymouth Theme (Original Assets)
+
+All Plymouth theme assets are original BlockOS assets, created in a pixel/block style using colors from `branding/palette.json`. Block-building progress bar style boot splash theme.
+
+#### Plymouth Theme Configuration
+- **File path:** `branding/themes/BlockOS/plymouth/blockos.plymouth`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Plymouth Theme Script
+- **File path:** `branding/themes/BlockOS/plymouth/blockos.script`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
 ## License Types
 
 - **CC0** (Creative Commons Zero): Public domain dedication

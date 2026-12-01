@@ -1,0 +1,305 @@
+# BlockOS Plymouth Theme - Block-building progress bar
+# Colors from branding/palette.json
+# stone.darker: #363636, stone.dark: #505050, stone.base: #7A7A7A, stone.light: #A0A0A0
+# grass.base: #5EAB2B, grass.light: #7FD13D, grass.dark: #4A8722, grass.darker: #36661A
+# dirt.base: #8B6B45, dirt.dark: #6B4F33, dirt.darker: #4D3824
+# redstone.base: #E03E3E, redstone.light: #F06060
+# diamond.base: #3ECFCF, diamond.light: #60E8E8
+# gold.base: #F0C040, gold.light: #FFD860
+
+# ============================================================
+# Configuration
+# ============================================================
+background_color = 0.21, 0.21, 0.21  # stone.darker (#363636)
+progress_bar_color = 0.37, 0.67, 0.17  # grass.base (#5EAB2B)
+progress_bar_bg_color = 0.31, 0.31, 0.31  # stone.dark (#505050)
+block_border_color = 0.48, 0.48, 0.48  # stone.base (#7A7A7A)
+text_color = 1.0, 1.0, 1.0  # white
+text_muted_color = 0.8, 0.8, 0.8  # text-secondary
+accent_color = 0.94, 0.75, 0.25  # gold.base (#F0C040)
+
+# Animation settings
+block_size = 32
+block_spacing = 4
+progress_bar_height = 24
+progress_bar_width_ratio = 0.6
+animation_speed = 0.15  # seconds per block
+pulse_speed = 1.5  # pulse animation speed
+
+# ============================================================
+# Global state
+# ============================================================
+window_width = Window.GetWidth()
+window_height = Window.GetHeight()
+
+# Load font (Press Start 2P)
+font = Font.New("Press Start 2P", 16)
+small_font = Font.New("Press Start 2P", 10)
+tiny_font = Font.New("Press Start 2P", 8)
+
+# Calculate positions
+center_x = window_width / 2
+center_y = window_height / 2
+
+# Progress bar dimensions
+bar_width = window_width * progress_bar_width_ratio
+bar_height = progress_bar_height
+bar_x = (window_width - bar_width) / 2
+bar_y = center_y + 80
+
+# Block grid for building animation
+blocks_per_row = 20
+block_area_width = blocks_per_row * (block_size + block_spacing) - block_spacing
+block_area_x = (window_width - block_area_width) / 2
+block_area_y = center_y - 100
+
+# Progress state
+progress = 0.0
+current_block = 0
+total_blocks = blocks_per_row * 3  # 3 rows of blocks
+blocks = []
+block_states = []  # 0 = empty, 1 = building, 2 = built
+
+# Initialize block grid
+for (i = 0; i < total_blocks; i++) {
+    block_states[i] = 0
+}
+
+# ============================================================
+# Helper functions
+# ============================================================
+
+# Draw a block at position with given color
+fun draw_block(x, y, size, r, g, b, border_r, border_g, border_b, highlight) {
+    # Block base
+    Graphics.FillRect(x, y, size, size, r, g, b)
+
+    # Top highlight (grass block top style)
+    if (highlight) {
+        Graphics.FillRect(x + 2, y + 2, size - 4, 4, 0.5, 0.82, 0.24)  # grass.light
+        Graphics.FillRect(x + 2, y + 6, size - 4, 4, 0.37, 0.67, 0.17)  # grass.base
+    } else {
+        Graphics.FillRect(x + 2, y + 2, size - 4, 4, min(r + 0.15, 1.0), min(g + 0.15, 1.0), min(b + 0.15, 1.0))
+    }
+
+    # Left highlight
+    Graphics.FillRect(x + 2, y + 2, 4, size - 4, min(r + 0.1, 1.0), min(g + 0.1, 1.0), min(b + 0.1, 1.0))
+
+    # Right shadow
+    Graphics.FillRect(x + size - 4, y + 2, 4, size - 4, max(r - 0.15, 0), max(g - 0.15, 0), max(b - 0.15, 0))
+
+    # Bottom shadow
+    Graphics.FillRect(x + 2, y + size - 4, size - 4, 4, max(r - 0.2, 0), max(g - 0.2, 0), max(b - 0.2, 0))
+
+    # Border
+    Graphics.DrawRect(x, y, size, size, border_r, border_g, border_b)
+}
+
+# Draw progress bar background
+fun draw_progress_bar_bg() {
+    # Background track
+    Graphics.FillRect(bar_x, bar_y, bar_width, bar_height,
+        progress_bar_bg_color[0], progress_bar_bg_color[1], progress_bar_bg_color[2])
+
+    # Border
+    Graphics.DrawRect(bar_x, bar_y, bar_width, bar_height,
+        block_border_color[0], block_border_color[1], block_border_color[2])
+
+    # Inner shadow
+    Graphics.FillRect(bar_x + 2, bar_y + 2, bar_width - 4, 4,
+        0.15, 0.15, 0.15)
+}
+
+# Draw progress bar fill (segmented blocks)
+fun draw_progress_bar_fill() {
+    if (progress <= 0) return
+
+    fill_width = bar_width * progress
+    segment_width = (bar_width / total_blocks)
+    filled_segments = int(progress * total_blocks)
+
+    for (i = 0; i < filled_segments; i++) {
+        seg_x = bar_x + 2 + i * segment_width
+        seg_width = segment_width - 2
+
+        # Alternate grass/dirt colors for variety
+        if (i % 3 == 0) {
+            # Grass block
+            r, g, b = 0.37, 0.67, 0.17  # grass.base
+            hl_r, hl_g, hl_b = 0.5, 0.82, 0.24  # grass.light
+        } else if (i % 3 == 1) {
+            # Dirt block
+            r, g, b = 0.55, 0.42, 0.27  # dirt.base
+            hl_r, hl_g, hl_b = 0.65, 0.52, 0.36  # dirt.light
+        } else {
+            # Stone block
+            r, g, b = 0.31, 0.31, 0.31  # stone.dark
+            hl_r, hl_g, hl_b = 0.48, 0.48, 0.48  # stone.base
+        }
+
+        # Segment base
+        Graphics.FillRect(seg_x, bar_y + 2, seg_width, bar_height - 4, r, g, b)
+
+        # Top highlight
+        Graphics.FillRect(seg_x + 1, bar_y + 3, seg_width - 2, 3, hl_r, hl_g, hl_b)
+
+        # Left highlight
+        Graphics.FillRect(seg_x + 1, bar_y + 3, 3, bar_height - 6, min(hl_r + 0.05, 1.0), min(hl_g + 0.05, 1.0), min(hl_b + 0.05, 1.0))
+    }
+
+    # Pulse effect on the leading edge
+    pulse = (Math.Sin(Time.GetTime() * pulse_speed * 2 * Math.Pi) + 1) / 2
+    if (filled_segments > 0 && filled_segments < total_blocks) {
+        pulse_x = bar_x + 2 + filled_segments * segment_width
+        pulse_width = segment_width * pulse
+        Graphics.FillRect(pulse_x, bar_y + 2, pulse_width, bar_height - 4,
+            1.0, 1.0, 0.5, pulse * 0.5)  # gold pulse
+    }
+}
+
+# Draw the block building animation area
+fun draw_block_building() {
+    for (i = 0; i < total_blocks; i++) {
+        row = int(i / blocks_per_row)
+        col = i % blocks_per_row
+
+        x = block_area_x + col * (block_size + block_spacing)
+        y = block_area_y + row * (block_size + block_spacing)
+
+        state = block_states[i]
+
+        if (state == 2) {
+            # Built block - grass top
+            draw_block(x, y, block_size,
+                0.37, 0.67, 0.17,  # grass.base
+                block_border_color[0], block_border_color[1], block_border_color[2],
+                true)  # highlight = true (grass top)
+        } else if (state == 1) {
+            # Building block - pulsing
+            pulse = (Math.Sin(Time.GetTime() * 4 * Math.Pi) + 1) / 2
+            r = 0.37 + pulse * 0.13  # grass.base -> grass.light
+            g = 0.67 + pulse * 0.15
+            b = 0.17 + pulse * 0.07
+            draw_block(x, y, block_size,
+                r, g, b,
+                block_border_color[0], block_border_color[1], block_border_color[2],
+                true)
+        } else if (state == 0 && i <= current_block) {
+            # Empty but "placed" - show as dirt/stone base
+            draw_block(x, y, block_size,
+                0.55, 0.42, 0.27,  # dirt.base
+                block_border_color[0], block_border_color[1], block_border_color[2],
+                false)
+        }
+    }
+}
+
+# Draw title and status text
+fun draw_text() {
+    # Title
+    title = "BlockOS"
+    title_width = Font.GetTextWidth(font, title)
+    Graphics.DrawText(font, center_x - title_width / 2, center_y - 180, title,
+        accent_color[0], accent_color[1], accent_color[2])
+
+    # Subtitle
+    subtitle = "Lade Bausteine..."
+    sub_width = Font.GetTextWidth(small_font, subtitle)
+    Graphics.DrawText(small_font, center_x - sub_width / 2, center_y - 150, subtitle,
+        text_muted_color[0], text_muted_color[1], text_muted_color[2])
+
+    # Progress percentage
+    percent_text = Format("%d%%", int(progress * 100))
+    percent_width = Font.GetTextWidth(font, percent_text)
+    Graphics.DrawText(font, center_x - percent_width / 2, bar_y + bar_height + 20, percent_text,
+        text_color[0], text_color[1], text_color[2])
+
+    # Status message
+    if (Plymouth.GetMode() == "shutdown") {
+        status = "Welt wird gespeichert..."
+    } else {
+        status = "Bereite Welt vor..."
+    }
+    status_width = Font.GetTextWidth(small_font, status)
+    Graphics.DrawText(small_font, center_x - status_width / 2, bar_y + bar_height + 50, status,
+        text_muted_color[0], text_muted_color[1], text_muted_color[2])
+
+    # Version info
+    version = "BlockOS @VERSION@ (basierend auf Lubuntu @DISTRO_VERSION@)"
+    ver_width = Font.GetTextWidth(tiny_font, version)
+    Graphics.DrawText(tiny_font, center_x - ver_width / 2, window_height - 40, version,
+        0.48, 0.48, 0.48)  # stone.base
+}
+
+# ============================================================
+# Main animation loop
+# ============================================================
+
+fun refresh_callback() {
+    # Clear screen
+    Graphics.Clear(background_color[0], background_color[1], background_color[2])
+
+    # Update progress from Plymouth
+    new_progress = Plymouth.GetBootProgress()
+    if (new_progress >= 0) {
+        progress = new_progress
+    }
+
+    # Update block building animation
+    # Each block gets "built" as progress increases
+    target_blocks = int(progress * total_blocks)
+
+    # Animate current block being built
+    if (current_block < target_blocks) {
+        block_states[current_block] = 1  # building
+        # After animation_speed, mark as built
+        # We'll use a simple time-based approach
+    }
+
+    # Mark completed blocks as built
+    for (i = 0; i < target_blocks; i++) {
+        if (block_states[i] == 1) {
+            block_states[i] = 2  # built
+        } else if (block_states[i] == 0) {
+            block_states[i] = 2  # built
+        }
+    }
+
+    # Current building block
+    if (current_block < target_blocks && current_block < total_blocks) {
+        block_states[current_block] = 1
+    } else if (current_block < total_blocks && block_states[current_block] == 0) {
+        # Show as placed but not built yet
+        block_states[current_block] = 0
+    }
+
+    current_block = target_blocks
+
+    # Draw everything
+    draw_block_building()
+    draw_progress_bar_bg()
+    draw_progress_bar_fill()
+    draw_text()
+}
+
+# ============================================================
+# Event handlers
+# ============================================================
+
+fun on_boot_progress(progress, duration) {
+    # Called by Plymouth with boot progress
+}
+
+fun on_boot_status(status) {
+    # Called with status messages
+}
+
+fun on_keyboard_input(key) {
+    # Allow escaping to text mode
+    if (key == 27) {  # ESC
+        Plymouth.Quit()
+    }
+}
+
+# Start the animation loop
+Plymouth.SetRefreshFunction(refresh_callback)

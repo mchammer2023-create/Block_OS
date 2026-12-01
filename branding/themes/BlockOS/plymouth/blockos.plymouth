@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=BlockOS
+Description=BlockOS block-building progress bar Plymouth theme
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/BlockOS
+ScriptFile=/usr/share/plymouth/themes/BlockOS/blockos.script
