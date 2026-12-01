@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="8" height="64" viewBox="0 0 8 64" xmlns="http://www.w3.org/2000/svg">
+  <!-- Right edge of selection highlight - grass block right side -->
+  <rect x="0" width="8" height="64" fill="#4A8722"/> <!-- grass.dark -->
+  <rect x="2" width="4" height="64" fill="#5EAB2B"/> <!-- grass.base -->
+  <rect x="6" width="2" height="64" fill="#7FD13D"/> <!-- grass.light -->
+</svg>

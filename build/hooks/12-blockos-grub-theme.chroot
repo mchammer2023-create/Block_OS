@@ -1,0 +1,183 @@
+#!/bin/bash
+# Install BlockOS GRUB theme
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Installing BlockOS GRUB theme..."
+
+# ============================================================
+# 1. Install required tools
+# ============================================================
+apt-get update -qq
+apt-get install -y -qq librsvg2-bin > /dev/null
+
+# ============================================================
+# 2. Build GRUB theme - Convert SVGs to PNGs
+# ============================================================
+echo "Generating GRUB theme assets..."
+
+GRUB_SRC="/usr/share/blockos-branding/themes/BlockOS/grub"
+GRUB_DST="/boot/grub/themes/BlockOS"
+
+mkdir -p "$GRUB_DST"
+
+# Function to render SVG to PNG at a specific size
+render_grub_asset() {
+    local src="$1"
+    local dst="$2"
+    local width="$3"
+    local height="$4"
+
+    mkdir -p "$(dirname "$dst")"
+    rsvg-convert -w "$width" -h "$height" "$src" -o "$dst" 2>/dev/null || true
+}
+
+# Convert selection highlight pieces (9-slice scaling)
+# These are used by GRUB's select_*_pixmap for the menu highlight
+for piece in n s c e w ne nw se sw; do
+    src="${GRUB_SRC}/select_${piece}.svg"
+    if [ -f "$src" ]; then
+        case "$piece" in
+            n|s)
+                # Horizontal pieces: 64x8
+                render_grub_asset "$src" "${GRUB_DST}/select_${piece}.png" 64 8
+                # Also create @2x for HiDPI
+                render_grub_asset "$src" "${GRUB_DST}/select_${piece}@2x.png" 128 16
+                ;;
+            e|w)
+                # Vertical pieces: 8x64
+                render_grub_asset "$src" "${GRUB_DST}/select_${piece}.png" 8 64
+                render_grub_asset "$src" "${GRUB_DST}/select_${piece}@2x.png" 16 128
+                ;;
+            c)
+                # Center: 64x64
+                render_grub_asset "$src" "${GRUB_DST}/select_${piece}.png" 64 64
+                render_grub_asset "$src" "${GRUB_DST}/select_${piece}@2x.png" 128 128
+                ;;
+            *)
+                # Corners: 8x8
+                render_grub_asset "$src" "${GRUB_DST}/select_${piece}.png" 8 8
+                render_grub_asset "$src" "${GRUB_DST}/select_${piece}@2x.png" 16 16
+                ;;
+        esac
+    fi
+done
+
+# Convert background SVG to PNG at common resolutions
+# GRUB can use SVG directly, but PNG is more compatible
+for res in "1920x1080" "1366x768" "1024x768" "800x600"; do
+    width="${res%x*}"
+    height="${res#*x}"
+    render_grub_asset "${GRUB_SRC}/background.svg" "${GRUB_DST}/background-${width}x${height}.png" "$width" "$height"
+done
+
+# Also copy the SVG as fallback (GRUB 2.06+ supports SVG backgrounds)
+cp "${GRUB_SRC}/background.svg" "${GRUB_DST}/background.svg" 2>/dev/null || true
+
+# Copy theme.txt
+cp "${GRUB_SRC}/theme.txt" "${GRUB_DST}/theme.txt"
+
+# Create a default background symlink to 1920x1080
+ln -sf "background-1920x1080.png" "${GRUB_DST}/background.png" 2>/dev/null || true
+
+echo "GRUB theme assets generated."
+
+# ============================================================
+# 3. Configure GRUB to use the BlockOS theme
+# ============================================================
+echo "Configuring GRUB..."
+
+# Update /etc/default/grub to set the theme
+GRUB_DEFAULT="/etc/default/grub"
+if [ -f "$GRUB_DEFAULT" ]; then
+    # Add or update GRUB_THEME
+    if grep -q "^GRUB_THEME=" "$GRUB_DEFAULT"; then
+        sed -i 's|^GRUB_THEME=.*|GRUB_THEME="/boot/grub/themes/BlockOS/theme.txt"|' "$GRUB_DEFAULT"
+    else
+        echo 'GRUB_THEME="/boot/grub/themes/BlockOS/theme.txt"' >> "$GRUB_DEFAULT"
+    fi
+
+    # Ensure GRUB_GFXMODE is set for graphical theme
+    if grep -q "^GRUB_GFXMODE=" "$GRUB_DEFAULT"; then
+        sed -i 's|^GRUB_GFXMODE=.*|GRUB_GFXMODE="1920x1080,1366x768,1024x768,800x600,auto"|' "$GRUB_DEFAULT"
+    else
+        echo 'GRUB_GFXMODE="1920x1080,1366x768,1024x768,800x600,auto"' >> "$GRUB_DEFAULT"
+    fi
+
+    # Set GRUB_GFXPAYLOAD_LINUX to keep graphics mode
+    if grep -q "^GRUB_GFXPAYLOAD_LINUX=" "$GRUB_DEFAULT"; then
+        sed -i 's|^GRUB_GFXPAYLOAD_LINUX=.*|GRUB_GFXPAYLOAD_LINUX="keep"|' "$GRUB_DEFAULT"
+    else
+        echo 'GRUB_GFXPAYLOAD_LINUX="keep"' >> "$GRUB_DEFAULT"
+    fi
+
+    # Disable GRUB timeout style menu (use our themed menu)
+    if grep -q "^GRUB_TIMEOUT_STYLE=" "$GRUB_DEFAULT"; then
+        sed -i 's|^GRUB_TIMEOUT_STYLE=.*|GRUB_TIMEOUT_STYLE="menu"|' "$GRUB_DEFAULT"
+    else
+        echo 'GRUB_TIMEOUT_STYLE="menu"' >> "$GRUB_DEFAULT"
+    fi
+
+    # Set timeout
+    if grep -q "^GRUB_TIMEOUT=" "$GRUB_DEFAULT"; then
+        sed -i 's|^GRUB_TIMEOUT=.*|GRUB_TIMEOUT="10"|' "$GRUB_DEFAULT"
+    else
+        echo 'GRUB_TIMEOUT="10"' >> "$GRUB_DEFAULT"
+    fi
+fi
+
+# Also create a grub.cfg.d snippet for live-build
+mkdir -p /etc/grub.d/99_blockos_theme
+cat > /etc/grub.d/99_blockos_theme/00_theme <<'GRUBEOF'
+#!/bin/sh
+# BlockOS GRUB theme configuration
+# This is sourced by update-grub
+
+export GRUB_THEME="/boot/grub/themes/BlockOS/theme.txt"
+export GRUB_GFXMODE="1920x1080,1366x768,1024x768,800x600,auto"
+export GRUB_GFXPAYLOAD_LINUX="keep"
+GRUBEOF
+chmod +x /etc/grub.d/99_blockos_theme/00_theme
+
+# ============================================================
+# 4. Update GRUB configuration
+# ============================================================
+echo "Updating GRUB configuration..."
+update-grub 2>/dev/null || grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null || true
+
+# ============================================================
+# 5. Also configure for live-boot (casper)
+# ============================================================
+# The live system uses a different GRUB config
+mkdir -p /usr/share/blockos/grub
+cp -r "$GRUB_DST"/* /usr/share/blockos/grub/ 2>/dev/null || true
+
+# Create a casper hook to copy theme to live system
+cat > /usr/share/initramfs-tools/scripts/casper-bottom/99blockos_grub_theme <<'CASPAREOF'
+#!/bin/sh
+# Copy BlockOS GRUB theme to live system boot directory
+# Runs during live-boot
+
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case $1 in
+  prereqs) prereqs; exit 0 ;;
+esac
+
+. /scripts/casper-functions
+
+# Copy theme to live system's /boot/grub/themes/
+if [ -d /usr/share/blockos/grub ]; then
+    mkdir -p /root/boot/grub/themes/BlockOS
+    cp -r /usr/share/blockos/grub/* /root/boot/grub/themes/BlockOS/ 2>/dev/null || true
+    log_begin_msg "Copying BlockOS GRUB theme to live system"
+    log_end_msg 0
+fi
+CASPAREOF
+chmod +x /usr/share/initramfs-tools/scripts/casper-bottom/99blockos_grub_theme
+
+# Regenerate initramfs to include the casper hook
+update-initramfs -u -k all 2>/dev/null || true
+
+echo "BlockOS GRUB theme installation complete."

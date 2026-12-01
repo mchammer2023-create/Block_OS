@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="8" viewBox="0 0 64 8" xmlns="http://www.w3.org/2000/svg">
+  <!-- Bottom edge of selection highlight - dirt block bottom -->
+  <rect y="0" width="64" height="2" fill="#4D3824"/> <!-- dirt.darker -->
+  <rect y="2" width="64" height="4" fill="#6B4F33"/> <!-- dirt.dark -->
+  <rect y="6" width="64" height="2" fill="#8B6B45"/> <!-- dirt.base -->
+</svg>

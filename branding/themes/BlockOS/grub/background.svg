@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS GRUB Background - Block building progress bar style -->
+  <!-- Colors from branding/palette.json -->
+
+  <defs>
+    <!-- Stone block pattern -->
+    <pattern id="stonePattern" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#363636"/> <!-- stone.darker -->
+      <rect x="0" y="0" width="64" height="64" fill="#505050" opacity="0.3"/> <!-- stone.dark -->
+      <!-- Stone block highlights (top face) -->
+      <path d="M0,32 L32,0 L64,32 L32,64 Z" fill="#505050" opacity="0.2"/>
+      <!-- Stone block side faces -->
+      <path d="M0,32 L32,64 L32,128 L0,96 Z" fill="#363636" opacity="0.3"/>
+      <path d="M64,32 L32,64 L32,128 L64,96 Z" fill="#505050" opacity="0.2"/>
+    </pattern>
+
+    <!-- Grass block top pattern -->
+    <pattern id="grassPattern" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#363636"/>
+      <rect x="0" y="0" width="64" height="4" fill="#7FD13D"/> <!-- grass.light -->
+      <rect x="0" y="4" width="64" height="28" fill="#5EAB2B"/> <!-- grass.base -->
+      <rect x="0" y="32" width="64" height="32" fill="#8B6B45"/> <!-- dirt.base -->
+    </pattern>
+
+    <!-- Dirt pattern -->
+    <pattern id="dirtPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#8B6B45"/> <!-- dirt.base -->
+      <circle cx="8" cy="8" r="3" fill="#A6845C" opacity="0.5"/> <!-- dirt.light -->
+      <circle cx="24" cy="20" r="2" fill="#6B4F33" opacity="0.5"/> <!-- dirt.dark -->
+      <circle cx="16" cy="28" r="2" fill="#4D3824" opacity="0.3"/> <!-- dirt.darker -->
+    </pattern>
+
+    <!-- Redstone ore sparkle -->
+    <radialGradient id="redstoneGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F06060" stop-opacity="0.8"/> <!-- redstone.light -->
+      <stop offset="50%" stop-color="#E03E3E" stop-opacity="0.5"/> <!-- redstone.base -->
+      <stop offset="100%" stop-color="#B82E2E" stop-opacity="0"/> <!-- redstone.dark -->
+    </radialGradient>
+
+    <!-- Diamond sparkle -->
+    <radialGradient id="diamondGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#60E8E8" stop-opacity="0.9"/> <!-- diamond.light -->
+      <stop offset="50%" stop-color="#3ECFCF" stop-opacity="0.5"/> <!-- diamond.base -->
+      <stop offset="100%" stop-color="#2EAFAF" stop-opacity="0"/> <!-- diamond.dark -->
+    </radialGradient>
+
+    <!-- Gold sparkle -->
+    <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD860" stop-opacity="0.9"/> <!-- gold.light -->
+      <stop offset="50%" stop-color="#F0C040" stop-opacity="0.5"/> <!-- gold.base -->
+      <stop offset="100%" stop-color="#C89C30" stop-opacity="0"/> <!-- gold.dark -->
+    </radialGradient>
+  </defs>
+
+  <!-- Base layer - stone blocks -->
+  <rect width="1920" height="1080" fill="url(#stonePattern)"/>
+
+  <!-- Ground layer - grass blocks at bottom -->
+  <rect x="0" y="800" width="1920" height="280" fill="url(#grassPattern)"/>
+
+  <!-- Dirt layer below grass -->
+  <rect x="0" y="960" width="1920" height="120" fill="url(#dirtPattern)"/>
+
+  <!-- Decorative blocks scattered -->
+  <!-- Stone bricks -->
+  <rect x="100" y="700" width="64" height="64" fill="#505050" opacity="0.6"/>
+  <rect x="100" y="700" width="64" height="4" fill="#7A7A7A" opacity="0.6"/>
+  <rect x="100" y="700" width="4" height="64" fill="#7A7A7A" opacity="0.4"/>
+  <rect x="160" y="700" width="4" height="64" fill="#363636" opacity="0.6"/>
+
+  <rect x="300" y="650" width="64" height="64" fill="#505050" opacity="0.5"/>
+  <rect x="300" y="650" width="64" height="4" fill="#7A7A7A" opacity="0.5"/>
+  <rect x="300" y="650" width="4" height="64" fill="#7A7A7A" opacity="0.3"/>
+  <rect x="360" y="650" width="4" height="64" fill="#363636" opacity="0.5"/>
+
+  <!-- Grass blocks floating -->
+  <rect x="500" y="500" width="64" height="64" fill="#5EAB2B" opacity="0.4"/>
+  <rect x="500" y="500" width="64" height="4" fill="#7FD13D" opacity="0.5"/>
+  <rect x="500" y="504" width="64" height="28" fill="#5EAB2B" opacity="0.3"/>
+  <rect x="500" y="532" width="64" height="32" fill="#8B6B45" opacity="0.3"/>
+
+  <rect x="700" y="400" width="64" height="64" fill="#5EAB2B" opacity="0.3"/>
+  <rect x="700" y="400" width="64" height="4" fill="#7FD13D" opacity="0.4"/>
+  <rect x="700" y="404" width="64" height="28" fill="#5EAB2B" opacity="0.2"/>
+  <rect x="700" y="432" width="64" height="32" fill="#8B6B45" opacity="0.2"/>
+
+  <!-- Redstone ore blocks (glowing) -->
+  <circle cx="900" cy="300" r="20" fill="url(#redstoneGlow)"/>
+  <circle cx="900" cy="300" r="12" fill="#E03E3E" opacity="0.7"/>
+
+  <circle cx="1100" cy="250" r="15" fill="url(#redstoneGlow)"/>
+  <circle cx="1100" cy="250" r="8" fill="#E03E3E" opacity="0.6"/>
+
+  <!-- Diamond ore blocks (glowing) -->
+  <circle cx="1300" cy="200" r="18" fill="url(#diamondGlow)"/>
+  <circle cx="1300" cy="200" r="10" fill="#3ECFCF" opacity="0.7"/>
+
+  <circle cx="1500" cy="180" r="14" fill="url(#diamondGlow)"/>
+  <circle cx="1500" cy="180" r="7" fill="#3ECFCF" opacity="0.6"/>
+
+  <!-- Gold ore blocks (glowing) -->
+  <circle cx="1700" cy="150" r="16" fill="url(#goldGlow)"/>
+  <circle cx="1700" cy="150" r="9" fill="#F0C040" opacity="0.7"/>
+
+  <!-- BlockOS logo area (top center) -->
+  <g transform="translate(960, 120)">
+    <!-- Block-style "BLOCKOS" text representation -->
+    <rect x="-160" y="-40" width="320" height="80" fill="#363636" rx="4"/>
+    <rect x="-160" y="-40" width="320" height="8" fill="#F0C040"/> <!-- gold top -->
+    <rect x="-160" y="-40" width="8" height="80" fill="#F0C040"/> <!-- gold left -->
+    <rect x="152" y="-40" width="8" height="80" fill="#F0C040"/> <!-- gold right -->
+    <rect x="-160" y="32" width="320" height="8" fill="#5EAB2B"/> <!-- grass bottom -->
+  </g>
+
+  <!-- Progress bar track at bottom (visual only, actual progress bar is from GRUB) -->
+  <rect x="160" y="980" width="1600" height="24" fill="#505050" rx="4"/> <!-- stone.dark -->
+  <rect x="164" y="984" width="1592" height="16" fill="#363636" rx="2"/> <!-- stone.darker -->
+  <!-- Segmented blocks in progress bar -->
+  <g fill="#4A8722"> <!-- grass.dark -->
+    <rect x="168" y="986" width="36" height="12" rx="1"/>
+    <rect x="216" y="986" width="36" height="12" rx="1"/>
+    <rect x="264" y="986" width="36" height="12" rx="1"/>
+    <rect x="312" y="986" width="36" height="12" rx="1"/>
+    <rect x="360" y="986" width="36" height="12" rx="1"/>
+  </g>
+  <g fill="#5EAB2B"> <!-- grass.base - filled segments -->
+    <rect x="408" y="986" width="36" height="12" rx="1"/>
+    <rect x="456" y="986" width="36" height="12" rx="1"/>
+    <rect x="504" y="986" width="36" height="12" rx="1"/>
+  </g>
+  <g fill="#7FD13D"> <!-- grass.light - highlight on filled -->
+    <rect x="408" y="986" width="36" height="3" rx="1"/>
+    <rect x="456" y="986" width="36" height="3" rx="1"/>
+    <rect x="504" y="986" width="36" height="3" rx="1"/>
+  </g>
+
+  <!-- Subtle vignette -->
+  <rect width="1920" height="1080" fill="url(#vignette)"/>
+  <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+    <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
+  </radialGradient>
+</svg>

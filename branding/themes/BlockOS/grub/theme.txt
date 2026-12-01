@@ -1,0 +1,113 @@
+# BlockOS GRUB Theme
+# Block-building progress bar style bootloader theme
+# Colors from branding/palette.json
+
+# Global settings
+title-text: "BlockOS"
+title-font: "Press Start 2P 14"
+title-color: "#F0C040"  # gold.base
+title-align: "center"
+title-x: "50%"
+title-y: "3%"
+
+# Background
+desktop-image: "background.svg"
+desktop-color: "#363636"  # stone.darker
+
+# Boot menu
++ boot_menu {
+  left = 10%
+  top = 20%
+  width = 80%
+  height = 60%
+  item_font = "Press Start 2P 12"
+  item_color = "#CCCCCC"  # text-secondary
+  selected_item_color = "#FFFFFF"  # text-primary
+  selected_item_font = "Press Start 2P 12"
+  item_height = 40
+  item_padding = 10
+  item_spacing = 8
+  icon_width = 32
+  icon_height = 32
+  icon_spacing = 12
+
+  # Menu background - block style
+  background_color = "#363636"  # stone.darker
+  border_color = "#7A7A7A"  # stone.base
+  border_width = 3
+
+  # Selection highlight - grass block top
+  selected_item_pixmap = "select_*.png"
+}
+
+# Progress bar - block building style
++ progress_bar {
+  id = "__timeout__"
+  left = 10%
+  top = 85%
+  width = 80%
+  height = 24
+  bg_color = "#505050"  # stone.dark
+  fg_color = "#5EAB2B"  # grass.base
+  border_color = "#7A7A7A"  # stone.base
+  border_width = 2
+  text = "@TIMEOUT_NOTIFICATION_SHORT@"
+  font = "Press Start 2P 10"
+  text_color = "#FFFFFF"
+  # Block-style segmented progress bar
+  bar_style = "segmented"
+  segment_count = 20
+  segment_color = "#5EAB2B"  # grass.base
+  segment_bg_color = "#4A8722"  # grass.dark
+}
+
+# Progress circle for UEFI
++ circular_progress {
+  id = "__timeout__"
+  center_x = 50%
+  center_y = 90%
+  radius = 40
+  start_angle = 270
+  angle_range = 360
+  bg_color = "#505050"  # stone.dark
+  fg_color = "#5EAB2B"  # grass.base
+  border_color = "#7A7A7A"  # stone.base
+  border_width = 3
+  thickness = 8
+}
+
+# Help text
++ label {
+  left = 10%
+  top = 92%
+  width = 80%
+  height = 30
+  text = "Pfeiltasten navigieren, Enter starten, e bearbeiten, c Kommandozeile"
+  font = "Press Start 2P 9"
+  color = "#999999"  # text-muted
+  align = "center"
+}
+
+# Version info
++ label {
+  left = 5%
+  top = 95%
+  width = 40%
+  height = 20
+  text = "BlockOS @VERSION@ (basierend auf Lubuntu @DISTRO_VERSION@)"
+  font = "Press Start 2P 8"
+  color = "#7A7A7A"  # stone.base
+  align = "left"
+}
+
+# Build date
++ label {
+  left = 55%
+  top = 95%
+  width = 40%
+  height = 20
+  text = "Build: @BUILD_DATE@"
+  font = "Press Start 2P 8"
+  color = "#7A7A7A"  # stone.base
+  align = "right"
+}

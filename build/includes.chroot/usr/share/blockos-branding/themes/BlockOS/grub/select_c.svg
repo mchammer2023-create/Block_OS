@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <!-- Center of selection highlight - grass block side -->
+  <rect width="64" height="64" fill="#5EAB2B"/> <!-- grass.base -->
+  <!-- Subtle block texture -->
+  <rect x="2" y="2" width="60" height="60" fill="#4A8722" opacity="0.2"/> <!-- grass.dark -->
+  <rect x="4" y="4" width="56" height="56" fill="#7FD13D" opacity="0.1"/> <!-- grass.light -->
+</svg>

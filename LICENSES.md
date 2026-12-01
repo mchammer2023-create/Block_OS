@@ -124,6 +124,31 @@ All cursor SVGs and compiled X11 cursors are original BlockOS assets, created in
 - **Author:** BlockOS team
 - **Date added:** 2026-12-01
 
+### GRUB Theme (Original Assets)
+
+All GRUB theme assets are original BlockOS assets, created in a pixel/block style using colors from `branding/palette.json`. Block-building progress bar style bootloader theme.
+
+#### GRUB Theme Background
+- **File path:** `branding/themes/BlockOS/grub/background.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### GRUB Theme Configuration
+- **File path:** `branding/themes/BlockOS/grub/theme.txt`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### GRUB Theme Selection Highlights (9-slice scaling)
+- **File paths:** `branding/themes/BlockOS/grub/select_*.svg` (9 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
 ## License Types
 
 - **CC0** (Creative Commons Zero): Public domain dedication
