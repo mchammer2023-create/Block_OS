@@ -1,0 +1,21 @@
+# BlockOS Welcome System Configuration
+# This file is installed by the build system to /etc/blockos/welcome.yaml
+# User overrides are stored in ~/.config/blockos/welcome.json
+
+# Default kid name (can be overridden by parent during welcome)
+kid_name: "Kind"
+
+# Default screen time limits (minutes per day)
+screen_time_daily_min: 120
+
+# Default bedtime (24h format)
+bedtime_hour: 20
+
+# Enable Redstone Rewards by default
+rewards_enabled: true
+
+# Default UI language
+language: "de_DE"
+
+# Config version
+version: 1

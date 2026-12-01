@@ -1,0 +1,271 @@
+# BlockOS Welcome App Translation Template
+# German is the source language (msgid), English is the target (msgstr)
+# This file is generated from source code using xgettext
+
+msgid ""
+msgstr ""
+"Project-Id-Version: BlockOS Welcome 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 00:00+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: BlockOS Team\n"
+"Language-Team: BlockOS Team\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: blockos-welcome:45
+msgid "BlockOS Willkommen"
+msgstr ""
+
+#: welcome_main.py:103
+msgid "WILLKOMMEN BEI BLOCKOS"
+msgstr ""
+
+#: welcome_main.py:107
+msgid "KINDER-EDITION"
+msgstr ""
+
+#: welcome_main.py:111
+msgid ""
+"BlockOS ist eine kinderfreundliche,\n"
+"block/pixel-themed Linux-Distribution\n"
+"für ältere PCs. Basierend auf Lubuntu LTS."
+msgstr ""
+
+#: welcome_main.py:119
+msgid "Sprache / Language:"
+msgstr ""
+
+#: welcome_main.py:124
+msgid "WEITER"
+msgstr ""
+
+#: welcome_main.py:139
+msgid "ELTERN-PIN EINRICHTEN"
+msgstr ""
+
+#: welcome_main.py:143
+msgid ""
+"Lege eine 4-stellige PIN fest.\n"
+"Diese schützt alle Einstellungen und\n"
+"das Eltern-Menü vor neugierigen Kinderhänden."
+msgstr ""
+
+#: welcome_main.py:157
+msgid "Neue PIN:"
+msgstr ""
+
+#: welcome_main.py:164
+msgid "PIN bestätigen:"
+msgstr ""
+
+#: welcome_main.py:175
+msgid "PINs stimmen nicht überein!"
+msgstr ""
+
+#: welcome_main.py:177
+msgid "Nur Ziffern erlaubt!"
+msgstr ""
+
+#: welcome_main.py:185
+msgid "ZURÜCK"
+msgstr ""
+
+#: welcome_main.py:200
+msgid "KINDER-NAMEN"
+msgstr ""
+
+#: welcome_main.py:207
+msgid ""
+"Wie soll das Kind im System\n"
+"und in der Hotbar angesprochen werden?"
+msgstr ""
+
+#: welcome_main.py:217
+msgid "Name:"
+msgstr ""
+
+#: welcome_main.py:220
+msgid "z. B. Max, Lena, ..."
+msgstr ""
+
+#: welcome_main.py:233
+msgid "BILDSCHIRMZEIT"
+msgstr ""
+
+#: welcome_main.py:237
+msgid ""
+"Tägliches Limit und Schlafenszeit festlegen.\n"
+"Kann später im Eltern-Menü geändert werden."
+msgstr ""
+
+#: welcome_main.py:247
+msgid "Tägliches Limit (Minuten):"
+msgstr ""
+
+#: welcome_main.py:258
+msgid "Schlafenszeit (Stunde):"
+msgstr ""
+
+#: welcome_main.py:274
+msgid "REDSTONE REWARDS"
+msgstr ""
+
+#: welcome_main.py:278
+msgid ""
+"Kinder verdienen Redstone-Staub durch\n"
+"Lernen, Tippen und Programmieren.\n"
+"Staub kann in Bonus-Zeit umgetauscht werden."
+msgstr ""
+
+#: welcome_main.py:288
+msgid "Redstone Rewards aktivieren"
+msgstr ""
+
+#: welcome_main.py:292
+msgid ""
+"• GCompris: 1 Staub/Min\n"
+"• Tippen (Klavaro): 1 Staub/Min\n"
+"• Programmieren (Thonny): 1 Staub/Min\n"
+"• Quizzes: 5-10 Staub\n\n"
+"10 Staub = 10 Min Extra-Zeit\n"
+"Tageslimit: 60 Min Bonus"
+msgstr ""
+
+#: welcome_main.py:309
+msgid "MINECRAFT JAVA EDITION"
+msgstr ""
+
+#: welcome_main.py:313
+msgid ""
+"BlockOS bringt Prism Launcher und die\n"
+"Modrinth App mit. Für Minecraft Java Edition\n"
+"benötigt ihr einen Microsoft-Account."
+msgstr ""
+
+#: welcome_main.py:323
+msgid "1. Prism Launcher öffnen (Hotbar Slot 1)"
+msgstr ""
+
+#: welcome_main.py:324
+msgid "2. 'Microsoft Account' → 'Anmelden' wählen"
+msgstr ""
+
+#: welcome_main.py:325
+msgid "3. Code im Browser eingeben (aka.ms/remoteconnect)"
+msgstr ""
+
+#: welcome_main.py:326
+msgid "4. In Prism: 'Modrinth' → Modpacks suchen"
+msgstr ""
+
+#: welcome_main.py:327
+msgid "5. Empfohlen: 'Fabric', 'Sodium', 'Lithium' für Performance"
+msgstr ""
+
+#: welcome_main.py:330
+msgid ""
+"⚠ Minecraft wird NICHT mitgeliefert.\n"
+"Eltern kaufen es selbst auf minecraft.net.\n"
+"BlockOS stellt nur den Launcher bereit."
+msgstr ""
+
+#: welcome_main.py:340
+msgid "APP-ÜBERSICHT"
+msgstr ""
+
+#: welcome_main.py:353
+msgid "GCompris"
+msgstr ""
+
+#: welcome_main.py:354
+msgid "Lernspiele 3-10"
+msgstr ""
+
+#: welcome_main.py:355
+msgid "Tux Paint"
+msgstr ""
+
+#: welcome_main.py:356
+msgid "Malprogramm"
+msgstr ""
+
+#: welcome_main.py:357
+msgid "Klavaro"
+msgstr ""
+
+#: welcome_main.py:358
+msgid "Tastaturtraining"
+msgstr ""
+
+#: welcome_main.py:359
+msgid "LibreOffice"
+msgstr ""
+
+#: welcome_main.py:360
+msgid "Writer, Calc, Impress"
+msgstr ""
+
+#: welcome_main.py:361
+msgid "Thonny"
+msgstr ""
+
+#: welcome_main.py:362
+msgid "Python für Einsteiger"
+msgstr ""
+
+#: welcome_main.py:363
+msgid "Luanti"
+msgstr ""
+
+#: welcome_main.py:364
+msgid "Freies Voxel-Spiel"
+msgstr ""
+
+#: welcome_main.py:365
+msgid "Brave Browser"
+msgstr ""
+
+#: welcome_main.py:366
+msgid "YouTube Kids, SafeSearch"
+msgstr ""
+
+#: welcome_main.py:367
+msgid "Prism Launcher"
+msgstr ""
+
+#: welcome_main.py:368
+msgid "Minecraft Java"
+msgstr ""
+
+#: welcome_main.py:369
+msgid "Modrinth App"
+msgstr ""
+
+#: welcome_main.py:370
+msgid "Mods & Modpacks"
+msgstr ""
+
+#: welcome_main.py:384
+msgid "ALLES FERTIG!"
+msgstr ""
+
+#: welcome_main.py:389
+msgid ""
+"%s kann jetzt loslegen!\n\n"
+"Die Hotbar am unteren Bildschirmrand\n"
+"zeigt alle Apps. Drücke E für das\n"
+"volle Inventar.\n\n"
+"Eltern-Einstellungen: Slot 9 (PIN)."
+msgstr ""
+
+#: welcome_main.py:395
+msgid "BLOCKOS STARTEN"
+msgstr ""
+
+#: welcome_config.py:103
+msgid "Kind"
+msgstr ""

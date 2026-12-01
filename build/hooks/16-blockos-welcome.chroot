@@ -1,0 +1,93 @@
+#!/bin/bash
+# Install BlockOS Welcome App
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Installing BlockOS Welcome app..."
+
+# ============================================================
+# 1. Install required packages
+# ============================================================
+apt-get update -qq
+apt-get install -y -qq python3 python3-pyside6 python3-yaml gettext > /dev/null
+
+# ============================================================
+# 2. Install welcome app
+# ============================================================
+WELCOME_SRC="/usr/share/blockos-branding/apps/welcome"
+WELCOME_DST="/usr/share/blockos-welcome"
+
+mkdir -p "$WELCOME_DST"
+mkdir -p "$WELCOME_DST/locale/de/LC_MESSAGES"
+mkdir -p "$WELCOME_DST/locale/en/LC_MESSAGES"
+
+# Copy Python modules
+cp "$WELCOME_SRC/blockos-welcome" "$WELCOME_DST/"
+cp "$WELCOME_SRC/welcome_main.py" "$WELCOME_DST/"
+cp "$WELCOME_SRC/welcome_config.py" "$WELCOME_DST/"
+
+chmod +x "$WELCOME_DST/blockos-welcome"
+
+# Create wrapper script in /usr/bin
+cat > /usr/bin/blockos-welcome << 'EOF'
+#!/bin/bash
+# BlockOS Welcome App Launcher
+cd /usr/share/blockos-welcome
+exec python3 blockos-welcome "$@"
+EOF
+chmod +x /usr/bin/blockos-welcome
+
+# ============================================================
+# 3. Compile translation files
+# ============================================================
+echo "Compiling translation files..."
+msgfmt -o "$WELCOME_DST/locale/de/LC_MESSAGES/blockos-welcome.mo" \
+    "$WELCOME_SRC/locale/de/LC_MESSAGES/blockos-welcome.po" 2>/dev/null || true
+
+msgfmt -o "$WELCOME_DST/locale/en/LC_MESSAGES/blockos-welcome.mo" \
+    "$WELCOME_SRC/locale/en/LC_MESSAGES/blockos-welcome.po" 2>/dev/null || true
+
+# ============================================================
+# 4. Install system config
+# ============================================================
+mkdir -p /etc/blockos
+cp "$WELCOME_SRC/welcome.yaml" /etc/blockos/welcome.yaml
+
+# ============================================================
+# 5. Install autostart .desktop file (for kid user)
+# ============================================================
+AUTOSTART_DIR="/etc/xdg/autostart"
+mkdir -p "$AUTOSTART_DIR"
+cp "$WELCOME_SRC/blockos-welcome.desktop" "$AUTOSTART_DIR/"
+
+# Also install to skel for new users
+SKEL_AUTOSTART="/etc/skel/.config/autostart"
+mkdir -p "$SKEL_AUTOSTART"
+cp "$WELCOME_SRC/blockos-welcome.desktop" "$SKEL_AUTOSTART/"
+
+# ============================================================
+# 6. Install icon
+# ============================================================
+mkdir -p /usr/share/icons/hicolor/scalable/apps
+# Create a simple SVG icon for the welcome app
+cat > /usr/share/icons/hicolor/scalable/apps/blockos-welcome.svg << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#7FD13D"/>
+      <stop offset="100%" style="stop-color:#5EAB2B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="8" fill="url(#grassGrad)"/>
+  <rect x="8" y="8" width="48" height="48" rx="4" fill="#363636"/>
+  <rect x="12" y="12" width="40" height="40" rx="2" fill="#505050"/>
+  <text x="32" y="42" font-family="Press Start 2P" font-size="16" fill="#F0C040" text-anchor="middle">!</text>
+</svg>
+EOF
+
+# Update icon cache
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+
+echo "BlockOS Welcome app installed."

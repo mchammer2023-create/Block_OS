@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=BlockOS Welcome
+Name[de]=BlockOS Willkommen
+Comment=First-run parent setup for BlockOS
+Comment[de]=Ersteinrichtungs-Assistent für BlockOS
+Exec=blockos-welcome
+Icon=blockos-welcome
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true
+X-GNOME-Autostart-enabled=true
+X-KDE-Autostart-enabled=true
+OnlyShowIn=LXQt;

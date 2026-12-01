@@ -36,7 +36,7 @@ Details of each task are in PLAN.md.
 - [x] T4.3 Slideshow with tips (German first, English second)
 
 ## Phase 5: Welcome app
-- [ ] T5.1 Welcome app skeleton (PySide6, gettext, German source language)
+- [x] T5.1 Welcome app skeleton (PySide6, gettext, German source language)
 - [ ] T5.2 Parent PIN, kid name, screen-time defaults
 - [ ] T5.3 Minecraft sign-in guide (Prism/Microsoft account) and app tour
 

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""
+BlockOS Welcome App - First-run parent setup
+German first, English second via gettext
+"""
+
+import sys
+import os
+import gettext
+import locale
+from pathlib import Path
+
+# Add the app directory to Python path for imports
+APP_DIR = Path(__file__).parent.resolve()
+sys.path.insert(0, str(APP_DIR))
+
+# ============================================================
+# Internationalization (gettext) - German is source language
+# ============================================================
+LOCALE_DIR = APP_DIR / "locale"
+LOCALE_DIR.mkdir(exist_ok=True)
+
+# Set up gettext with German as the source language
+# We use 'de' as the base language, with 'en' as translation
+def setup_i18n(lang=None):
+    """Initialize gettext for the given language."""
+    if lang is None:
+        # Try to detect from environment
+        lang = os.environ.get('LANG', 'de_DE.UTF-8').split('.')[0]
+
+    # Map locale codes to gettext language codes
+    lang_map = {
+        'de_DE': 'de',
+        'de_AT': 'de',
+        'de_CH': 'de',
+        'en_US': 'en',
+        'en_GB': 'en',
+        'en_CA': 'en',
+    }
+    lang_code = lang_map.get(lang, lang.split('_')[0].lower())
+
+    try:
+        translation = gettext.translation('blockos-welcome', localedir=LOCALE_DIR, languages=[lang_code])
+        translation.install()
+    except FileNotFoundError:
+        # Fallback to German (source language)
+        translation = gettext.NullTranslations()
+        translation.install()
+
+    return translation.gettext
+
+# Initialize _
+_ = setup_i18n()
+
+# Now we can use _() for all user-facing strings
+# German strings are the source (in the code), English goes in .po files
+
+from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QTranslator, QLocale, QSettings
+from PySide6.QtGui import QFontDatabase
+
+from welcome_main import WelcomeWindow
+from welcome_config import WelcomeConfig
+
+
+def main():
+    # Check if already configured (skip welcome if done)
+    config = WelcomeConfig()
+    if config.is_configured() and not os.environ.get('BLOCKOS_WELCOME_FORCE'):
+        print("Welcome setup already completed. Use BLOCKOS_WELCOME_FORCE=1 to run anyway.")
+        return 0
+
+    # Create Qt application
+    app = QApplication(sys.argv)
+    app.setApplicationName("BlockOS Welcome")
+    app.setApplicationDisplayName("BlockOS Willkommen")
+    app.setOrganizationName("BlockOS")
+
+    # Load Press Start 2P font
+    font_path = "/usr/share/fonts/blockos/PressStart2P-Regular.ttf"
+    if os.path.exists(font_path):
+        QFontDatabase.addApplicationFont(font_path)
+
+    # Set up Qt translator for Qt's built-in strings (German first)
+    qt_translator = QTranslator()
+    qt_locale = QLocale.system()
+    if qt_locale.language() == QLocale.German:
+        qt_translator.load("qtbase_de", "/usr/share/qt/translations")
+        app.installTranslator(qt_translator)
+
+    # Create and show main window
+    window = WelcomeWindow(config)
+    window.show()
+
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
