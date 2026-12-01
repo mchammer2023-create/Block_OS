@@ -1,0 +1,150 @@
+[Branding]
+# BlockOS Calamares Branding Configuration
+# German first, English second - all user-facing text in German
+
+# General
+componentName=BlockOS
+version=@VERSION@
+shortVersion=@SHORTVERSION@
+welcomeTitle="Willkommen beim BlockOS Installer"
+welcomeText="Dieser Assistent hilft dir dabei, BlockOS auf deinem Computer zu installieren.\n\nBlockOS ist eine kinderfreundliche, block/pixel-themed Linux-Distribution basierend auf Lubuntu LTS für ältere PCs.\n\nKlicke auf \"Weiter\", um zu beginnen."
+installerWindowTitle="BlockOS Installation"
+installerWindowIcon=blockos-logo.svg
+showExitButton=true
+showHelpButton=false
+
+# Colors from branding/palette.json
+# stone.darker: #363636, stone.dark: #505050, stone.base: #7A7A7A, stone.light: #A0A0A0
+# grass.base: #5EAB2B, grass.light: #7FD13D, grass.dark: #4A8722, grass.darker: #36661A
+# dirt.base: #8B6B45, dirt.dark: #6B4F33, dirt.darker: #4D3824
+# redstone.base: #E03E3E, redstone.light: #F06060
+# diamond.base: #3ECFCF, diamond.light: #60E8E8
+# gold.base: #F0C040, gold.light: #FFD860
+
+# Window styling
+windowBackground=#363636
+windowColor=#FFFFFF
+windowFontColor=#FFFFFF
+
+# Sidebar
+sidebarBackground=#363636
+sidebarFontColor=#CCCCCC
+sidebarActiveFontColor=#FFFFFF
+sidebarActiveBackground=#5EAB2B
+
+# Module styling
+moduleBackground=#505050
+moduleFontColor=#FFFFFF
+moduleHighlightColor=#5EAB2B
+moduleHighlightFontColor=#FFFFFF
+
+# Progress bar
+progressBackground=#363636
+progressColor=#5EAB2B
+progressFontColor=#FFFFFF
+
+# Buttons
+buttonBackground=#5EAB2B
+buttonFontColor=#FFFFFF
+buttonHoverBackground=#7FD13D
+buttonHoverFontColor=#FFFFFF
+buttonPressedBackground=#4A8722
+buttonPressedFontColor=#FFFFFF
+buttonDisabledBackground=#505050
+buttonDisabledFontColor=#999999
+
+# ComboBox
+comboBoxBackground=#505050
+comboBoxFontColor=#FFFFFF
+comboBoxHoverBackground=#7A7A7A
+comboBoxHoverFontColor=#FFFFFF
+comboBoxPressedBackground=#5EAB2B
+comboBoxPressedFontColor=#FFFFFF
+
+# LineEdit
+lineEditBackground=#505050
+lineEditFontColor=#FFFFFF
+lineEditBorderColor=#7A7A7A
+lineEditFocusBorderColor=#5EAB2B
+
+# CheckBox/RadioButton
+checkBoxBackground=#505050
+checkBoxFontColor=#FFFFFF
+checkBoxHoverBackground=#7A7A7A
+checkBoxCheckedBackground=#5EAB2B
+checkBoxCheckedFontColor=#FFFFFF
+
+# ListView
+listViewBackground=#505050
+listViewFontColor=#FFFFFF
+listViewHoverBackground=#7A7A7A
+listViewHoverFontColor=#FFFFFF
+listViewSelectedBackground=#5EAB2B
+listViewSelectedFontColor=#FFFFFF
+
+# TreeView
+treeViewBackground=#505050
+treeViewFontColor=#FFFFFF
+treeViewHoverBackground=#7A7A7A
+treeViewHoverFontColor=#FFFFFF
+treeViewSelectedBackground=#5EAB2B
+treeViewSelectedFontColor=#FFFFFF
+
+# TableView
+tableViewBackground=#505050
+tableViewFontColor=#FFFFFF
+tableViewHoverBackground=#7A7A7A
+tableViewHoverFontColor=#FFFFFF
+tableViewSelectedBackground=#5EAB2B
+tableViewSelectedFontColor=#FFFFFF
+
+# ScrollBar
+scrollBarBackground=#363636
+scrollBarHandleColor=#7A7A7A
+scrollBarHandleHoverColor=#A0A0A0
+scrollBarHandlePressedColor=#5EAB2B
+
+# Tooltip
+tooltipBackground=#505050
+tooltipFontColor=#FFFFFF
+tooltipBorderColor=#7A7A7A
+
+# GroupBox
+groupBoxBackground=#505050
+groupBoxFontColor=#FFFFFF
+groupBoxBorderColor=#7A7A7A
+groupBoxTitleColor=#F0C040
+
+# Label
+labelFontColor=#CCCCCC
+
+# Header
+headerFontColor=#F0C040
+headerBackground=#363636
+
+# Footer
+footerFontColor=#999999
+footerBackground=#363636
+
+# Font
+fontFamily=Press Start 2P
+fontSize=10
+
+# Images
+logo=blockos-logo.svg
+background=calamares-background.svg
+splash=calamares-splash.svg
+banner=calamares-banner.svg
+squarebanner=calamares-squarebanner.svg
+watermark=blockos-watermark.svg
+
+# Slide show
+slideShowDelay=10000
+slideShowTransition=fade
+slideShowBackground=#363636
+
+# Window geometry
+windowWidth=800
+windowHeight=600
+windowMinWidth=800
+windowMinHeight=600

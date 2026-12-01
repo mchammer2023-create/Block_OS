@@ -210,6 +210,66 @@ All UI sounds are original BlockOS assets, created as 8-bit style synthesized au
 - **Author:** BlockOS team
 - **Date added:** 2026-12-01
 
+### Calamares Installer Theme (Original Assets)
+
+All Calamares theme assets are original BlockOS assets, created in a pixel/block style using colors from `branding/palette.json`. Block-building style installer theme.
+
+#### Calamares Branding Configuration
+- **File path:** `branding/themes/BlockOS/calamares/branding.desc`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Calamares Background
+- **File path:** `branding/themes/BlockOS/calamares/calamares-background.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Calamares Splash Screen
+- **File path:** `branding/themes/BlockOS/calamares/calamares-splash.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Calamares Banner (Wide)
+- **File path:** `branding/themes/BlockOS/calamares/calamares-banner.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Calamares Square Banner (Sidebar)
+- **File path:** `branding/themes/BlockOS/calamares/calamares-squarebanner.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Calamares Watermark
+- **File path:** `branding/themes/BlockOS/calamares/blockos-watermark.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Calamares Logo
+- **File path:** `branding/themes/BlockOS/calamares/blockos-logo.svg`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### Calamares Slideshow (5 slides, German first)
+- **File paths:** `branding/themes/BlockOS/calamares/slides/slide*.svg` (5 files)
+- **Source:** Original BlockOS assets
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
 ## License Types
 
 - **CC0** (Creative Commons Zero): Public domain dedication

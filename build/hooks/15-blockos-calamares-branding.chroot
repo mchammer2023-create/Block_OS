@@ -1,0 +1,397 @@
+#!/bin/bash
+# Install BlockOS Calamares branding
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Installing BlockOS Calamares branding..."
+
+# ============================================================
+# 1. Install required tools
+# ============================================================
+apt-get update -qq
+apt-get install -y -qq librsvg2-bin calamares > /dev/null
+
+# ============================================================
+# 2. Build Calamares theme - Convert SVGs to PNGs
+# ============================================================
+echo "Generating Calamares theme assets..."
+
+CALAMARES_SRC="/usr/share/blockos-branding/themes/BlockOS/calamares"
+CALAMARES_DST="/usr/share/calamares/branding/blockos"
+
+mkdir -p "$CALAMARES_DST"
+
+# Function to render SVG to PNG at a specific size
+render_calamares_asset() {
+    local src="$1"
+    local dst="$2"
+    local width="$3"
+    local height="$4"
+
+    mkdir -p "$(dirname "$dst")"
+    rsvg-convert -w "$width" -h "$height" "$src" -o "$dst" 2>/dev/null || true
+}
+
+# Convert branding.desc (copy as-is)
+cp "$CALAMARES_SRC/branding.desc" "$CALAMARES_DST/"
+
+# Convert SVG assets to PNG at various sizes for HiDPI support
+# Background - multiple resolutions
+for res in "800x600" "1024x768" "1366x768" "1920x1080"; do
+    width="${res%x*}"
+    height="${res#*x}"
+    render_calamares_asset "$CALAMARES_SRC/calamares-background.svg" "$CALAMARES_DST/background-${width}x${height}.png" "$width" "$height"
+done
+
+# Default background symlink
+ln -sf "background-1920x1080.png" "$CALAMARES_DST/background.png" 2>/dev/null || true
+
+# Also copy SVG as fallback (Calamares supports SVG)
+cp "$CALAMARES_SRC/calamares-background.svg" "$CALAMARES_DST/background.svg" 2>/dev/null || true
+
+# Splash
+render_calamares_asset "$CALAMARES_SRC/calamares-splash.svg" "$CALAMARES_DST/splash.png" 600 400
+render_calamares_asset "$CALAMARES_SRC/calamares-splash.svg" "$CALAMARES_DST/splash@2x.png" 1200 800
+cp "$CALAMARES_SRC/calamares-splash.svg" "$CALAMARES_DST/splash.svg" 2>/dev/null || true
+
+# Banner
+render_calamares_asset "$CALAMARES_SRC/calamares-banner.svg" "$CALAMARES_DST/banner.png" 800 120
+render_calamares_asset "$CALAMARES_SRC/calamares-banner.svg" "$CALAMARES_DST/banner@2x.png" 1600 240
+cp "$CALAMARES_SRC/calamares-banner.svg" "$CALAMARES_DST/banner.svg" 2>/dev/null || true
+
+# Square banner
+render_calamares_asset "$CALAMARES_SRC/calamares-squarebanner.svg" "$CALAMARES_DST/squarebanner.png" 256 256
+render_calamares_asset "$CALAMARES_SRC/calamares-squarebanner.svg" "$CALAMARES_DST/squarebanner@2x.png" 512 512
+cp "$CALAMARES_SRC/calamares-squarebanner.svg" "$CALAMARES_DST/squarebanner.svg" 2>/dev/null || true
+
+# Watermark
+render_calamares_asset "$CALAMARES_SRC/blockos-watermark.svg" "$CALAMARES_DST/watermark.png" 128 128
+render_calamares_asset "$CALAMARES_SRC/blockos-watermark.svg" "$CALAMARES_DST/watermark@2x.png" 256 256
+cp "$CALAMARES_SRC/blockos-watermark.svg" "$CALAMARES_DST/watermark.svg" 2>/dev/null || true
+
+# Logo
+render_calamares_asset "$CALAMARES_SRC/blockos-logo.svg" "$CALAMARES_DST/logo.png" 256 256
+render_calamares_asset "$CALAMARES_SRC/blockos-logo.svg" "$CALAMARES_DST/logo@2x.png" 512 512
+cp "$CALAMARES_SRC/blockos-logo.svg" "$CALAMARES_DST/logo.svg" 2>/dev/null || true
+
+echo "Calamares theme assets generated."
+
+# ============================================================
+# 3. Install Press Start 2P font for Calamares
+# ============================================================
+echo "Installing Press Start 2P font..."
+mkdir -p /usr/share/fonts/blockos
+if [ -f /usr/share/blockos-branding/fonts/PressStart2P-Regular.ttf ]; then
+    cp /usr/share/blockos-branding/fonts/PressStart2P-Regular.ttf /usr/share/fonts/blockos/
+elif [ -f /usr/share/fonts/blockos/PressStart2P-Regular.ttf ]; then
+    # Already installed by theme hook
+    true
+else
+    wget -q "https://github.com/google/fonts/raw/main/ofl/pressstart2p/PressStart2P-Regular.ttf" \
+        -O /usr/share/fonts/blockos/PressStart2P-Regular.ttf || true
+fi
+fc-cache -f /usr/share/fonts/blockos
+
+# ============================================================
+# 4. Configure Calamares to use BlockOS branding
+# ============================================================
+echo "Configuring Calamares..."
+
+# Calamares settings directory
+CALAMARES_SETTINGS="/etc/calamares"
+mkdir -p "$CALAMARES_SETTINGS"
+
+# Main settings - set branding
+cat > "$CALAMARES_SETTINGS/settings.conf" <<'SETTINGSEOF'
+# BlockOS Calamares Settings
+# German first, English second
+
+# Branding
+branding: blockos
+
+# Language
+locale: de_DE.UTF-8
+locale_fallback: en_US.UTF-8
+
+# Window
+windowTitle: "BlockOS Installation"
+windowSize: "800x600"
+windowMinSize: "800x600"
+
+# Sidebar
+sidebar: true
+sidebarBackground: "#363636"
+sidebarFontColor: "#CCCCCC"
+sidebarActiveFontColor: "#FFFFFF"
+sidebarActiveBackground: "#5EAB2B"
+
+# Module styling
+moduleBackground: "#505050"
+moduleFontColor: "#FFFFFF"
+moduleHighlightColor: "#5EAB2B"
+moduleHighlightFontColor: "#FFFFFF"
+
+# Progress
+progressBackground: "#363636"
+progressColor: "#5EAB2B"
+progressFontColor: "#FFFFFF"
+
+# Buttons
+buttonBackground: "#5EAB2B"
+buttonFontColor: "#FFFFFF"
+buttonHoverBackground: "#7FD13D"
+buttonHoverFontColor: "#FFFFFF"
+buttonPressedBackground: "#4A8722"
+buttonPressedFontColor: "#FFFFFF"
+
+# Font
+fontFamily: "Press Start 2P"
+fontSize: 10
+
+# Slideshow
+slideshow: true
+slideshowDelay: 10000
+slideshowTransition: "fade"
+
+# Disable unwanted modules
+disableModules:
+  - "partition@existing"
+  - "partition@manual"
+  - "bootloader@grub"
+  - "displaymanager@lightdm"
+  - "services@systemd"
+  - "users@default"
+  - "packages@default"
+  - "keyboard@default"
+  - "locale@default"
+  - "welcome@default"
+  - "summary@default"
+  - "finished@default"
+
+# Module order (simplified for kids/parents)
+moduleOrder:
+  - "welcome"
+  - "locale"
+  - "keyboard"
+  - "partition"
+  - "users"
+  - "summary"
+  - "install"
+  - "finished"
+
+# Welcome module
+welcome:
+  title: "Willkommen beim BlockOS Installer"
+  text: |
+    Dieser Assistent hilft dir dabei, BlockOS auf deinem Computer zu installieren.
+
+    BlockOS ist eine kinderfreundliche, block/pixel-themed Linux-Distribution
+    basierend auf Lubuntu LTS für ältere PCs.
+
+    Klicke auf "Weiter", um zu beginnen.
+
+# Locale module - German default
+locale:
+  localeList: ["de_DE.UTF-8", "en_US.UTF-8"]
+  defaultLocale: "de_DE.UTF-8"
+  fallbackLocale: "en_US.UTF-8"
+  showFallback: true
+
+# Keyboard module - German default
+keyboard:
+  layoutList: ["de", "us"]
+  defaultLayout: "de"
+  defaultVariant: ""
+  showVariant: false
+
+# Partition module - simplified
+partition:
+  mode: "replace"  # Default to "Erase disk and install BlockOS"
+  showAdvanced: false
+
+# Users module - Parent admin + kid with forced autologin
+users:
+  # Parent admin account (created first)
+  sudoersGroup: "sudo"
+  autologinGroup: "autologin"
+  setRootPassword: false
+  availableShells: ["/bin/bash"]
+  defaultShell: "/bin/bash"
+  # Force autologin for kid, hide option
+  doAutologin: true
+  autologinUser: "kid"
+  # Hide autologin checkbox from UI
+  showAutologin: false
+  # Parent account fields
+  realNameLabel: "Dein Name (Elternteil)"
+  usernameLabel: "Benutzername (Elternteil)"
+  passwordLabel: "Passwort (Elternteil)"
+  passwordAgainLabel: "Passwort wiederholen"
+  # Kid account is created automatically
+  createKidUser: true
+  kidUsername: "kid"
+  kidRealName: "Kind"
+
+# Summary module
+summary:
+  showSummary: true
+  showDetails: false
+
+# Install module
+install:
+  showProgress: true
+  showDetails: false
+  slideshow: true
+
+# Finished module
+finished:
+  showRestartNow: true
+  showRestartLater: false
+  restartNowLabel: "Jetzt neu starten"
+  restartLaterLabel: "Später neu starten"
+  text: |
+    Die Installation ist abgeschlossen!
+
+    BlockOS wurde erfolgreich installiert.
+    Beim ersten Start meldet sich das Kind automatisch an.
+
+    Klicke auf "Jetzt neu starten", um BlockOS zu nutzen.
+SETTINGSEOF
+
+# Also create a module-specific configuration for users module
+mkdir -p "$CALAMARES_SETTINGS/modules"
+cat > "$CALAMARES_SETTINGS/modules/users.conf" <<'USERSEOF'
+# BlockOS Users Module Configuration
+# Creates parent admin account + kid with forced autologin
+
+# Parent account (created by installer)
+createParentUser: true
+parentUserLabel: "Elternteil-Konto (Administrator)"
+parentRealNameLabel: "Dein Name"
+parentUsernameLabel: "Benutzername"
+parentPasswordLabel: "Passwort"
+parentPasswordAgainLabel: "Passwort wiederholen"
+
+# Kid account (created automatically)
+createKidUser: true
+kidUsername: "kid"
+kidRealName: "Kind"
+kidAutologin: true
+kidNoPassword: true
+kidNoSudo: true
+
+# Hide autologin option (forced on for kid)
+showAutologinOption: false
+
+# Sudo group
+sudoersGroup: "sudo"
+autologinGroup: "autologin"
+
+# Root password - disabled
+setRootPassword: false
+
+# Shell
+defaultShell: "/bin/bash"
+availableShells: ["/bin/bash"]
+
+# Avatar - use default
+useAvatar: false
+USERSEOF
+
+# Locale module config
+cat > "$CALAMARES_SETTINGS/modules/locale.conf" <<'LOCALEEOF'
+# BlockOS Locale Module - German default
+localeList:
+  - "de_DE.UTF-8"
+  - "en_US.UTF-8"
+defaultLocale: "de_DE.UTF-8"
+fallbackLocale: "en_US.UTF-8"
+showFallback: true
+showFullList: false
+LOCALEEOF
+
+# Keyboard module config
+cat > "$CALAMARES_SETTINGS/modules/keyboard.conf" <<'KEYBOARDEOF'
+# BlockOS Keyboard Module - German default
+layoutList:
+  - "de"
+  - "us"
+defaultLayout: "de"
+defaultVariant: ""
+showVariant: false
+showFullList: false
+KEYBOARDEOF
+
+# Partition module config
+cat > "$CALAMARES_SETTINGS/modules/partition.conf" <<'PARTITIONEOF'
+# BlockOS Partition Module - Simplified for parents
+mode: "replace"  # "Erase disk and install BlockOS"
+showAdvanced: false
+showManual: false
+showReplace: true
+showResize: false
+PARTITIONEOF
+
+# Welcome module config
+cat > "$CALAMARES_SETTINGS/modules/welcome.conf" <<'WELCOMEEOF'
+# BlockOS Welcome Module
+title: "Willkommen beim BlockOS Installer"
+text: |
+  Dieser Assistent hilft dir dabei, BlockOS auf deinem Computer zu installieren.
+
+  BlockOS ist eine kinderfreundliche, block/pixel-themed Linux-Distribution
+  basierend auf Lubuntu LTS für ältere PCs.
+
+  Klicke auf "Weiter", um zu beginnen.
+nextButtonText: "Weiter"
+cancelButtonText: "Abbrechen"
+WELCOMEEOF
+
+# Finished module config
+cat > "$CALAMARES_SETTINGS/modules/finished.conf" <<'FINISHEDEOF'
+# BlockOS Finished Module
+showRestartNow: true
+showRestartLater: false
+restartNowLabel: "Jetzt neu starten"
+restartLaterLabel: "Später neu starten"
+text: |
+  Die Installation ist abgeschlossen!
+
+  BlockOS wurde erfolgreich installiert.
+  Beim ersten Start meldet sich das Kind automatisch an.
+
+  Klicke auf "Jetzt neu starten", um BlockOS zu nutzen.
+FINISHEDEOF
+
+# Summary module config
+cat > "$CALAMARES_SETTINGS/modules/summary.conf" <<'SUMMARYEOF'
+# BlockOS Summary Module
+showSummary: true
+showDetails: false
+text: |
+  Bitte überprüfe die Einstellungen vor der Installation.
+
+  <b>Sprache:</b> @locale@
+  <b>Tastatur:</b> @keyboard@
+  <b>Festplatte:</b> @partition@
+  <b>Benutzer:</b> @users@
+SUMMARYEOF
+
+# Install module config
+cat > "$CALAMARES_SETTINGS/modules/install.conf" <<'INSTALLEOF'
+# BlockOS Install Module
+showProgress: true
+showDetails: false
+slideshow: true
+slideshowImages:
+  - "slide1.svg"
+  - "slide2.svg"
+  - "slide3.svg"
+  - "slide4.svg"
+  - "slide5.svg"
+slideshowDelay: 10000
+slideshowTransition: "fade"
+INSTALLEOF
+
+echo "BlockOS Calamares branding installation complete."

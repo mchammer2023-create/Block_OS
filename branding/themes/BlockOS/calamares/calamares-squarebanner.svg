@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Calamares Square Banner (for sidebar) -->
+  <!-- Colors from branding/palette.json -->
+
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD860"/>
+      <stop offset="100%" style="stop-color:#F0C040"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="256" height="256" fill="#363636"/> <!-- stone.darker -->
+
+  <!-- Stone pattern overlay -->
+  <pattern id="stonePattern" width="32" height="32" patternUnits="userSpaceOnUse">
+    <rect width="32" height="32" fill="#363636"/>
+    <path d="M0,16 L16,0 L32,16 L16,32 Z" fill="#505050" opacity="0.15"/>
+    <path d="M0,16 L16,32 L16,64 L0,48 Z" fill="#363636" opacity="0.2"/>
+    <path d="M32,16 L16,32 L16,64 L32,48 Z" fill="#505050" opacity="0.15"/>
+  </pattern>
+  <rect width="256" height="256" fill="url(#stonePattern)"/>
+
+  <!-- Gold top border -->
+  <rect x="0" y="0" width="256" height="8" fill="url(#goldGrad)"/>
+  <!-- Grass bottom border -->
+  <rect x="0" y="248" width="256" height="8" fill="#5EAB2B"/>
+
+  <!-- Gold left border -->
+  <rect x="0" y="0" width="8" height="256" fill="url(#goldGrad)"/>
+  <!-- Gold right border -->
+  <rect x="248" y="0" width="8" height="256" fill="url(#goldGrad)"/>
+
+  <!-- Central logo block -->
+  <g transform="translate(128, 128)">
+    <rect x="-80" y="-80" width="160" height="160" fill="#363636" rx="8"/>
+    <rect x="-80" y="-80" width="160" height="10" fill="url(#goldGrad)" rx="8 8 0 0"/>
+    <rect x="-80" y="-80" width="10" height="160" fill="url(#goldGrad)" rx="8 0 0 8"/>
+    <rect x="70" y="-80" width="10" height="160" fill="url(#goldGrad)" rx="0 8 8 0"/>
+    <rect x="-80" y="70" width="160" height="10" fill="#5EAB2B" rx="0 0 8 8"/>
+
+    <!-- BLOCKOS text -->
+    <text x="0" y="-10" font-family="Press Start 2P" font-size="20" fill="#F0C040" text-anchor="middle" font-weight="bold">BLOCKOS</text>
+    <text x="0" y="20" font-family="Press Start 2P" font-size="10" fill="#7FD13D" text-anchor="middle">KINDER</text>
+    <text x="0" y="38" font-family="Press Start 2P" font-size="10" fill="#7FD13D" text-anchor="middle">EDITION</text>
+
+    <!-- Version -->
+    <text x="0" y="65" font-family="Press Start 2P" font-size="8" fill="#CCCCCC" text-anchor="middle">@VERSION@</text>
+  </g>
+
+  <!-- Corner decorative blocks -->
+  <!-- Top-left: Grass -->
+  <rect x="16" y="16" width="24" height="24" fill="#5EAB2B" opacity="0.4"/>
+  <rect x="16" y="16" width="24" height="2" fill="#7FD13D" opacity="0.5"/>
+  <rect x="16" y="18" width="24" height="10" fill="#5EAB2B" opacity="0.3"/>
+  <rect x="16" y="28" width="24" height="12" fill="#8B6B45" opacity="0.3"/>
+
+  <!-- Top-right: Diamond -->
+  <rect x="216" y="16" width="24" height="24" fill="#3ECFCF" opacity="0.4"/>
+  <rect x="216" y="16" width="24" height="2" fill="#60E8E8" opacity="0.5"/>
+  <rect x="216" y="18" width="24" height="10" fill="#3ECFCF" opacity="0.3"/>
+  <rect x="216" y="28" width="24" height="12" fill="#2EAFAF" opacity="0.3"/>
+
+  <!-- Bottom-left: Gold -->
+  <rect x="16" y="216" width="24" height="24" fill="#F0C040" opacity="0.4"/>
+  <rect x="16" y="216" width="24" height="2" fill="#FFD860" opacity="0.5"/>
+  <rect x="16" y="218" width="24" height="10" fill="#F0C040" opacity="0.3"/>
+  <rect x="16" y="228" width="24" height="12" fill="#C89C30" opacity="0.3"/>
+
+  <!-- Bottom-right: Redstone -->
+  <rect x="216" y="216" width="24" height="24" fill="#E03E3E" opacity="0.4"/>
+  <rect x="216" y="216" width="24" height="2" fill="#F06060" opacity="0.5"/>
+  <rect x="216" y="218" width="24" height="10" fill="#E03E3E" opacity="0.3"/>
+  <rect x="216" y="228" width="24" height="12" fill="#B82E2E" opacity="0.3"/>
+</svg>

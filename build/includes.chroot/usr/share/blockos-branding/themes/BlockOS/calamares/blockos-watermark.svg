@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Watermark - Small logo for Calamares -->
+  <!-- Colors from branding/palette.json -->
+
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD860"/>
+      <stop offset="100%" style="stop-color:#F0C040"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background block -->
+  <rect width="128" height="128" fill="#363636" rx="6"/> <!-- stone.darker -->
+
+  <!-- Gold top border -->
+  <rect x="0" y="0" width="128" height="6" fill="url(#goldGrad)" rx="6 6 0 0"/>
+  <!-- Gold left border -->
+  <rect x="0" y="0" width="6" height="128" fill="url(#goldGrad)" rx="6 0 0 6"/>
+  <!-- Gold right border -->
+  <rect x="122" y="0" width="6" height="128" fill="url(#goldGrad)" rx="0 6 6 0"/>
+  <!-- Grass bottom border -->
+  <rect x="0" y="122" width="128" height="6" fill="#5EAB2B" rx="0 0 6 6"/>
+
+  <!-- BlockOS text -->
+  <text x="64" y="45" font-family="Press Start 2P" font-size="14" fill="#F0C040" text-anchor="middle" font-weight="bold">BLOCKOS</text>
+  <text x="64" y="65" font-family="Press Start 2P" font-size="7" fill="#7FD13D" text-anchor="middle">KINDER</text>
+  <text x="64" y="77" font-family="Press Start 2P" font-size="7" fill="#7FD13D" text-anchor="middle">EDITION</text>
+
+  <!-- Small decorative elements -->
+  <!-- Top-left grass -->
+  <rect x="8" y="8" width="16" height="16" fill="#5EAB2B" opacity="0.3"/>
+  <rect x="8" y="8" width="16" height="1.5" fill="#7FD13D" opacity="0.4"/>
+  <rect x="8" y="9.5" width="16" height="7" fill="#5EAB2B" opacity="0.2"/>
+  <rect x="8" y="16.5" width="16" height="8" fill="#8B6B45" opacity="0.2"/>
+
+  <!-- Top-right diamond -->
+  <rect x="104" y="8" width="16" height="16" fill="#3ECFCF" opacity="0.3"/>
+  <rect x="104" y="8" width="16" height="1.5" fill="#60E8E8" opacity="0.4"/>
+  <rect x="104" y="9.5" width="16" height="7" fill="#3ECFCF" opacity="0.2"/>
+  <rect x="104" y="16.5" width="16" height="8" fill="#2EAFAF" opacity="0.2"/>
+
+  <!-- Bottom-left gold -->
+  <rect x="8" y="104" width="16" height="16" fill="#F0C040" opacity="0.3"/>
+  <rect x="8" y="104" width="16" height="1.5" fill="#FFD860" opacity="0.4"/>
+  <rect x="8" y="105.5" width="16" height="7" fill="#F0C040" opacity="0.2"/>
+  <rect x="8" y="112.5" width="16" height="8" fill="#C89C30" opacity="0.2"/>
+
+  <!-- Bottom-right redstone -->
+  <rect x="104" y="104" width="16" height="16" fill="#E03E3E" opacity="0.3"/>
+  <rect x="104" y="104" width="16" height="1.5" fill="#F06060" opacity="0.4"/>
+  <rect x="104" y="105.5" width="16" height="7" fill="#E03E3E" opacity="0.2"/>
+  <rect x="104" y="112.5" width="16" height="8" fill="#B82E2E" opacity="0.2"/>
+</svg>
