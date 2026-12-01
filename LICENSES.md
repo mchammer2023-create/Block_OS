@@ -167,6 +167,49 @@ All Plymouth theme assets are original BlockOS assets, created in a pixel/block 
 - **Author:** BlockOS team
 - **Date added:** 2026-12-01
 
+### LightDM Greeter Theme (Original Assets)
+
+All LightDM theme assets are original BlockOS assets, created in a pixel/block style using colors from `branding/palette.json`. Block-building style login screen.
+
+#### LightDM GTK Greeter Configuration
+- **File path:** `branding/themes/BlockOS/lightdm/lightdm-gtk-greeter.conf`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### LightDM WebKit Greeter HTML
+- **File path:** `branding/themes/BlockOS/lightdm/greeter.html`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### LightDM WebKit Greeter Styles
+- **File path:** `branding/themes/BlockOS/lightdm/greeter.css`
+- **Source:** Original BlockOS asset
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+#### LightDM WebKit Greeter JavaScript
+- **File path:** `branding/themes/BlockOS/lightdm/greeter.js`
+- **Source:** Original BlockOS asset (includes synthetic sound generation via Web Audio API)
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
+### UI Sounds (Original Assets)
+
+All UI sounds are original BlockOS assets, created as 8-bit style synthesized audio using colors from `branding/palette.json` as inspiration for tone characteristics.
+
+#### System Sounds
+- **File paths:** `branding/themes/BlockOS/lightdm/sounds/*.oga` (6 files: click, notification, block-place, block-break, startup, shutdown)
+- **Source:** Original BlockOS assets (generated via Python script at build time)
+- **License:** Original (BlockOS team)
+- **Author:** BlockOS team
+- **Date added:** 2026-12-01
+
 ## License Types
 
 - **CC0** (Creative Commons Zero): Public domain dedication

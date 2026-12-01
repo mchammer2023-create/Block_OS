@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockOS Anmeldung</title>
+    <link rel="stylesheet" href="greeter.css">
+    <link rel="preload" href="sounds/click.oga" as="audio">
+    <link rel="preload" href="sounds/notification.oga" as="audio">
+</head>
+<body>
+    <div id="background"></div>
+
+    <div class="login-container" id="loginContainer">
+        <div class="logo-block">
+            <div class="logo-text">BLOCKOS</div>
+            <div class="logo-subtext">KINDER EDITION</div>
+        </div>
+
+        <div class="greeting" id="greeting">
+            Willkommen zurück,<br>
+            <span class="username" id="username">Kid</span>!
+        </div>
+
+        <form class="password-container" id="loginForm">
+            <label class="password-label" for="password">PIN / Passwort</label>
+            <input
+                type="password"
+                class="password-input"
+                id="password"
+                name="password"
+                placeholder="••••"
+                autocomplete="off"
+                autofocus
+            >
+        </form>
+
+        <button class="login-button" id="loginButton" type="submit" form="loginForm">
+            Anmelden
+        </button>
+
+        <select class="session-selector" id="sessionSelector" aria-label="Sitzung wählen">
+            <option value="lxqt">LXQt (Standard)</option>
+            <option value="openbox">OpenBox</option>
+        </select>
+
+        <select class="language-selector" id="languageSelector" aria-label="Sprache wählen">
+            <option value="de_DE.UTF-8" selected>Deutsch (Deutschland)</option>
+            <option value="en_US.UTF-8">English (United States)</option>
+        </select>
+
+        <button class="power-button" id="powerButton" type="button">
+            Herunterfahren
+        </button>
+
+        <button class="accessibility-button" id="a11yButton" type="button">
+            Barrierefreiheit: Kontrast ein/aus
+        </button>
+
+        <footer class="footer">
+            <p class="version-text">BlockOS @VERSION@ — basierend auf Lubuntu @DISTRO_VERSION@</p>
+            <p class="copyright-text">© 2026 BlockOS Team — Für Kinder gemacht</p>
+        </footer>
+    </div>
+
+    <script src="greeter.js"></script>
+</body>
+</html>

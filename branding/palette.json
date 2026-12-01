@@ -1,0 +1,74 @@
+{
+  "name": "BlockOS Palette",
+  "description": "Single source of truth for all BlockOS colors. Inspired by block-game aesthetics but original.",
+  "colors": {
+    "stone": {
+      "base": "#7A7A7A",
+      "light": "#A0A0A0",
+      "dark": "#505050",
+      "darker": "#363636"
+    },
+    "grass": {
+      "base": "#5EAB2B",
+      "light": "#7FD13D",
+      "dark": "#4A8722",
+      "darker": "#36661A"
+    },
+    "dirt": {
+      "base": "#8B6B45",
+      "light": "#A6845C",
+      "dark": "#6B4F33",
+      "darker": "#4D3824"
+    },
+    "redstone": {
+      "base": "#E03E3E",
+      "light": "#F06060",
+      "dark": "#B82E2E",
+      "darker": "#8C2222"
+    },
+    "diamond": {
+      "base": "#3ECFCF",
+      "light": "#60E8E8",
+      "dark": "#2EAFAF",
+      "darker": "#228888"
+    },
+    "gold": {
+      "base": "#F0C040",
+      "light": "#FFD860",
+      "dark": "#C89C30",
+      "darker": "#9E7A24"
+    }
+  },
+  "semantic": {
+    "background": "stone.darker",
+    "surface": "stone.dark",
+    "surface-hover": "stone.base",
+    "border": "stone.base",
+    "primary": "grass.base",
+    "primary-hover": "grass.light",
+    "primary-pressed": "grass.dark",
+    "secondary": "diamond.base",
+    "secondary-hover": "diamond.light",
+    "accent": "redstone.base",
+    "accent-hover": "redstone.light",
+    "warning": "gold.base",
+    "warning-hover": "gold.light",
+    "text-primary": "#FFFFFF",
+    "text-secondary": "#CCCCCC",
+    "text-muted": "#999999",
+    "text-on-primary": "#FFFFFF",
+    "text-on-accent": "#FFFFFF",
+    "text-on-warning": "#1A1A1A"
+  },
+  "gradients": {
+    "block-top": ["stone.light", "stone.base"],
+    "block-side": ["stone.base", "stone.dark"],
+    "block-bottom": ["stone.dark", "stone.darker"],
+    "grass-top": ["grass.light", "grass.base"],
+    "grass-side": ["grass.base", "grass.dark"],
+    "dirt-all": ["dirt.light", "dirt.base", "dirt.dark"],
+    "redstone-glow": ["redstone.light", "redstone.base", "redstone.dark"],
+    "diamond-shine": ["diamond.light", "diamond.base", "diamond.dark"],
+    "gold-shine": ["gold.light", "gold.base", "gold.dark"]
+  }
+}

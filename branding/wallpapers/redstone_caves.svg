@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <!-- BlockOS Redstone Caves Wallpaper - Original Asset -->
+  <!-- Colors from branding/palette.json -->
+  <defs>
+    <pattern id="stonePattern" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#1a1a1a"/>
+      <rect x="0" y="0" width="64" height="2" fill="#363636"/>
+      <rect x="0" y="0" width="2" height="64" fill="#363636"/>
+      <rect x="62" y="0" width="2" height="64" fill="#505050"/>
+      <rect x="0" y="62" width="64" height="2" fill="#505050"/>
+    </pattern>
+    <pattern id="redstoneOrePattern" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#1a1a1a"/>
+      <rect x="0" y="0" width="64" height="2" fill="#363636"/>
+      <rect x="0" y="0" width="2" height="64" fill="#363636"/>
+      <rect x="62" y="0" width="2" height="64" fill="#505050"/>
+      <rect x="0" y="62" width="64" height="2" fill="#505050"/>
+      <!-- Redstone speckles -->
+      <circle cx="12" cy="15" r="3" fill="#E03E3E"/>
+      <circle cx="28" cy="42" r="2" fill="#F06060"/>
+      <circle cx="50" cy="20" r="2" fill="#E03E3E"/>
+      <circle cx="35" cy="55" r="3" fill="#B82E2E"/>
+      <circle cx="8" cy="50" r="2" fill="#F06060"/>
+    </pattern>
+    <pattern id="diamondOrePattern" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#1a1a1a"/>
+      <rect x="0" y="0" width="64" height="2" fill="#363636"/>
+      <rect x="0" y="0" width="2" height="64" fill="#363636"/>
+      <rect x="62" y="0" width="2" height="64" fill="#505050"/>
+      <rect x="0" y="62" width="64" height="2" fill="#505050"/>
+      <!-- Diamond speckles -->
+      <circle cx="18" cy="18" r="3" fill="#3ECFCF"/>
+      <circle cx="42" cy="45" r="2" fill="#60E8E8"/>
+      <circle cx="55" cy="25" r="2" fill="#3ECFCF"/>
+      <circle cx="10" cy="50" r="3" fill="#2EAFAF"/>
+      <circle cx="48" cy="55" r="2" fill="#60E8E8"/>
+    </pattern>
+    <pattern id="goldOrePattern" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#1a1a1a"/>
+      <rect x="0" y="0" width="64" height="2" fill="#363636"/>
+      <rect x="0" y="0" width="2" height="64" fill="#363636"/>
+      <rect x="62" y="0" width="2" height="64" fill="#505050"/>
+      <rect x="0" y="62" width="64" height="2" fill="#505050"/>
+      <!-- Gold speckles -->
+      <circle cx="15" cy="20" r="3" fill="#F0C040"/>
+      <circle cx="38" cy="40" r="2" fill="#FFD860"/>
+      <circle cx="52" cy="30" r="2" fill="#F0C040"/>
+      <circle cx="22" cy="52" r="3" fill="#C89C30"/>
+    </pattern>
+    <!-- Animated glow effect for redstone -->
+    <radialGradient id="redstoneGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E03E3E" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#E03E3E" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#E03E3E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="diamondGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3ECFCF" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#3ECFCF" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#3ECFCF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Background stone -->
+  <rect width="1920" height="1080" fill="url(#stonePattern)"/>
+  <!-- Ore veins -->
+  <!-- Redstone vein -->
+  <g opacity="0.6">
+    <ellipse cx="300" cy="800" rx="120" ry="40" fill="url(#redstoneOrePattern)"/>
+    <ellipse cx="280" cy="820" rx="80" ry="30" fill="url(#redstoneOrePattern)"/>
+    <ellipse cx="350" cy="840" rx="60" ry="25" fill="url(#redstoneOrePattern)"/>
+  </g>
+  <!-- Diamond vein -->
+  <g opacity="0.7">
+    <ellipse cx="1500" cy="300" rx="80" ry="35" fill="url(#diamondOrePattern)"/>
+    <ellipse cx="1550" cy="280" rx="50" ry="25" fill="url(#diamondOrePattern)"/>
+  </g>
+  <!-- Gold vein -->
+  <g opacity="0.65">
+    <ellipse cx="800" cy="600" rx="100" ry="30" fill="url(#goldOrePattern)"/>
+    <ellipse cx="850" cy="580" rx="60" ry="20" fill="url(#goldOrePattern)"/>
+  </g>
+  <!-- Glowing particles -->
+  <g>
+    <!-- Redstone glow particles -->
+    <circle cx="320" cy="790" r="15" fill="url(#redstoneGlow)"/>
+    <circle cx="290" cy="830" r="10" fill="url(#redstoneGlow)"/>
+    <circle cx="360" cy="850" r="8" fill="url(#redstoneGlow)"/>
+    <circle cx="400" cy="800" r="12" fill="url(#redstoneGlow)"/>
+    <!-- Diamond glow particles -->
+    <circle cx="1520" cy="290" r="12" fill="url(#diamondGlow)"/>
+    <circle cx="1560" cy="270" r="8" fill="url(#diamondGlow)"/>
+    <circle cx="1480" cy="310" r="10" fill="url(#diamondGlow)"/>
+    <!-- Gold glow particles -->
+    <circle cx="820" cy="590" r="14" fill="url(#redstoneGlow)"/>
+    <circle cx="860" cy="570" r="10" fill="url(#redstoneGlow)"/>
+  </g>
+  <!-- Vignette -->
+  <defs>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="transparent"/>
+      <stop offset="100%" stop-color="#0a0a0a" stop-opacity="0.5"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#vignette)"/>
+</svg>

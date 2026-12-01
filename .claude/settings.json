@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./credentials/**)",
+      "Read(./credentials)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.ssh/**)",
+      "Read(./.env)",
+      "Read(./**/*.env)"
+    ],
+    "allow": [
+      "Bash(git:*)",
+      "Bash(gh:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "Bash(chmod:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(python3:*)",
+      "Bash(pip:*)",
+      "Bash(pytest:*)",
+      "Bash(ruff:*)",
+      "Bash(shellcheck:*)",
+      "Bash(bash:*)",
+      "Bash(./scripts/*:*)",
+      "Bash(qemu-system-x86_64:*)",
+      "Bash(sudo ./scripts/make-iso.sh:*)",
+      "Bash(sudo lb:*)"
+    ]
+  }
+}

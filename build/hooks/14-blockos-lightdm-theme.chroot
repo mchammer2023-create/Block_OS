@@ -1,0 +1,327 @@
+#!/bin/bash
+# Install BlockOS LightDM theme and UI sounds
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Installing BlockOS LightDM theme and UI sounds..."
+
+# ============================================================
+# 1. Install required tools
+# ============================================================
+apt-get update -qq
+apt-get install -y -qq lightdm-gtk-greeter lightdm-webkit2-greeter python3 > /dev/null
+
+# ============================================================
+# 2. Install LightDM GTK Greeter theme (fallback)
+# ============================================================
+echo "Installing LightDM GTK Greeter configuration..."
+
+LIGHTDM_GTK_SRC="/usr/share/blockos-branding/themes/BlockOS/lightdm"
+LIGHTDM_GTK_DST="/etc/lightdm"
+
+mkdir -p "$LIGHTDM_GTK_DST"
+
+# Copy GTK greeter config
+cp "$LIGHTDM_GTK_SRC/lightdm-gtk-greeter.conf" "$LIGHTDM_GTK_DST/"
+
+# Copy background
+mkdir -p /usr/share/backgrounds/blockos
+cp /usr/share/backgrounds/blockos/lightdm-background.svg /usr/share/backgrounds/blockos/ 2>/dev/null || true
+
+# ============================================================
+# 3. Install LightDM WebKit Greeter theme (primary)
+# ============================================================
+echo "Installing LightDM WebKit Greeter theme..."
+
+WEBKIT_DST="/usr/share/lightdm-webkit/themes/blockos"
+mkdir -p "$WEBKIT_DST"
+
+# Copy theme files
+cp "$LIGHTDM_GTK_SRC/greeter.html" "$WEBKIT_DST/"
+cp "$LIGHTDM_GTK_SRC/greeter.css" "$WEBKIT_DST/"
+cp "$LIGHTDM_GTK_SRC/greeter.js" "$WEBKIT_DST/"
+
+# Create sounds directory
+mkdir -p "$WEBKIT_DST/sounds"
+
+# Generate sound files using Python (embedded in hook)
+python3 << 'PYEOF'
+import struct
+import math
+import wave
+import os
+
+SAMPLE_RATE = 44100
+BIT_DEPTH = 16
+MAX_AMP = 32767
+
+def write_wav(filename, samples):
+    with wave.open(filename, 'wb') as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(BIT_DEPTH // 8)
+        wav.setframerate(SAMPLE_RATE)
+        data = b''.join(struct.pack('<h', int(max(-MAX_AMP, min(MAX_AMP, s * MAX_AMP)))) for s in samples)
+        wav.writeframes(data)
+
+def tone(freq, dur, vol=0.3, wtype='sine', fade=True):
+    samples = []
+    n = int(SAMPLE_RATE * dur)
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        phase = 2 * math.pi * freq * t
+        if wtype == 'sine':
+            s = math.sin(phase)
+        elif wtype == 'square':
+            s = 1.0 if math.sin(phase) > 0 else -1.0
+        elif wtype == 'triangle':
+            s = 2 * abs(2 * (t * freq - math.floor(t * freq + 0.5))) - 1
+        elif wtype == 'sawtooth':
+            s = 2 * (t * freq - math.floor(t * freq + 0.5))
+        else:
+            s = math.sin(phase)
+        if fade:
+            env = (1.0 - t / dur) ** 2
+            s *= env
+        samples.append(s * vol)
+    return samples
+
+def click():
+    s = []
+    for f in [1000, 600]:
+        s.extend(tone(f, 0.04, 0.15, 'square'))
+        s.extend([0.0] * int(SAMPLE_RATE * 0.02))
+    return s
+
+def notification():
+    s = []
+    for f, d in [(523.25, 0.12), (659.25, 0.12), (783.99, 0.18)]:
+        s.extend(tone(f, d, 0.12, 'sine'))
+    return s
+
+def block_place():
+    s = []
+    for i in range(int(SAMPLE_RATE * 0.1)):
+        t = i / SAMPLE_RATE
+        f = 300 * (1 - t * 5)
+        phase = 2 * math.pi * f * t
+        s.append(math.sin(phase) * (1 - t * 10) * 0.15)
+    return s
+
+def block_break():
+    s = []
+    for i in range(int(SAMPLE_RATE * 0.15)):
+        t = i / SAMPLE_RATE
+        noise = (hash(str(i)) % 1000) / 500 - 1.0
+        f = 150 * (1 - t * 6)
+        phase = 2 * math.pi * f * t
+        tone_val = math.sin(phase) * 0.3
+        s.append((noise * 0.7 + tone_val * 0.3) * (1 - t * 6) * 0.1)
+    return s
+
+def startup():
+    s = []
+    for f in [261.63, 329.63, 392.00, 523.25, 659.25, 783.99]:
+        s.extend(tone(f, 0.08, 0.1, 'triangle'))
+    return s
+
+def shutdown():
+    s = []
+    for f in [783.99, 659.25, 523.25, 392.00, 329.63, 261.63]:
+        s.extend(tone(f, 0.08, 0.1, 'triangle'))
+    return s
+
+sounds_dir = "/usr/share/lightdm-webkit/themes/blockos/sounds"
+os.makedirs(sounds_dir, exist_ok=True)
+
+for name, gen in [
+    ('click.wav', click),
+    ('notification.wav', notification),
+    ('block-place.wav', block_place),
+    ('block-break.wav', block_break),
+    ('startup.wav', startup),
+    ('shutdown.wav', shutdown),
+]:
+    write_wav(os.path.join(sounds_dir, name), gen())
+
+print("Sound files generated.")
+PYEOF
+
+# Convert WAV to OGA (OGG Vorbis) for better web compatibility
+if command -v ffmpeg &> /dev/null; then
+    for wav in "$WEBKIT_DST/sounds"/*.wav; do
+        oga="${wav%.wav}.oga"
+        ffmpeg -y -i "$wav" -c:a libvorbis -q:a 4 "$oga" 2>/dev/null || true
+    done
+    # Remove WAV files after conversion
+    rm -f "$WEBKIT_DST/sounds"/*.wav
+else
+    # If no ffmpeg, rename WAV to OGA for compatibility
+    for wav in "$WEBKIT_DST/sounds"/*.wav; do
+        mv "$wav" "${wav%.wav}.oga" 2>/dev/null || true
+    done
+fi
+
+# ============================================================
+# 4. Configure LightDM to use WebKit greeter
+# ============================================================
+echo "Configuring LightDM..."
+
+LIGHTDM_CONF="/etc/lightdm/lightdm.conf"
+mkdir -p /etc/lightdm
+
+# Backup original
+cp "$LIGHTDM_CONF" "$LIGHTDM_CONF.bak" 2>/dev/null || true
+
+# Write new configuration
+cat > "$LIGHTDM_CONF" <<'LIGHTDMEOF'
+[LightDM]
+# BlockOS configuration
+run-directory=/run/lightdm
+greeter-session=lightdm-webkit2-greeter
+user-session=lxqt
+minimum-vt=7
+
+[Seat:*]
+# Autologin for kid user
+autologin-user=kid
+autologin-user-timeout=0
+autologin-session=lxqt
+# Greeter settings
+greeter-session=lightdm-webkit2-greeter
+greeter-hide-users=false
+greeter-show-manual-login=false
+# Session
+session-wrapper=/etc/X11/Xsession
+# Disable screen locking
+xserver-command=X -core +extension GLX +extension RANDR +extension RENDER -nolisten tcp
+# Power management
+idle-dim-time=0
+idle-timeout=0
+
+[SeatDefaults]
+greeter-session=lightdm-webkit2-greeter
+
+[XDMCPServer]
+enabled=false
+
+[VNCServer]
+enabled=false
+LIGHTDMEOF
+
+# Configure WebKit greeter
+mkdir -p /etc/lightdm/webkit2
+cat > /etc/lightdm/webkit2/greeter.conf <<'WEBKITEOF'
+[greeter]
+# BlockOS WebKit Greeter
+webkit-theme=blockos
+debug=false
+xft-antialias=true
+xft-hintstyle=hintslight
+xft-rgba=rgb
+
+[branding]
+# Custom branding
+background=/usr/share/backgrounds/blockos/lightdm-background.svg
+logo=/usr/share/blockos-branding/themes/BlockOS/icons/scalable/apps/blockos-parent.svg
+LIGHTDMEOF
+
+# Also create a fallback GTK greeter config for systems without WebKit
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'GTKEOF'
+[greeter]
+theme-name=BlockOS
+icon-theme-name=BlockOS
+font-name=Press Start 2P 10
+xft-antialias=true
+xft-hintstyle=hintslight
+xft-rgba=rgb
+background=/usr/share/backgrounds/blockos/lightdm-background.svg
+show-user-list=false
+show-clock=true
+clock-format=%H:%M
+clock-date-format=%A, %d. %B %Y
+position=50%,center
+panel-position=bottom
+default-user-image=#blockos-logo
+GTKEOF
+
+# ============================================================
+# 5. Install system-wide UI sounds (for GTK/Qt apps)
+# ============================================================
+echo "Installing system UI sounds..."
+
+SOUNDS_DST="/usr/share/sounds/blockos"
+mkdir -p "$SOUNDS_DST"
+
+# Copy generated sounds to system location
+cp "$WEBKIT_DST/sounds"/* "$SOUNDS_DST/" 2>/dev/null || true
+
+# Create sound theme index
+cat > "$SOUNDS_DST/index.theme" <<'SOUNDSEOF'
+[Sound Theme]
+Name=BlockOS
+Comment=BlockOS 8-bit style UI sounds
+Directories=stereo
+Inherits=freedesktop
+
+[stereo]
+Size=16
+Context=Applications
+Type=Scalable
+MinSize=1
+MaxSize=512
+SOUNDSEOF
+
+# Create freedesktop sound mapping
+mkdir -p /usr/share/sounds/freedesktop/stereo
+ln -sf "$SOUNDS_DST/click.oga" /usr/share/sounds/freedesktop/stereo/button-pressed.oga 2>/dev/null || true
+ln -sf "$SOUNDS_DST/notification.oga" /usr/share/sounds/freedesktop/stereo/message-new-instant.oga 2>/dev/null || true
+ln -sf "$SOUNDS_DST/block-place.oga" /usr/share/sounds/freedesktop/stereo/window-new.oga 2>/dev/null || true
+ln -sf "$SOUNDS_DST/block-break.oga" /usr/share/sounds/freedesktop/stereo/window-close.oga 2>/dev/null || true
+ln -sf "$SOUNDS_DST/startup.oga" /usr/share/sounds/freedesktop/stereo/desktop-login.oga 2>/dev/null || true
+ln -sf "$SOUNDS_DST/shutdown.oga" /usr/share/sounds/freedesktop/stereo/desktop-logout.oga 2>/dev/null || true
+
+# ============================================================
+# 6. Configure system sound events
+# ============================================================
+echo "Configuring system sound events..."
+
+# Create canberra config for GTK apps
+mkdir -p /etc/xdg
+cat > /etc/xdg/libcanberra.conf <<'CANBERRSEOF'
+[main]
+# BlockOS sound theme
+theme-name=blockos
+enable=true
+CANBERRSEOF
+
+# ============================================================
+# 7. Disable screen locking and power management for kid user
+# ============================================================
+echo "Configuring power management for kid user..."
+
+# LightDM autologin already configured above
+# Disable XScreenSaver
+mkdir -p /etc/xdg/autostart
+cat > /etc/xdg/autostart/blockos-disable-screensaver.desktop <<'SSEOF'
+[Desktop Entry]
+Type=Application
+Name=Disable Screensaver
+Exec=xset s off -dpms
+OnlyShowIn=LXQt;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+SSEOF
+
+# Disable LXQt power management for kid
+mkdir -p /etc/xdg/lxqt
+cat > /etc/xdg/lxqt/powermanagement.conf <<'PMXMLEOF'
+[General]
+idleTime=0
+lockOnIdle=false
+lockOnSuspend=false
+lidAction=0
+brightnessControl=false
+PMXMLEOF
+
+echo "BlockOS LightDM theme and UI sounds installation complete."
