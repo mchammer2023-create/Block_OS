@@ -8,6 +8,7 @@ Only visible when booted from the BlockOS live ISO (casper).
 import os
 import sys
 import subprocess
+import gettext
 from pathlib import Path
 
 from PySide6.QtWidgets import (
@@ -50,7 +51,6 @@ def get_font(size: int = 10, bold: bool = False) -> QFont:
 # ============================================================
 # Internationalization (gettext) - German is source language
 # ============================================================
-import gettext
 LOCALE_DIR = Path(__file__).parent / "locale"
 
 

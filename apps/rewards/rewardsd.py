@@ -12,14 +12,14 @@ import socket
 import signal
 import threading
 from pathlib import Path
-import subprocess
+from typing import Optional, Dict
 
 # Add app dir to path
 APP_DIR = Path(__file__).parent.resolve()
 sys.path.insert(0, str(APP_DIR))
 
-from rewards_db import RewardsDB, DB_PATH
-from timekpr_helper import add_time as timekpr_add_time
+from rewards_db import RewardsDB  # noqa: E402
+from timekpr_helper import add_time as timekpr_add_time  # noqa: E402
 
 SOCKET_PATH = Path("/run/blockos-rewards.sock")
 PID_PATH = Path("/run/blockos-rewardsd.pid")

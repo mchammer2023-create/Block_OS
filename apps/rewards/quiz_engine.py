@@ -5,7 +5,6 @@ Awards Redstone Dust for correct answers.
 """
 
 import json
-import os
 import random
 import sys
 from pathlib import Path

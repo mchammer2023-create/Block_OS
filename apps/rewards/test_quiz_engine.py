@@ -4,15 +4,13 @@ Tests: question loading, quiz session, answer checking, scoring.
 """
 
 import sys
-import json
-import tempfile
 from pathlib import Path
 
 # Add app dir to path
 APP_DIR = Path(__file__).parent.resolve()
 sys.path.insert(0, str(APP_DIR))
 
-from quiz_engine import Question, QuestionBank, QuizSession
+from quiz_engine import Question, QuestionBank, QuizSession  # noqa: E402
 
 
 def test_question_creation():

@@ -7,13 +7,13 @@ import sys
 import json
 import socket
 from pathlib import Path
-from typing import Optional, Dict, Any
+from typing import Dict, Any
 
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QMessageBox, QInputDialog,
 )
-from PySide6.QtCore import Qt, QTimer, QSize
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont
 
 from quiz_engine import QuestionBank, QuizSession
@@ -354,7 +354,7 @@ class QuizDialog(QMessageBox):
 
     def _answer(self, option_index: int):
         """Process answer and move to next question."""
-        result = self.session.answer(option_index)
+        self.session.answer(option_index)
 
         # Remove custom buttons
         for btn in self.buttons():

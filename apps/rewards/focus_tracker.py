@@ -4,13 +4,12 @@ Tracks active window and idle time on X11 for rewards earning.
 Whitelisted educational apps earn Redstone Dust.
 """
 
-import os
 import sys
 import time
 import subprocess
 import threading
 from pathlib import Path
-from typing import Optional, Dict, Any, List, Callable
+from typing import Optional, Dict, List, Callable
 
 # Add app dir to path
 APP_DIR = Path(__file__).parent.resolve()

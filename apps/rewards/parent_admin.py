@@ -11,18 +11,18 @@ import sys
 import json
 import socket
 from pathlib import Path
-from typing import Optional, Dict, Any, List
+from typing import Dict, Any, List
 
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QPushButton, QFrame, QMessageBox, QInputDialog,
+    QLabel, QPushButton, QMessageBox, QInputDialog,
     QTableWidget, QTableWidgetItem, QTabWidget, QSpinBox,
     QLineEdit, QTextEdit, QHeaderView,
 )
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 
-from quiz_engine import QuestionBank, Question
+from quiz_engine import QuestionBank
 
 
 # Colors from branding/palette.json

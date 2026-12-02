@@ -3,10 +3,9 @@ BlockOS Welcome Configuration
 Handles first-run detection and persistence of parent setup data.
 """
 
-import os
 import json
 from pathlib import Path
-from typing import Optional, Dict, Any
+from typing import Dict, Any
 
 
 class WelcomeConfig:

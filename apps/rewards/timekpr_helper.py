@@ -8,8 +8,6 @@ Requires polkit authentication (auth_admin_keep).
 
 import sys
 import subprocess
-import os
-from pathlib import Path
 
 # timekpr-next command
 TIMEKPR_CMD = "/usr/bin/timekpr"

@@ -10,9 +10,8 @@ from pathlib import Path
 APP_DIR = Path(__file__).parent.resolve()
 sys.path.insert(0, str(APP_DIR))
 
-from focus_tracker import (
-    match_source, get_active_window_name, get_idle_time,
-    FocusTracker, FakeFocusTracker,
+from focus_tracker import (  # noqa: E402
+    match_source, FocusTracker, FakeFocusTracker,
 )
 
 

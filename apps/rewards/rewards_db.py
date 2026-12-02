@@ -4,7 +4,6 @@ SQLite schema and operations for the rewards daemon.
 """
 
 import sqlite3
-import os
 from pathlib import Path
 from datetime import date, datetime
 from typing import Optional, Dict, Any, List

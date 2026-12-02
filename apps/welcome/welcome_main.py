@@ -3,20 +3,19 @@ BlockOS Welcome Main Window
 Multi-page wizard for first-run parent setup.
 """
 
-import os
 import hashlib
+import json
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Optional
 
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QStackedWidget,
     QLabel, QPushButton, QLineEdit, QSpinBox, QCheckBox,
     QMessageBox, QFrame, QSizePolicy, QSpacerItem
 )
-from PySide6.QtCore import Qt, QSize, Signal, QTimer
-from PySide6.QtGui import QFont, QPixmap, QIcon, QPainter, QColor, QLinearGradient
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QFont, QPixmap, QPainter, QColor
 
 from welcome_config import WelcomeConfig, _
 
@@ -944,11 +943,11 @@ class MinecraftPage(PageWidget):
 
         # Action buttons frame
         actions_frame = QFrame()
-        actions_frame.setStyleSheet(f"""
-            QFrame {{
+        actions_frame.setStyleSheet("""
+            QFrame {
                 background-color: transparent;
                 border: none;
-            }}
+            }
         """)
         actions_layout = QVBoxLayout(actions_frame)
         actions_layout.setSpacing(12)
@@ -1042,9 +1041,6 @@ class MinecraftPage(PageWidget):
     def _check_status(self):
         """Check if Prism Launcher is installed and if Minecraft
         account is signed in."""
-        import shutil
-        import subprocess
-
         # Check if Prism Launcher is installed
         prism_path = shutil.which("prismlauncher")
         if prism_path:
@@ -1060,7 +1056,7 @@ class MinecraftPage(PageWidget):
                     padding: 20px;
                 }}
             """)
-            self.status_title.setStyleSheet(f"color: white;")
+            self.status_title.setStyleSheet("color: white;")
             self.status_text.setStyleSheet(f"color: {COLORS['stone_light']};")
 
             # Check for Minecraft account (look for Prism launcher accounts)
@@ -1075,7 +1071,6 @@ class MinecraftPage(PageWidget):
             )
             if prism_accounts.exists():
                 try:
-                    import json
                     with open(prism_accounts, 'r') as f:
                         accounts = json.load(f)
                     if accounts and len(accounts) > 0:
@@ -1101,12 +1096,11 @@ class MinecraftPage(PageWidget):
                     padding: 20px;
                 }}
             """)
-            self.status_title.setStyleSheet(f"color: white;")
+            self.status_title.setStyleSheet("color: white;")
             self.status_text.setStyleSheet(f"color: {COLORS['stone_light']};")
 
     def _launch_prism(self):
         """Launch Prism Launcher."""
-        import subprocess
         try:
             subprocess.Popen(["prismlauncher"], start_new_session=True)
         except FileNotFoundError:
@@ -1301,7 +1295,6 @@ class CompletePage(PageWidget):
         self.config.save()
         # Apply settings to system services via pkexec (requires root)
         try:
-            import subprocess
             result = subprocess.run(
                 ["pkexec", "/usr/bin/blockos-welcome-integrate"],
                 capture_output=True,

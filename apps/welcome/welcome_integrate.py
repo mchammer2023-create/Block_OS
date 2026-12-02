@@ -5,13 +5,10 @@ Applies welcome config to system services (timekpr-next, hotbar, rewards).
 Run after welcome setup completes.
 """
 
-import os
 import sys
-import json
 import subprocess
 import hashlib
 from pathlib import Path
-from typing import Optional
 
 # Add parent directory for imports
 sys.path.insert(0, str(Path(__file__).parent))

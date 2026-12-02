@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
 )
 from PySide6.QtCore import (
-    Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, QSize, Signal
+    Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, Signal
 )
 from PySide6.QtGui import QFont, QPainter, QColor, QEnterEvent, QMouseEvent
 
@@ -125,7 +125,6 @@ class HotbarSlot(QFrame):
         """Draw a simple pixel-art style icon."""
         cx = self.width() // 2
         cy = self.height() // 2 - 6
-        size = 32
 
         # Icon colors by type
         icon_colors = {
@@ -363,7 +362,7 @@ class InventoryWindow(QMainWindow):
             scroll.setWidget(tab_widget)
             scroll.setWidgetResizable(True)
             scroll.setStyleSheet(
-                f"QScrollArea {{ border: none; background: transparent; }}"
+                "QScrollArea { border: none; background: transparent; }"
             )
             self.tabs.addTab(scroll, tab_label)
 
@@ -553,7 +552,6 @@ class HotbarWindow(QMainWindow):
     def _update_counter(self):
         """Read dust and time from rewards service / config."""
         try:
-            import json
             rewards_db = Path("/var/lib/blockos/rewards.db")
             if rewards_db.exists():
                 # Try to read from SQLite
@@ -716,7 +714,6 @@ class HotbarWindow(QMainWindow):
             return
         self.hidden = True
 
-        screen = QApplication.primaryScreen().geometry()
         self.hide_timer = QTimer(self)
         self.hide_timer.setSingleShot(True)
         self.hide_timer.timeout.connect(self._do_hide)

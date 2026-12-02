@@ -3,16 +3,14 @@ Unit tests for BlockOS Redstone Rewards DB.
 Tests: earn, spend, caps, daily reset, conversion.
 """
 
-import os
 import sys
 import tempfile
 from pathlib import Path
+from rewards_db import RewardsDB
 
 # Add app dir to path
 APP_DIR = Path(__file__).parent.resolve()
 sys.path.insert(0, str(APP_DIR))
-
-from rewards_db import RewardsDB
 
 
 def test_earn_and_spend():
