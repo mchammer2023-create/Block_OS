@@ -127,7 +127,6 @@ done
 
 # Set up paths
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 BUILD_DIR="$(realpath "$BUILD_DIR")"
 OUTPUT_DIR="$(realpath "$OUTPUT_DIR")"
 LIVE_BUILD_DIR="$BUILD_DIR/live-build-${EDITION}"

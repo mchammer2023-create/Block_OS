@@ -185,7 +185,7 @@ if [[ "$MODE" == "partition" ]]; then
     fi
 
     log_info "Waiting for partition $PART to appear..."
-    for i in $(seq 1 10); do
+    for _ in $(seq 1 10); do
         if [[ -b "$PART" ]]; then
             break
         fi

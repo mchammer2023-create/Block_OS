@@ -181,6 +181,7 @@ if [[ "$UEFI" == true ]]; then
         log_error "OVMF firmware not found. Install with: sudo apt install ovmf"
         exit 1
     fi
+    # shellcheck disable=SC2054
     UEFI_ARGS=(-drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE"
                -drive if=pflash,format=raw,file="$OVMF_VARS")
     log_info "UEFI boot enabled"
@@ -190,6 +191,7 @@ fi
 GRAPHICS_ARGS=()
 case "$GRAPHICS" in
     virtio)
+        # shellcheck disable=SC2054
         GRAPHICS_ARGS=(-device virtio-vga-gl -display "$DISPLAY",gl=on)
         ;;
     vmware)

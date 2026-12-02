@@ -101,7 +101,7 @@ split -b "$CHUNK_SIZE" --numeric-suffixes=1 --suffix-length=2 \
     "$ISO_FILE" "${CHUNK_PREFIX}"
 
 # Count chunks
-CHUNK_COUNT=$(ls -1 "$OUTPUT_DIR/${BASENAME}.part-"* 2>/dev/null | wc -l)
+CHUNK_COUNT=$(find "$OUTPUT_DIR" -maxdepth 1 -name "${BASENAME}.part-*" | wc -l)
 log_success "Split into $CHUNK_COUNT chunks in $OUTPUT_DIR/"
 
 # Generate checksums for each chunk
