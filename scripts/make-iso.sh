@@ -157,11 +157,15 @@ cd "$LIVE_BUILD_DIR"
 # Copy auto/config
 log_info "Setting up live-build configuration..."
 if [[ "$DRY_RUN" == true ]]; then
-    log_info "[DRY RUN] cp $BUILD_DIR/auto/config ."
+    log_info "[DRY RUN] mkdir -p auto"
+    log_info "[DRY RUN] cp $BUILD_DIR/auto/config auto/config"
+    log_info "[DRY RUN] chmod +x auto/config"
     log_info "[DRY RUN] lb config --edition $EDITION"
 else
-    cp "$BUILD_DIR/auto/config" .
-    ./config --edition "$EDITION"
+    mkdir -p auto
+    cp "$BUILD_DIR/auto/config" auto/config
+    chmod +x auto/config
+    lb config --edition "$EDITION"
 fi
 
 # Prepare package lists
