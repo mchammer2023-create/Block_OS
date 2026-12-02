@@ -23,6 +23,11 @@ mkdir -p "$REWARDS_DST"
 cp "$REWARDS_SRC/rewardsd.py" "$REWARDS_DST/"
 cp "$REWARDS_SRC/rewards_db.py" "$REWARDS_DST/"
 cp "$REWARDS_SRC/test_rewards.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/timekpr_helper.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/quiz_engine.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/focus_tracker.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/test_focus_tracker.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/test_quiz_engine.py" "$REWARDS_DST/"
 
 chmod +x "$REWARDS_DST/rewardsd.py"
 
@@ -53,26 +58,20 @@ mkdir -p /etc/blockos
 cp "$REWARDS_SRC/rewards.yaml" /etc/blockos/rewards.yaml
 
 # ============================================================
-# 6. Install polkit rule for timekpr conversion
+# 6. Install polkit policy for timekpr conversion
 # ============================================================
 mkdir -p /usr/share/polkit-1/actions
-cat > /usr/share/polkit-1/actions/org.blockos.rewards.convert.policy << 'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<policyconfig>
-  <action id="org.blockos.rewards.convert">
-    <description>Convert Redstone Dust to bonus screen time</description>
-    <message>Authentication required to convert dust to time</message>
-    <defaults>
-      <allow_any>no</allow_any>
-      <allow_inactive>no</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
-    </defaults>
-  </action>
-</policyconfig>
-EOF
+cp "$REWARDS_SRC/org.blockos.rewards.timekpr.policy" /usr/share/polkit-1/actions/
+cp "$REWARDS_SRC/org.blockos.rewards.convert.policy" /usr/share/polkit-1/actions/ 2>/dev/null || true
 
 # ============================================================
-# 7. Run unit tests (basic smoke test)
+# 7. Install question banks
+# ============================================================
+mkdir -p "$REWARDS_DST/questions"
+cp "$REWARDS_SRC/questions/"*.json "$REWARDS_DST/questions/" 2>/dev/null || true
+
+# ============================================================
+# 8. Run unit tests (basic smoke test)
 # ============================================================
 python3 "$REWARDS_DST/test_rewards.py" 2>/dev/null || true
 
