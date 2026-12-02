@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""
+BlockOS Parent Admin UI Launcher
+PIN-protected admin interface for rewards configuration.
+"""
+
+import sys
+from pathlib import Path
+
+APP_DIR = Path(__file__).parent.resolve()
+sys.path.insert(0, str(APP_DIR))
+
+from parent_admin import ParentAdminWindow
+from PySide6.QtWidgets import QApplication
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName("BlockOS Eltern-Admin")
+    app.setOrganizationName("BlockOS")
+
+    admin = ParentAdminWindow()
+    admin.show()
+
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

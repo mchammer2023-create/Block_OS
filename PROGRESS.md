@@ -53,7 +53,7 @@ Details of each task are in PLAN.md.
 - [x] T7.3 Quiz engine, question bank format, 100 starter questions (German first)
 - [x] T7.4 timekpr-next integration helper (polkit) and convert-to-time
 - [x] T7.5 Redstone Shop UI and hotbar counter
-- [ ] T7.6 Parent admin UI
+- [x] T7.6 Parent admin UI
 
 ## Phase 8: Try without installing (USB mode)
 - [ ] T8.1 GRUB live entries (BIOS + UEFI): try, persistence, toram, safe graphics, install

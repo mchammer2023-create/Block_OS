@@ -91,6 +91,19 @@ class RewardsDaemon:
         finally:
             conn.close()
 
+    def _verify_pin(self, pin: str) -> bool:
+        """Verify PIN against the stored hash."""
+        pin_hash_path = Path("/etc/blockos/parent-pin.hash")
+        if not pin_hash_path.exists():
+            return False
+        try:
+            import hashlib
+            stored_hash = pin_hash_path.read_text().strip()
+            computed_hash = hashlib.sha256(pin.encode("utf-8")).hexdigest()
+            return stored_hash == computed_hash
+        except Exception:
+            return False
+
     def _process_request(self, request: Dict) -> Dict:
         """Process a client request."""
         action = request.get("action", "")
@@ -130,6 +143,10 @@ class RewardsDaemon:
             name = request.get("name", "Kind")
             limit = request.get("limit", 50)
             return {"transactions": self.db.get_transactions(name, limit)}
+
+        elif action == "verify_pin":
+            pin = request.get("pin", "")
+            return {"verified": self._verify_pin(pin)}
 
         else:
             return {"error": f"unknown action: {action}"}
