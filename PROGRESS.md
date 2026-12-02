@@ -44,7 +44,7 @@ Details of each task are in PLAN.md.
 - [x] T6.1 Static bar with 9 placeholder slots
 - [x] T6.2 Keyboard/mouse selection and launching .desktop apps
 - [x] T6.3 YAML config and inventory grid (E key)
-- [ ] T6.4 Auto-hide, Rewards counter, Parent slot with PIN
+- [x] T6.4 Auto-hide, Rewards counter, Parent slot with PIN
 - [ ] T6.5 Package blockos-hotbar .deb, autostart, hide default panel for kid
 
 ## Phase 7: Redstone Rewards
