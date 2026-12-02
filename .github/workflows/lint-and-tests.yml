@@ -23,7 +23,7 @@ jobs:
         run: pip install ruff
 
       - name: Run ruff on Python files
-        run: ruff check apps/ packages/
+        run: ruff check --select E,F apps/ packages/
 
   tests:
     runs-on: ubuntu-latest
