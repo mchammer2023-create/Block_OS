@@ -1,0 +1,56 @@
+# BlockOS {{VERSION}} Release Notes
+
+## Was ist neu / What's new
+
+**Deutsch:**
+Dieser Release bringt BlockOS {{VERSION}} – eine kinderfreundliche, block/pixel-themed Linux-Distribution basierend auf Lubuntu LTS für ältere PCs.
+
+- **Live-USB mit Persistenz:** "Try BlockOS", "Try with saved files", "Load to RAM", "Safe graphics", "Install"
+- **Hotbar-Launcher:** 9-Slot-Leiste (Tasten 1–9, Mausrad, E für Inventar-Grid), Parent-Slot (PIN), Redstone-Staub-Zähler, Auto-Hide
+- **Redstone Rewards:** Kinder verdienen Redstone-Dust durch Fokuszeit in Lern-Apps und Quizfragen; Dust wird in Bonus-Bildschirmzeit umgewandelt
+- **Eltern-PIN:** Alle Einstellungen und das Eltern-Menü sind durch eine 4-stellige PIN geschützt
+- **Brave Browser:** Standardbrowser mit verwalteten Policies (SafeSearch, YouTube Kids, Inkognito deaktiviert)
+- **Zwei Editionen:** Lite (2 GB RAM) und Full (4 GB RAM)
+
+**English:**
+This release brings BlockOS {{VERSION}} – a kid-friendly, block/pixel-themed Linux distribution based on Lubuntu LTS for older PCs.
+
+- **Live USB with persistence:** "Try BlockOS", "Try with saved files", "Load to RAM", "Safe graphics", "Install"
+- **Hotbar launcher:** 9-slot bar (keys 1–9, mouse wheel, E for inventory grid), Parent slot (PIN), Redstone dust counter, auto-hide
+- **Redstone Rewards:** Kids earn Redstone Dust via focus time in educational apps and quizzes; dust converts to bonus screen time
+- **Parent PIN:** All settings and the parent menu are protected by a 4-digit PIN
+- **Brave Browser:** Default browser with managed policies (SafeSearch, YouTube Kids, incognito disabled)
+- **Two editions:** Lite (2 GB RAM) and Full (4 GB RAM)
+
+## Assets
+
+- `blockos-lite-amd64-{{VERSION}}.iso` – Lite edition (2 GB RAM target)
+- `blockos-lite-amd64-{{VERSION}}.iso.sha256` – SHA-256 checksum (Lite)
+- `blockos-full-amd64-{{VERSION}}.iso` – Full edition (4 GB RAM target)
+- `blockos-full-amd64-{{VERSION}}.iso.sha256` – SHA-256 checksum (Full)
+
+> **Note:** If an ISO exceeds 2 GB, it is split into `*.part-*` chunks for GitHub's 2 GB asset limit.
+> Recombine with: `cat blockos-*-amd64-{{VERSION}}.iso.part-* > blockos-*-amd64-{{VERSION}}.iso`
+
+## Installation
+
+1. Flash the ISO to a USB stick (Ventoy, Etcher, or `dd` – see `docs/usb.md`)
+2. Boot from the USB stick
+3. Select "Try BlockOS (live)" to test, or "Install BlockOS (Calamares)" to install
+
+## Hardware requirements
+
+- ~2012+ PC, 64-bit
+- Lite: 2 GB RAM minimum, Full: 4 GB RAM recommended
+- USB stick: 8 GB+ (16 GB+ recommended for persistence)
+
+## Known issues
+
+- None at this time.
+
+## Checksums
+
+Verify your download:
+```
+sha256sum -c blockos-*-amd64-{{VERSION}}.iso.sha256
+```
