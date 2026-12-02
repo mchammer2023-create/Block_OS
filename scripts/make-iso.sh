@@ -174,6 +174,13 @@ log_info "Preparing package lists..."
 PACKAGE_LIST_DIR="$LIVE_BUILD_DIR/config/package-lists"
 mkdir -p "$PACKAGE_LIST_DIR"
 
+# Clean any pre-existing package list files (lb config may create stale entries)
+if [[ "$DRY_RUN" == true ]]; then
+    log_info "[DRY RUN] rm -f $PACKAGE_LIST_DIR/*.list.chroot"
+else
+    rm -f "$PACKAGE_LIST_DIR"/*.list.chroot
+fi
+
 # Base packages (always included)
 if [[ "$DRY_RUN" == true ]]; then
     log_info "[DRY RUN] cp $BUILD_DIR/packages.d/base.list $PACKAGE_LIST_DIR/base.list.chroot"
