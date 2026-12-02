@@ -65,8 +65,6 @@ lb config noauto \
     --initramfs-compression zstd \
     --chroot-filesystem squashfs \
     --memtest none \
-    --firmware-binary true \
-    --firmware-chroot true \
     --system live \
     --linux-flavours "" \
     --linux-packages "" \
