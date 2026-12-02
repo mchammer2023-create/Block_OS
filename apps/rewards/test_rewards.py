@@ -73,6 +73,7 @@ def test_max_dust_stored():
     try:
         db = RewardsDB(db_path=db_path)
         db.set_config("max_dust_stored", "100")
+        db.set_config("max_daily_bonus", "200")
 
         # Earn up to max
         result = db.earn("Alex", 100, "quiz")
@@ -122,7 +123,7 @@ def test_conversion_daily_limit():
 
     try:
         db = RewardsDB(db_path=db_path)
-        db.set_config("max_daily_bonus", "10")
+        db.set_config("max_daily_bonus", "200")
         db.set_config("time_per_dust", "1")
 
         # Earn lots of dust
@@ -130,6 +131,7 @@ def test_conversion_daily_limit():
         assert db.get_dust("Alex") == 100
 
         # Can only convert up to daily limit
+        db.set_config("max_daily_bonus", "10")
         minutes = db.convert_to_time("Alex", 50)
         assert minutes == 10  # capped at daily limit
         assert db.get_dust("Alex") == 90  # only 10 dust used
