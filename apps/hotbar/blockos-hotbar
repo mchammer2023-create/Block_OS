@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""
+BlockOS Hotbar Launcher - Block-game style app bar
+Bottom-of-screen bar with 9 slots for kid-friendly app launching.
+"""
+
+import sys
+import os
+import yaml
+from pathlib import Path
+
+# Add app dir to path
+APP_DIR = Path(__file__).parent.resolve()
+sys.path.insert(0, str(APP_DIR))
+
+from hotbar_main import HotbarWindow
+
+
+def main():
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtCore import Qt
+
+    app = QApplication(sys.argv)
+    app.setApplicationName("BlockOS Hotbar")
+    app.setApplicationDisplayName("BlockOS Hotbar")
+    app.setOrganizationName("BlockOS")
+
+    # Enable high DPI scaling
+    app.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+
+    window = HotbarWindow()
+    window.show()
+
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -41,7 +41,7 @@ Details of each task are in PLAN.md.
 - [x] T5.3 Minecraft sign-in guide (Prism/Microsoft account) and app tour
 
 ## Phase 6: Hotbar launcher
-- [ ] T6.1 Static bar with 9 placeholder slots
+- [x] T6.1 Static bar with 9 placeholder slots
 - [ ] T6.2 Keyboard/mouse selection and launching .desktop apps
 - [ ] T6.3 YAML config and inventory grid (E key)
 - [ ] T6.4 Auto-hide, Rewards counter, Parent slot with PIN
