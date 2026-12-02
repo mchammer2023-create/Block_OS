@@ -182,7 +182,7 @@ if [[ "$DRY_RUN" == true ]]; then
     log_info "[DRY RUN] rm -rf $PACKAGE_LIST_DIR/*"
     log_info "[DRY RUN] mkdir -p $PACKAGE_LIST_DIR"
 else
-    rm -rf "$PACKAGE_LIST_DIR"/*
+    rm -rf "${PACKAGE_LIST_DIR:?}"/*
     mkdir -p "$PACKAGE_LIST_DIR"
 fi
 
