@@ -11,7 +11,6 @@ DISTRIBUTION="noble"  # Ubuntu 24.04 LTS (Lubuntu 24.04)
 MIRROR_BOOTSTRAP="http://archive.ubuntu.com/ubuntu"
 MIRROR_CHROOT="http://archive.ubuntu.com/ubuntu"
 MIRROR_BINARY="http://archive.ubuntu.com/ubuntu"
-SECURITY_MIRROR="http://security.ubuntu.com/ubuntu"
 
 # Parse arguments passed to lb config
 while [ $# -gt 0 ]; do
@@ -50,9 +49,7 @@ lb config noauto \
     --mirror-bootstrap "$MIRROR_BOOTSTRAP" \
     --mirror-chroot "$MIRROR_CHROOT" \
     --mirror-binary "$MIRROR_BINARY" \
-    --security-mirror "$SECURITY_MIRROR" \
     --bootstrap "debootstrap" \
-    --debootstrap-options "--variant=minbase --include=systemd,systemd-sysv,ca-certificates" \
     --apt-indices false \
     --apt-recommends false \
     --apt-secure true \
@@ -60,7 +57,6 @@ lb config noauto \
     --binary-images iso-hybrid \
     --binary-filesystem fat32 \
     --bootloader grub-efi \
-    --uefi-secureboot disable \
     --iso-application "BlockOS" \
     --iso-publisher "BlockOS Project" \
     --iso-volume "BlockOS_${EDITION}_$(date +%Y%m%d)" \
@@ -70,22 +66,10 @@ lb config noauto \
     --initramfs casper \
     --initramfs-compression zstd \
     --chroot-filesystem squashfs \
-    --squashfs-compression zstd \
-    --squashfs-compression-level 19 \
     --memtest none \
     --firmware-binary true \
     --firmware-chroot true \
     --system live \
-    --username kid \
-    --hostname blockos \
-    --timezone Europe/Berlin \
-    --locales "de_DE.UTF-8 en_US.UTF-8" \
-    --keyboard-layouts de \
-    --keyboard-variants "" \
-    --keyboard-options "" \
-    --backport false \
-    --security true \
-    --updates true \
     --verbose \
     "${@}"
 
