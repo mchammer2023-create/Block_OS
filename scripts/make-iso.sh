@@ -165,7 +165,8 @@ else
     mkdir -p auto
     cp "$BUILD_DIR/auto/config" auto/config
     chmod +x auto/config
-    lb config --edition "$EDITION"
+    export EDITION="$EDITION"
+    lb config
 fi
 
 # Prepare package lists
