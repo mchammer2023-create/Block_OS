@@ -160,6 +160,7 @@ class RewardsDB:
         """
         conn = self._connect()
         try:
+            self.ensure_kid(name)
             self._daily_reset_if_needed(conn, name)
 
             kid = conn.execute("SELECT * FROM kids WHERE name = ?", (name,)).fetchone()
