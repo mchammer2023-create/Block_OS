@@ -94,7 +94,7 @@ EOF
 chown kid:kid /home/kid/.config/lxqt/lxqt-panel.conf
 
 # Configure default applications for kid
-mkdir -p /home/kid/.config/mimeapps.list
+rm -rf /home/kid/.config/mimeapps.list
 cat > /home/kid/.config/mimeapps.list <<'EOF'
 [Default Applications]
 text/html=brave-browser.desktop

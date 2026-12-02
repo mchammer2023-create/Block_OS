@@ -275,7 +275,7 @@ cat > /etc/xdg/openbox/rc.xml <<'EOF'
 EOF
 
 # picom (compositor) configuration - lightweight, no animations for Lite edition
-mkdir -p /etc/xdg/picom.conf
+rm -rf /etc/xdg/picom.conf
 cat > /etc/xdg/picom.conf <<'EOF'
 # BlockOS picom configuration - lightweight compositor
 # No animations, minimal effects for old PCs

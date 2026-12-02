@@ -90,13 +90,14 @@ EOF
 
 # Configure LXQt to disable screen locking and power management
 mkdir -p /etc/xdg/lxqt
+rm -rf /etc/xdg/lxqt/globalkeyshortcuts.conf
 cat > /etc/xdg/lxqt/globalkeyshortcuts.conf <<'EOF'
 [general]
 __user_file_version=1
 EOF
 
 # Disable LXQt power management screen locking
-mkdir -p /etc/xdg/lxqt/powermanagement.conf
+rm -rf /etc/xdg/lxqt/powermanagement.conf
 cat > /etc/xdg/lxqt/powermanagement.conf <<'EOF'
 [General]
 lidOnBattery=0
