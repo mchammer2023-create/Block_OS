@@ -61,8 +61,6 @@ lb config noauto \
     --iso-publisher "BlockOS Project" \
     --iso-volume "BlockOS_${EDITION}_$(date +%Y%m%d)" \
     --iso-preparer "BlockOS Build Script" \
-    --linux-flavours "generic" \
-    --linux-packages "linux-image linux-headers" \
     --initramfs casper \
     --initramfs-compression zstd \
     --chroot-filesystem squashfs \

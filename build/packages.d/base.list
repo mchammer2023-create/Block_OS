@@ -45,6 +45,8 @@ network-manager-gnome
 resolvconf
 
 # Hardware support
+linux-image-generic
+linux-headers-generic
 linux-firmware
 intel-microcode
 amd64-microcode
