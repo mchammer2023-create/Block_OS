@@ -68,6 +68,8 @@ lb config noauto \
     --firmware-binary true \
     --firmware-chroot true \
     --system live \
+    --linux-flavours "" \
+    --linux-packages "" \
     --verbose \
     "${@}"
 

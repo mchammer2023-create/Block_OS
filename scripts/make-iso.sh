@@ -166,7 +166,9 @@ else
     cp "$BUILD_DIR/auto/config" auto/config
     chmod +x auto/config
     export EDITION="$EDITION"
-    lb config
+    # Disable Linux flavour/package auto-detection to prevent live-build
+    # from reading host DMI strings as package names on Ubuntu 26.04.
+    lb config --linux-flavours "" --linux-packages ""
 fi
 
 # Prepare package lists
@@ -174,11 +176,14 @@ log_info "Preparing package lists..."
 PACKAGE_LIST_DIR="$LIVE_BUILD_DIR/config/package-lists"
 mkdir -p "$PACKAGE_LIST_DIR"
 
-# Clean any pre-existing package list files (lb config may create stale entries)
+# Clean ALL pre-existing package list files (lb config may create stale entries
+# from host hardware detection on Ubuntu 26.04).
 if [[ "$DRY_RUN" == true ]]; then
-    log_info "[DRY RUN] rm -f $PACKAGE_LIST_DIR/*.list.chroot"
+    log_info "[DRY RUN] rm -rf $PACKAGE_LIST_DIR/*"
+    log_info "[DRY RUN] mkdir -p $PACKAGE_LIST_DIR"
 else
-    rm -f "$PACKAGE_LIST_DIR"/*.list.chroot
+    rm -rf "$PACKAGE_LIST_DIR"/*
+    mkdir -p "$PACKAGE_LIST_DIR"
 fi
 
 # Base packages (always included)
@@ -235,6 +240,10 @@ fi
 # Build the ISO
 log_info "Starting live-build build process..."
 log_warning "This will take 10-30 minutes depending on your system and network."
+
+# Debug: show all package list files that lb build will read
+log_info "Package list files in config/package-lists/:"
+find "$PACKAGE_LIST_DIR" -type f -exec sh -c 'echo "  $1:"; cat "$1"' _ {} \;
 
 BUILD_CMD="lb build"
 if [[ "$VERBOSE" == true ]]; then
