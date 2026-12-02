@@ -1,0 +1,70 @@
+name: Build ISOs
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        edition: [lite, full]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap squashfs-tools grub-efi-amd64-bin xorriso dosfstools zstd
+
+      - name: Build BlockOS ${{ matrix.edition }} ISO
+        run: |
+          sudo ./scripts/make-iso.sh --edition ${{ matrix.edition }} --build-dir ./build --output-dir ./output --keep-chroot
+
+      - name: Generate checksums
+        run: |
+          cd ./output
+          for iso in BlockOS-${{ matrix.edition }}-*.iso; do
+            sha256sum "$iso" > "$iso.sha256"
+          done
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blockos-${{ matrix.edition }}-iso
+          path: ./output/BlockOS-${{ matrix.edition }}-*.iso
+          retention-days: 7
+
+      - name: Upload checksum artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blockos-${{ matrix.edition }}-checksum
+          path: ./output/BlockOS-${{ matrix.edition }}-*.sha256
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release'
+    steps:
+      - name: Download all ISO artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts
+
+      - name: Upload ISOs to release
+        run: |
+          for f in ./artifacts/*/BlockOS-*.iso; do
+            gh release upload "$RELEASE_TAG" "$f"
+          done
+          for f in ./artifacts/*/BlockOS-*.sha256; do
+            gh release upload "$RELEASE_TAG" "$f"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
