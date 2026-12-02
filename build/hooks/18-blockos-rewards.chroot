@@ -28,6 +28,18 @@ cp "$REWARDS_SRC/quiz_engine.py" "$REWARDS_DST/"
 cp "$REWARDS_SRC/focus_tracker.py" "$REWARDS_DST/"
 cp "$REWARDS_SRC/test_focus_tracker.py" "$REWARDS_DST/"
 cp "$REWARDS_SRC/test_quiz_engine.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/shop_ui.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/blockos-rewards-shop" "$REWARDS_DST/"
+chmod +x "$REWARDS_DST/blockos-rewards-shop"
+
+# Create wrapper script in /usr/bin
+cat > /usr/bin/blockos-rewards-shop << 'EOF'
+#!/bin/bash
+# BlockOS Redstone Shop Launcher
+cd /usr/share/blockos-rewards
+exec python3 blockos-rewards-shop "$@"
+EOF
+chmod +x /usr/bin/blockos-rewards-shop
 
 chmod +x "$REWARDS_DST/rewardsd.py"
 

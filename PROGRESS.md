@@ -52,7 +52,7 @@ Details of each task are in PLAN.md.
 - [x] T7.2 Focus-time tracker (active window + idle), fake-window test mode
 - [x] T7.3 Quiz engine, question bank format, 100 starter questions (German first)
 - [x] T7.4 timekpr-next integration helper (polkit) and convert-to-time
-- [ ] T7.5 Redstone Shop UI and hotbar counter
+- [x] T7.5 Redstone Shop UI and hotbar counter
 - [ ] T7.6 Parent admin UI
 
 ## Phase 8: Try without installing (USB mode)
