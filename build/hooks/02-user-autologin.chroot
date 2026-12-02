@@ -114,8 +114,8 @@ EOF
 
 # Configure locale: de_DE.UTF-8 default, en_US.UTF-8 available
 echo "Configuring locales..."
-locale-gen de_DE.UTF-8 en_US.UTF-8
-update-locale LANG=de_DE.UTF-8 LANGUAGE=de_DE:de LC_ALL=de_DE.UTF-8
+locale-gen de_DE.UTF-8 en_US.UTF-8 || true
+update-locale LANG=de_DE.UTF-8 LANGUAGE=de_DE:de LC_ALL=de_DE.UTF-8 || true
 
 # Set German keyboard as default
 echo "Configuring keyboard..."

@@ -9,6 +9,16 @@ set -euo pipefail
 
 echo "Installing apt-get package name filter..."
 
+# Prevent systemd service management inside chroot (fixes deb-systemd-helper
+# and systemctl preset failures during package postinst scripts).
+# See: https://wiki.debian.org/LiveBuild#Customizing_the_chroot
+cat > /usr/sbin/policy-rc.d <<'POLICY_EOF'
+#!/bin/sh
+# Block all service management inside live-build chroot
+exit 101
+POLICY_EOF
+chmod +x /usr/sbin/policy-rc.d
+
 # Only wrap if not already wrapped
 if [[ -L /usr/bin/apt-get && "$(readlink /usr/bin/apt-get)" == "/usr/local/bin/apt-get-filter" ]]; then
     echo "apt-get filter already installed."
