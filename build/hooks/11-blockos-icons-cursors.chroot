@@ -26,7 +26,8 @@ render_icon() {
     local src="$1"
     local dst_dir="$2"
     local size="$3"
-    local basename="$(basename "$src" .svg)"
+    local basename
+    basename="$(basename "$src" .svg)"
     local dst="${dst_dir}/${basename}.png"
 
     mkdir -p "$dst_dir"
@@ -152,7 +153,7 @@ echo "Cursor theme compilation complete."
 # 3. Verify themes are installed
 # ============================================================
 echo "Verifying theme installation..."
-ls -la /usr/share/icons/BlockOS/ | head -20
-ls -la /usr/share/icons/BlockOS/cursors/ | head -20
+find /usr/share/icons/BlockOS/ -maxdepth 1 | head -20
+find /usr/share/icons/BlockOS/cursors/ -maxdepth 1 | head -20
 
 echo "BlockOS icon and cursor theme build complete."

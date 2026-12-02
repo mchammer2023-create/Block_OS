@@ -224,7 +224,7 @@ xft-rgba=rgb
 # Custom branding
 background=/usr/share/backgrounds/blockos/lightdm-background.svg
 logo=/usr/share/blockos-branding/themes/BlockOS/icons/scalable/apps/blockos-parent.svg
-LIGHTDMEOF
+WEBKITEOF
 
 # Also create a fallback GTK greeter config for systems without WebKit
 cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'GTKEOF'
