@@ -59,11 +59,11 @@ Details of each task are in PLAN.md.
 - [x] T8.1 GRUB live entries (BIOS + UEFI): try, persistence, toram, safe graphics, install
 - [x] T8.2 scripts/make-persistent.sh with loopback-image test
 - [x] T8.3 Live-session welcome banner and Install BlockOS shortcut
-- [ ] T8.4 docs/usb.md (Ventoy, Etcher, dd)
+- [x] T8.4 docs/usb.md (Ventoy, Etcher, dd)
 
 ## Phase 9: Automation and release
-- [ ] T9.1 GitHub Actions: lint (shellcheck, ruff) and tests
-- [ ] T9.2 GitHub Actions: build Lite and Full ISOs, checksums
+- [x] T9.1 GitHub Actions: lint (shellcheck, ruff) and tests
+- [x] T9.2 GitHub Actions: build Lite and Full ISOs, checksums
 - [ ] T9.3 ISO hosting/splitting for the 2 GB release limit, release notes
 - [ ] T9.4 Docs: README screenshots, docs/hardware.md, name check note
 
