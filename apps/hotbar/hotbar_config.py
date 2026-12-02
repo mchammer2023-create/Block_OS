@@ -7,7 +7,7 @@ import os
 import gettext
 import yaml
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Any
 
 
 # ============================================================
