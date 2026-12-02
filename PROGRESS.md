@@ -37,7 +37,7 @@ Details of each task are in PLAN.md.
 
 ## Phase 5: Welcome app
 - [x] T5.1 Welcome app skeleton (PySide6, gettext, German source language)
-- [ ] T5.2 Parent PIN, kid name, screen-time defaults
+- [x] T5.2 Parent PIN, kid name, screen-time defaults
 - [ ] T5.3 Minecraft sign-in guide (Prism/Microsoft account) and app tour
 
 ## Phase 6: Hotbar launcher

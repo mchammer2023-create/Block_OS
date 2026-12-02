@@ -1108,6 +1108,23 @@ class CompletePage(PageWidget):
 
     def save(self):
         self.config.save()
+        # Apply settings to system services via pkexec (requires root)
+        try:
+            import subprocess
+            result = subprocess.run(
+                ["pkexec", "/usr/bin/blockos-welcome-integrate"],
+                capture_output=True,
+                text=True,
+                timeout=30
+            )
+            if result.returncode != 0:
+                print(f"Integration failed: {result.stderr}")
+            else:
+                print("Integration completed successfully")
+        except subprocess.TimeoutExpired:
+            print("Integration timed out")
+        except Exception as e:
+            print(f"Integration warning: {e}")
 
     def on_show(self):
         pass

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+"http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<policyconfig>
+  <vendor>BlockOS</vendor>
+  <vendor_url>https://github.com/mchammer2023-create/Block_OS</vendor_url>
+  <icon_name>blockos-welcome</icon_name>
+
+  <action id="org.blockos.welcome.integrate">
+    <description>Apply BlockOS welcome settings to system services</description>
+    <description xml:lang="de">BlockOS Willkommens-Einstellungen auf Systemdienste anwenden</description>
+    <message>Authentication is required to apply welcome settings (screen time, rewards, etc.)</message>
+    <message xml:lang="de">Authentifizierung erforderlich, um Willkommens-Einstellungen anzuwenden (Bildschirmzeit, Belohnungen, etc.)</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/blockos-welcome-integrate</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+</policyconfig>

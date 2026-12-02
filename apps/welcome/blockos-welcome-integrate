@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""
+BlockOS Welcome Integration - Root helper
+Run via pkexec to apply system-level settings.
+"""
+
+import sys
+import os
+from pathlib import Path
+
+# Add the app directory to Python path
+APP_DIR = Path(__file__).parent.resolve()
+sys.path.insert(0, str(APP_DIR))
+
+from welcome_integrate import WelcomeIntegrator
+from welcome_config import WelcomeConfig
+
+
+def main():
+    # Load config from user's welcome config
+    # The kid user runs welcome app, but integration runs as root
+    # We need to find the kid user's config
+
+    # Try to get the kid user's home
+    kid_home = Path("/home/kid")
+    if not kid_home.exists():
+        # Fallback: check SUDO_USER
+        sudo_user = os.environ.get('SUDO_USER')
+        if sudo_user and sudo_user != 'root':
+            kid_home = Path(f"/home/{sudo_user}")
+
+    config_path = kid_home / ".config" / "blockos" / "welcome.json"
+
+    if not config_path.exists():
+        print(f"Welcome config not found at {config_path}", file=sys.stderr)
+        return 1
+
+    # Load config
+    config = WelcomeConfig()
+    try:
+        import json
+        with open(config_path, 'r', encoding='utf-8') as f:
+            user_config = json.load(f)
+            config.update(user_config)
+    except Exception as e:
+        print(f"Failed to load welcome config: {e}", file=sys.stderr)
+        return 1
+
+    # Run integration
+    integrator = WelcomeIntegrator(config)
+    if integrator.apply_all():
+        print("Welcome integration completed successfully")
+        return 0
+    else:
+        print("Welcome integration failed", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

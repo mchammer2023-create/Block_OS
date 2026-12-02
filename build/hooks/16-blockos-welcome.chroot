@@ -26,6 +26,15 @@ mkdir -p "$WELCOME_DST/locale/en/LC_MESSAGES"
 cp "$WELCOME_SRC/blockos-welcome" "$WELCOME_DST/"
 cp "$WELCOME_SRC/welcome_main.py" "$WELCOME_DST/"
 cp "$WELCOME_SRC/welcome_config.py" "$WELCOME_DST/"
+cp "$WELCOME_SRC/welcome_integrate.py" "$WELCOME_DST/"
+
+# Copy root integration wrapper
+cp "$WELCOME_SRC/blockos-welcome-integrate" /usr/bin/blockos-welcome-integrate
+chmod +x /usr/bin/blockos-welcome-integrate
+
+# Install polkit policy
+mkdir -p /usr/share/polkit-1/actions
+cp "$WELCOME_SRC/blockos-welcome-integrate.policy" /usr/share/polkit-1/actions/org.blockos.welcome.integrate.policy
 
 chmod +x "$WELCOME_DST/blockos-welcome"
 
