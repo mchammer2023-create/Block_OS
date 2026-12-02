@@ -299,3 +299,55 @@ msgstr "BLOCKOS STARTEN"
 #: welcome_config.py:103
 msgid "Kind"
 msgstr "Kind"
+
+#: welcome_main.py:850
+msgid "Prism Launcher prüfen..."
+msgstr "Prism Launcher prüfen..."
+
+#: welcome_main.py:853
+msgid "Warte auf Systemprüfung"
+msgstr "Warte auf Systemprüfung"
+
+#: welcome_main.py:858
+msgid "Prism Launcher installiert"
+msgstr "Prism Launcher installiert"
+
+#: welcome_main.py:859
+msgid "Prism Launcher wurde gefunden und ist bereit."
+msgstr "Prism Launcher wurde gefunden und ist bereit."
+
+#: welcome_main.py:865
+msgid "Prism Launcher nicht gefunden"
+msgstr "Prism Launcher nicht gefunden"
+
+#: welcome_main.py:867
+msgid ""
+"Prism Launcher ist nicht installiert.\n"
+"Bitte über das Software-Center installieren."
+msgstr ""
+"Prism Launcher ist nicht installiert.\n"
+"Bitte über das Software-Center installieren."
+
+#: welcome_main.py:883
+msgid "EINRICHTUNGSSCHRITTE"
+msgstr "EINRICHTUNGSSCHRITTE"
+
+#: welcome_main.py:906
+msgid "Microsoft-Konto angemeldet."
+msgstr "Microsoft-Konto angemeldet."
+
+#: welcome_main.py:915
+msgid "PRISM LAUNCHER STARTEN"
+msgstr "PRISM LAUNCHER STARTEN"
+
+#: welcome_main.py:922
+msgid "KONTOTEST WDHOLUN"
+msgstr "KONTOTEST WDHOLUN"
+
+#: welcome_main.py:927
+msgid "Prism Launcher"
+msgstr "Prism Launcher"
+
+#: welcome_main.py:929
+msgid "Prism Launcher konnte nicht gefunden werden."
+msgstr "Prism Launcher konnte nicht gefunden werden."

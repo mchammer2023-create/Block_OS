@@ -5,6 +5,8 @@ Multi-page wizard for first-run parent setup.
 
 import os
 import hashlib
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Optional
 
@@ -832,28 +834,30 @@ class RewardsPage(PageWidget):
 
 
 class MinecraftPage(PageWidget):
-    """Page 6: Minecraft sign-in guide."""
+    """Page 6: Minecraft sign-in guide with Prism Launcher integration."""
 
     def __init__(self, config: WelcomeConfig, parent=None):
         super().__init__(config, parent)
+        self._minecraft_installed = False
+        self._minecraft_account_signed_in = False
         self._setup_ui()
 
     def _setup_ui(self):
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(60, 60, 60, 60)
-        layout.setSpacing(24)
+        layout.setContentsMargins(60, 40, 60, 40)
+        layout.setSpacing(20)
 
         layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
 
         # Icon
         icon_label = QLabel("⛏️")
-        icon_label.setFont(get_font(48))
+        icon_label.setFont(get_font(56))
         icon_label.setAlignment(Qt.AlignCenter)
         layout.addWidget(icon_label)
 
         # Title
         title = QLabel(_("MINECRAFT JAVA EDITION"))
-        title.setFont(get_font(14, True))
+        title.setFont(get_font(18, True))
         title.setStyleSheet(f"color: {COLORS['gold_base']};")
         title.setAlignment(Qt.AlignCenter)
         layout.addWidget(title)
@@ -870,25 +874,89 @@ class MinecraftPage(PageWidget):
         desc.setWordWrap(True)
         layout.addWidget(desc)
 
-        # Guide frame
+        # Status box
+        self.status_box = QFrame()
+        self.status_box.setStyleSheet(f"""
+            QFrame {{
+                background-color: {COLORS['stone_dark']};
+                border: 2px solid {COLORS['stone_base']};
+                border-radius: 8px;
+                padding: 20px;
+            }}
+        """)
+        status_layout = QVBoxLayout(self.status_box)
+        status_layout.setSpacing(12)
+
+        self.status_icon = QLabel("⏳")
+        self.status_icon.setFont(get_font(32))
+        self.status_icon.setAlignment(Qt.AlignCenter)
+        status_layout.addWidget(self.status_icon)
+
+        self.status_title = QLabel(_("Prism Launcher prüfen..."))
+        self.status_title.setFont(get_font(12, True))
+        self.status_title.setStyleSheet(f"color: {COLORS['gold_base']};")
+        self.status_title.setAlignment(Qt.AlignCenter)
+        status_layout.addWidget(self.status_title)
+
+        self.status_text = QLabel(_("Warte auf Systemprüfung"))
+        self.status_text.setFont(get_font(9))
+        self.status_text.setStyleSheet(f"color: {COLORS['stone_light']};")
+        self.status_text.setAlignment(Qt.AlignCenter)
+        self.status_text.setWordWrap(True)
+        status_layout.addWidget(self.status_text)
+
+        layout.addWidget(self.status_box)
+
+        # Action buttons frame
+        actions_frame = QFrame()
+        actions_frame.setStyleSheet(f"""
+            QFrame {{
+                background-color: transparent;
+                border: none;
+            }}
+        """)
+        actions_layout = QVBoxLayout(actions_frame)
+        actions_layout.setSpacing(12)
+
+        # Launch Prism button
+        self.launch_btn = BlockOSButton(_("PRISM LAUNCHER STARTEN"), primary=True)
+        self.launch_btn.setFixedWidth(260)
+        self.launch_btn.clicked.connect(self._launch_prism)
+        actions_layout.addWidget(self.launch_btn, alignment=Qt.AlignCenter)
+
+        # Sign-in check button
+        self.check_btn = BlockOSButton(_("KONTOTEST WDHOLUN"), primary=False)
+        self.check_btn.setFixedWidth(260)
+        self.check_btn.clicked.connect(self._check_status)
+        actions_layout.addWidget(self.check_btn, alignment=Qt.AlignCenter)
+
+        layout.addWidget(actions_frame)
+
+        # Step guide
         guide_frame = QFrame()
         guide_frame.setStyleSheet(f"""
             QFrame {{
                 background-color: {COLORS['stone_dark']};
                 border: 2px solid {COLORS['stone_base']};
                 border-radius: 8px;
-                padding: 24px;
+                padding: 16px;
             }}
         """)
         guide_layout = QVBoxLayout(guide_frame)
-        guide_layout.setSpacing(12)
+        guide_layout.setSpacing(8)
+
+        guide_title = QLabel(_("EINRICHTUNGSSCHRITTE"))
+        guide_title.setFont(get_font(10, True))
+        guide_title.setStyleSheet(f"color: {COLORS['gold_base']};")
+        guide_title.setAlignment(Qt.AlignCenter)
+        guide_layout.addWidget(guide_title)
 
         steps = [
             _("1. Prism Launcher öffnen (Hotbar Slot 1)"),
             _("2. 'Microsoft Account' → 'Anmelden' wählen"),
             _("3. Code im Browser eingeben (aka.ms/remoteconnect)"),
             _("4. In Prism: 'Modrinth' → Modpacks suchen"),
-            _("5. Empfohlen: 'Fabric', 'Sodium', 'Lithium' für Performance"),
+            _("5. Empfohlen: Fabric, Sodium, Lithium (Performance)"),
         ]
 
         for step in steps:
@@ -900,13 +968,13 @@ class MinecraftPage(PageWidget):
 
         layout.addWidget(guide_frame)
 
-        # Note
+        # Legal note
         note = QLabel(_(
             "⚠ Minecraft wird NICHT mitgeliefert.\n"
             "Eltern kaufen es selbst auf minecraft.net.\n"
             "BlockOS stellt nur den Launcher bereit."
         ))
-        note.setFont(get_font(9, True))
+        note.setFont(get_font(8, True))
         note.setStyleSheet(f"color: {COLORS['redstone_light']};")
         note.setAlignment(Qt.AlignCenter)
         note.setWordWrap(True)
@@ -931,6 +999,77 @@ class MinecraftPage(PageWidget):
 
         layout.addLayout(nav_layout)
 
+        # Initialize status after UI setup
+        QTimer.singleShot(100, self._check_status)
+
+    def _check_status(self):
+        """Check if Prism Launcher is installed and if Minecraft account is signed in."""
+        import shutil
+        import subprocess
+
+        # Check if Prism Launcher is installed
+        prism_path = shutil.which("prismlauncher")
+        if prism_path:
+            self._minecraft_installed = True
+            self.status_icon.setText("✅")
+            self.status_title.setText(_("Prism Launcher installiert"))
+            self.status_text.setText(_("Prism Launcher wurde gefunden und ist bereit."))
+            self.status_box.setStyleSheet(f"""
+                QFrame {{
+                    background-color: {COLORS['grass_base']};
+                    border: 2px solid {COLORS['grass_light']};
+                    border-radius: 8px;
+                    padding: 20px;
+                }}
+            """)
+            self.status_title.setStyleSheet(f"color: white;")
+            self.status_text.setStyleSheet(f"color: {COLORS['stone_light']};")
+
+            # Check for Minecraft account (look for Prism launcher accounts)
+            prism_accounts = Path.home() / ".var" / "app" / "org.prismlauncher.PrismLauncher" / "data" / "PrismLauncher" / "accounts.json"
+            if prism_accounts.exists():
+                try:
+                    import json
+                    with open(prism_accounts, 'r') as f:
+                        accounts = json.load(f)
+                    if accounts and len(accounts) > 0:
+                        self._minecraft_account_signed_in = True
+                        self.status_text.setText(
+                            _("Microsoft-Konto angemeldet.")
+                        )
+                except Exception:
+                    pass
+        else:
+            self._minecraft_installed = False
+            self.status_icon.setText("⚠️")
+            self.status_title.setText(_("Prism Launcher nicht gefunden"))
+            self.status_text.setText(_(
+                "Prism Launcher ist nicht installiert.\n"
+                "Bitte über das Software-Center installieren."
+            ))
+            self.status_box.setStyleSheet(f"""
+                QFrame {{
+                    background-color: {COLORS['redstone_base']};
+                    border: 2px solid {COLORS['redstone_light']};
+                    border-radius: 8px;
+                    padding: 20px;
+                }}
+            """)
+            self.status_title.setStyleSheet(f"color: white;")
+            self.status_text.setStyleSheet(f"color: {COLORS['stone_light']};")
+
+    def _launch_prism(self):
+        """Launch Prism Launcher."""
+        import subprocess
+        try:
+            subprocess.Popen(["prismlauncher"], start_new_session=True)
+        except FileNotFoundError:
+            QMessageBox.warning(
+                self,
+                _("Prism Launcher"),
+                _("Prism Launcher konnte nicht gefunden werden."),
+            )
+
     def validate(self) -> bool:
         return True
 
@@ -939,7 +1078,7 @@ class MinecraftPage(PageWidget):
         self.config.minecraft_configured = True
 
     def on_show(self):
-        pass
+        self._check_status()
 
 
 class AppTourPage(PageWidget):
