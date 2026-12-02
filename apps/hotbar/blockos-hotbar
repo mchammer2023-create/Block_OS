@@ -6,12 +6,15 @@ Bottom-of-screen bar with 9 slots for kid-friendly app launching.
 
 import sys
 import os
-import yaml
 from pathlib import Path
 
 # Add app dir to path
 APP_DIR = Path(__file__).parent.resolve()
 sys.path.insert(0, str(APP_DIR))
+
+# Internationalization
+from hotbar_config import setup_i18n
+_ = setup_i18n()
 
 from hotbar_main import HotbarWindow
 

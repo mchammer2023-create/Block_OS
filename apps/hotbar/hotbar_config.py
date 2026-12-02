@@ -4,9 +4,41 @@ Loads slot config from /etc/blockos/hotbar.yaml and ~/.config/blockos/hotbar.yam
 """
 
 import os
+import gettext
 import yaml
 from pathlib import Path
 from typing import Dict, List, Optional, Any
+
+
+# ============================================================
+# Internationalization (gettext) - German is source language
+# ============================================================
+LOCALE_DIR = Path(__file__).parent / "locale"
+
+
+def setup_i18n(lang=None):
+    """Initialize gettext for the given language. Returns the _() function."""
+    if lang is None:
+        lang = os.environ.get('LANG', 'de_DE.UTF-8').split('.')[0]
+
+    lang_map = {
+        'de_DE': 'de', 'de_AT': 'de', 'de_CH': 'de',
+        'en_US': 'en', 'en_GB': 'en', 'en_CA': 'en',
+    }
+    lang_code = lang_map.get(lang, lang.split('_')[0].lower())
+
+    try:
+        translation = gettext.translation('blockos-hotbar', localedir=LOCALE_DIR, languages=[lang_code])
+        translation.install()
+    except FileNotFoundError:
+        translation = gettext.NullTranslations()
+        translation.install()
+
+    return translation.gettext
+
+
+# Module-level _() for imports (identity fallback until setup_i18n() is called)
+_ = gettext.gettext
 
 
 class HotbarConfig:

@@ -9,7 +9,7 @@ from typing import Optional, Dict, Any, List
 
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QLabel,
-    QFrame, QVBoxLayout,
+    QFrame, QVBoxLayout, QToolTip,
 )
 from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, QSize, Signal
 from PySide6.QtGui import QFont, QPainter, QColor, QEnterEvent, QMouseEvent
@@ -172,6 +172,11 @@ class HotbarSlot(QFrame):
 
     def enterEvent(self, event: QEnterEvent):
         self.hovered.emit(self.index)
+        QToolTip.showText(
+            self.mapToGlobal(self.rect().center()),
+            self.config.get("name", f"Slot {self.index + 1}"),
+            self,
+        )
         super().enterEvent(event)
 
     def mousePressEvent(self, event: QMouseEvent):
