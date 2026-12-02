@@ -49,7 +49,7 @@ Details of each task are in PLAN.md.
 
 ## Phase 7: Redstone Rewards
 - [x] T7.1 DB schema and rewardsd core with unit tests
-- [ ] T7.2 Focus-time tracker (active window + idle), fake-window test mode
+- [x] T7.2 Focus-time tracker (active window + idle), fake-window test mode
 - [ ] T7.3 Quiz engine, question bank format, 100 starter questions (German first)
 - [ ] T7.4 timekpr-next integration helper (polkit) and convert-to-time
 - [ ] T7.5 Redstone Shop UI and hotbar counter
