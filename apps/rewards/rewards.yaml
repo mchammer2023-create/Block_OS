@@ -1,0 +1,29 @@
+# BlockOS Redstone Rewards System Configuration
+# Installed at /etc/blockos/rewards.yaml
+
+# Earning sources: app name -> dust per minute, daily cap (minutes)
+earning_sources:
+  gcompris:
+    dust_per_min: 1
+    daily_cap_minutes: 60
+  klavaro:
+    dust_per_min: 1
+    daily_cap_minutes: 60
+  thonny:
+    dust_per_min: 1
+    daily_cap_minutes: 60
+  quiz:
+    dust_per_min: 5
+    daily_cap_minutes: 30
+
+# Conversion: dust -> bonus time
+conversion_rate: 10      # 10 dust = 1 unit
+time_per_dust: 1         # 1 minute per dust
+conversion_enabled: true
+
+# Limits
+max_daily_bonus: 60      # max bonus minutes per day
+max_dust_stored: 200     # max dust a kid can hold
+
+# Quiet hours (no bonus time after bedtime)
+quiet_hours: true

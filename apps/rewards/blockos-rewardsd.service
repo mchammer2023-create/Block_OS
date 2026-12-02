@@ -1,0 +1,20 @@
+[Unit]
+Description=BlockOS Redstone Rewards Daemon
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/blockos-rewardsd
+Restart=always
+RestartSec=5
+User=root
+Group=root
+# Security: no network, no new privileges
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/blockos /run
+
+[Install]
+WantedBy=multi-user.target

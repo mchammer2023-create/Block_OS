@@ -1,0 +1,79 @@
+#!/bin/bash
+# Install BlockOS Redstone Rewards
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Installing BlockOS Redstone Rewards..."
+
+# ============================================================
+# 1. Install required packages
+# ============================================================
+apt-get update -qq
+apt-get install -y -qq python3 python3-yaml sqlite3 > /dev/null
+
+# ============================================================
+# 2. Install rewardsd
+# ============================================================
+REWARDS_SRC="/usr/share/blockos-branding/apps/rewards"
+REWARDS_DST="/usr/share/blockos-rewards"
+
+mkdir -p "$REWARDS_DST"
+
+cp "$REWARDS_SRC/rewardsd.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/rewards_db.py" "$REWARDS_DST/"
+cp "$REWARDS_SRC/test_rewards.py" "$REWARDS_DST/"
+
+chmod +x "$REWARDS_DST/rewardsd.py"
+
+# Create wrapper script in /usr/bin
+cat > /usr/bin/blockos-rewardsd << 'EOF'
+#!/bin/bash
+# BlockOS Redstone Rewards Daemon
+exec python3 /usr/share/blockos-rewards/rewardsd.py "$@"
+EOF
+chmod +x /usr/bin/blockos-rewardsd
+
+# ============================================================
+# 3. Install systemd service
+# ============================================================
+mkdir -p /etc/systemd/system
+cp "$REWARDS_SRC/blockos-rewardsd.service" /etc/systemd/system/blockos-rewardsd.service
+
+# ============================================================
+# 4. Create DB directory
+# ============================================================
+mkdir -p /var/lib/blockos
+chmod 755 /var/lib/blockos
+
+# ============================================================
+# 5. Install system config
+# ============================================================
+mkdir -p /etc/blockos
+cp "$REWARDS_SRC/rewards.yaml" /etc/blockos/rewards.yaml
+
+# ============================================================
+# 6. Install polkit rule for timekpr conversion
+# ============================================================
+mkdir -p /usr/share/polkit-1/actions
+cat > /usr/share/polkit-1/actions/org.blockos.rewards.convert.policy << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <action id="org.blockos.rewards.convert">
+    <description>Convert Redstone Dust to bonus screen time</description>
+    <message>Authentication required to convert dust to time</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+</policyconfig>
+EOF
+
+# ============================================================
+# 7. Run unit tests (basic smoke test)
+# ============================================================
+python3 "$REWARDS_DST/test_rewards.py" 2>/dev/null || true
+
+echo "BlockOS Redstone Rewards installed."

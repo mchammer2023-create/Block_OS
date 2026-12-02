@@ -48,7 +48,7 @@ Details of each task are in PLAN.md.
 - [x] T6.5 Package blockos-hotbar .deb, autostart, hide default panel for kid
 
 ## Phase 7: Redstone Rewards
-- [ ] T7.1 DB schema and rewardsd core with unit tests
+- [x] T7.1 DB schema and rewardsd core with unit tests
 - [ ] T7.2 Focus-time tracker (active window + idle), fake-window test mode
 - [ ] T7.3 Quiz engine, question bank format, 100 starter questions (German first)
 - [ ] T7.4 timekpr-next integration helper (polkit) and convert-to-time
