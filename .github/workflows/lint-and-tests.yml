@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Python and pytest
-        run: sudo apt-get update && sudo apt-get install -y python3 python3-pip python3-pyside6 python3-yaml && pip3 install pytest
+        run: sudo apt-get update && sudo apt-get install -y python3 python3-pip python3-yaml && pip3 install pytest
 
       - name: Run Python unit tests
         run: python3 -m pytest apps/rewards/test_rewards.py apps/rewards/test_focus_tracker.py apps/rewards/test_quiz_engine.py -v
