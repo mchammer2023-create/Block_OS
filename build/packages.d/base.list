@@ -32,7 +32,6 @@ flatpak-builder
 
 # Calamares installer
 calamares
-calamares-settings-ubuntu
 
 # File system tools
 ntfs-3g

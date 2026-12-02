@@ -12,8 +12,6 @@ kalzium
 stellarium
 marble
 geogebra
-kiwix
-kiwix-tools
 
 # Coding additions
 # TurboWarp via Flatpak (handled in hooks)

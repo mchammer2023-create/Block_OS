@@ -22,13 +22,13 @@ klavaro
 thonny
 
 # Minecraft side (no Minecraft bundled)
-prismlauncher
 openjdk-17-jre-headless
 openjdk-21-jre-headless
+# prismlauncher: installed via Flatpak (see hooks/07-flatpak-modrinth.chroot)
 # modrinth-app: installed via Flatpak (see hooks/07-flatpak-modrinth.chroot)
 
 # Parental controls
-timekpr-next
+# timekpr-next: not available in Ubuntu repos, handled via parent settings hook
 
 # System optimization for low RAM
 zram-config
