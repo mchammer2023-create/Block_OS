@@ -54,7 +54,11 @@ class WelcomeConfig:
                     sys_config = yaml.safe_load(f) or {}
                     # System config provides defaults, user config overrides
                     for key, value in sys_config.items():
-                        if key in self._config and key not in self.USER_CONFIG.read_text() if self.USER_CONFIG.exists() else True:
+                        if key not in self._config:
+                            continue
+                        user_exists = self.USER_CONFIG.exists()
+                        user_text = self.USER_CONFIG.read_text() if user_exists else ""
+                        if key not in user_text:
                             self._config[key] = value
             except Exception:
                 pass

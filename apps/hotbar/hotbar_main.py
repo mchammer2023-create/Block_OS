@@ -12,7 +12,9 @@ from PySide6.QtWidgets import (
     QFrame, QVBoxLayout, QToolTip, QTabWidget, QScrollArea,
     QGridLayout,
 )
-from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, QSize, Signal
+from PySide6.QtCore import (
+    Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, QSize, Signal
+)
 from PySide6.QtGui import QFont, QPainter, QColor, QEnterEvent, QMouseEvent
 
 from hotbar_config import HotbarConfig, _
@@ -141,9 +143,15 @@ class HotbarSlot(QFrame):
 
         color = QColor(icon_colors.get(icon_name, COLORS["stone_base"]))
         lighter = QColor(color)
-        lighter.setHsv(color.hue(), color.saturation(), min(255, color.value() + 40), color.alpha())
+        lighter.setHsv(
+            color.hue(), color.saturation(),
+            min(255, color.value() + 40), color.alpha()
+        )
         darker = QColor(color)
-        darker.setHsv(color.hue(), color.saturation(), max(0, color.value() - 40), color.alpha())
+        darker.setHsv(
+            color.hue(), color.saturation(),
+            max(0, color.value() - 40), color.alpha()
+        )
 
         # Simple pixel block icon (8x8 grid scaled up)
         pixel_size = 4
@@ -341,7 +349,10 @@ class InventoryWindow(QMainWindow):
             by_category.setdefault(cat, []).append(slot)
 
         # Category order
-        category_order = ["play", "learn", "create", "code", "internet", "parent", "empty"]
+        category_order = [
+            "play", "learn", "create", "code",
+            "internet", "parent", "empty",
+        ]
 
         for cat in category_order:
             if cat not in by_category:
@@ -351,7 +362,9 @@ class InventoryWindow(QMainWindow):
             scroll = QScrollArea()
             scroll.setWidget(tab_widget)
             scroll.setWidgetResizable(True)
-            scroll.setStyleSheet(f"QScrollArea {{ border: none; background: transparent; }}")
+            scroll.setStyleSheet(
+                f"QScrollArea {{ border: none; background: transparent; }}"
+            )
             self.tabs.addTab(scroll, tab_label)
 
         layout.addWidget(self.tabs)
@@ -406,7 +419,9 @@ class InventoryWindow(QMainWindow):
             if ok and pin:
                 from welcome_integrate import verify_parent_pin
                 if verify_parent_pin(pin):
-                    subprocess.Popen(["blockos-welcome"], start_new_session=True)
+                    subprocess.Popen(
+                        ["blockos-welcome"], start_new_session=True
+                    )
             return
 
         try:
@@ -415,9 +430,13 @@ class InventoryWindow(QMainWindow):
                 desktop_path = Path.home() / ".local/share/applications" / desktop_id
 
             if desktop_path.exists():
-                subprocess.Popen(["gio", "launch", str(desktop_path)], start_new_session=True)
+                subprocess.Popen(
+                    ["gio", "launch", str(desktop_path)], start_new_session=True
+                )
             else:
-                subprocess.Popen([desktop_id.replace(".desktop", "")], start_new_session=True)
+                subprocess.Popen(
+                    [desktop_id.replace(".desktop", "")], start_new_session=True
+                )
         except Exception as e:
             print(f"Failed to launch {desktop_id}: {e}")
 
@@ -467,7 +486,9 @@ class HotbarWindow(QMainWindow):
 
         # Calculate bar width (9 slots + spacing + counter)
         num_slots = 9
-        bar_width = (num_slots * slot_size) + ((num_slots + 1) * slot_spacing) + 200  # + counter
+        bar_width = (
+            (num_slots * slot_size) + ((num_slots + 1) * slot_spacing) + 200
+        )  # + counter
 
         x = (screen.width() - bar_width) // 2
         y = screen.height() - bar_height - 20
@@ -540,11 +561,17 @@ class HotbarWindow(QMainWindow):
                 conn = sqlite3.connect(str(rewards_db))
                 cursor = conn.cursor()
                 try:
-                    cursor.execute("SELECT dust FROM kids WHERE name=?", (self.config.kid_name,))
+                    cursor.execute(
+                        "SELECT dust FROM kids WHERE name=?",
+                        (self.config.kid_name,),
+                    )
                     row = cursor.fetchone()
                     if row:
                         self.counter.set_dust(row[0])
-                    cursor.execute("SELECT time_left FROM kids WHERE name=?", (self.config.kid_name,))
+                    cursor.execute(
+                        "SELECT time_left FROM kids WHERE name=?",
+                        (self.config.kid_name,),
+                    )
                     row = cursor.fetchone()
                     if row:
                         self.counter.set_time_left(row[0])
@@ -596,10 +623,14 @@ class HotbarWindow(QMainWindow):
                 desktop_path = Path.home() / ".local/share/applications" / desktop_id
 
             if desktop_path.exists():
-                subprocess.Popen(["gio", "launch", str(desktop_path)], start_new_session=True)
+                subprocess.Popen(
+                    ["gio", "launch", str(desktop_path)], start_new_session=True
+                )
             else:
                 # Fallback: try command directly
-                subprocess.Popen([desktop_id.replace(".desktop", "")], start_new_session=True)
+                subprocess.Popen(
+                    [desktop_id.replace(".desktop", "")], start_new_session=True
+                )
         except Exception as e:
             print(f"Failed to launch {desktop_id}: {e}")
 
@@ -629,7 +660,9 @@ class HotbarWindow(QMainWindow):
 
     def _open_parent_menu(self):
         """Open parent settings menu."""
-        subprocess.Popen(["blockos-welcome"], start_new_session=True)
+        subprocess.Popen(
+            ["blockos-welcome"], start_new_session=True
+        )
 
     # ============================================================
     # Keyboard handling

@@ -184,7 +184,9 @@ class ParentAdminWindow(QMainWindow):
         btn_unlock = QPushButton("ENTSPERREN")
         btn_unlock.setFont(get_font(14, True))
         btn_unlock.setFixedSize(200, 50)
-        btn_unlock.setStyleSheet(self._btn_style(COLORS["grass_base"], COLORS["grass_light"]))
+        btn_unlock.setStyleSheet(
+            self._btn_style(COLORS["grass_base"], COLORS["grass_light"])
+        )
         btn_unlock.clicked.connect(self._authenticate)
         self.main_layout.addWidget(btn_unlock, alignment=Qt.AlignCenter)
 
@@ -209,7 +211,9 @@ class ParentAdminWindow(QMainWindow):
         btn_logout = QPushButton("ABMELDEN")
         btn_logout.setFont(get_font(10, True))
         btn_logout.setFixedSize(120, 36)
-        btn_logout.setStyleSheet(self._btn_style(COLORS["redstone_base"], COLORS["redstone_light"]))
+        btn_logout.setStyleSheet(
+            self._btn_style(COLORS["redstone_base"], COLORS["redstone_light"])
+        )
         btn_logout.clicked.connect(self._logout)
         title_layout.addWidget(btn_logout)
 
@@ -274,7 +278,9 @@ class ParentAdminWindow(QMainWindow):
         btn_refresh = QPushButton("AKTUALISIEREN")
         btn_refresh.setFont(get_font(10, True))
         btn_refresh.setFixedHeight(36)
-        btn_refresh.setStyleSheet(self._btn_style(COLORS["stone_base"], COLORS["stone_light"]))
+        btn_refresh.setStyleSheet(
+            self._btn_style(COLORS["stone_base"], COLORS["stone_light"])
+        )
         btn_refresh.clicked.connect(self._refresh_history)
         layout.addWidget(btn_refresh)
 
@@ -318,7 +324,9 @@ class ParentAdminWindow(QMainWindow):
         btn_save = QPushButton("KONFIGURATION SPEICHERN")
         btn_save.setFont(get_font(12, True))
         btn_save.setFixedHeight(44)
-        btn_save.setStyleSheet(self._btn_style(COLORS["grass_base"], COLORS["grass_light"]))
+        btn_save.setStyleSheet(
+            self._btn_style(COLORS["grass_base"], COLORS["grass_light"])
+        )
         btn_save.clicked.connect(self._save_config)
         layout.addWidget(btn_save)
 
@@ -353,7 +361,9 @@ class ParentAdminWindow(QMainWindow):
 
         layout.addWidget(QLabel("Optionen (komma-getrennt):"))
         self.edit_options = QLineEdit()
-        self.edit_options.setPlaceholderText("Antwort 1, Antwort 2, Antwort 3, Antwort 4")
+        self.edit_options.setPlaceholderText(
+            "Antwort 1, Antwort 2, Antwort 3, Antwort 4"
+        )
         layout.addWidget(self.edit_options)
 
         layout.addWidget(QLabel("Richtige Antwort (Index 0-3):"))
@@ -372,7 +382,9 @@ class ParentAdminWindow(QMainWindow):
         btn_add = QPushButton("FRAGE HINZUFÜGEN")
         btn_add.setFont(get_font(12, True))
         btn_add.setFixedHeight(44)
-        btn_add.setStyleSheet(self._btn_style(COLORS["diamond_base"], COLORS["diamond_light"]))
+        btn_add.setStyleSheet(
+            self._btn_style(COLORS["diamond_base"], COLORS["diamond_light"])
+        )
         btn_add.clicked.connect(self._add_question)
         layout.addWidget(btn_add)
 
@@ -403,7 +415,9 @@ class ParentAdminWindow(QMainWindow):
         btn_reset = QPushButton("ALLE DATEN LÖSCHEN")
         btn_reset.setFont(get_font(12, True))
         btn_reset.setFixedHeight(44)
-        btn_reset.setStyleSheet(self._btn_style(COLORS["redstone_base"], COLORS["redstone_light"]))
+        btn_reset.setStyleSheet(
+            self._btn_style(COLORS["redstone_base"], COLORS["redstone_light"])
+        )
         btn_reset.clicked.connect(self._reset_data)
         layout.addWidget(btn_reset)
 
@@ -456,7 +470,9 @@ class ParentAdminWindow(QMainWindow):
 
     def _refresh_history(self):
         """Refresh transaction history."""
-        resp = send_rewards_request({"action": "get_transactions", "name": self.kid_name, "limit": 100})
+        resp = send_rewards_request(
+            {"action": "get_transactions", "name": self.kid_name, "limit": 100}
+        )
         if "error" not in resp:
             self.history_table.load_data(resp.get("transactions", []))
 
@@ -537,7 +553,8 @@ class ParentAdminWindow(QMainWindow):
         confirm = QMessageBox.question(
             self,
             "Bestätigen",
-            "Wirklich alle Daten löschen?\nAlle Staub-Bestände und Zeitguthaben werden entfernt.",
+            "Wirklich alle Daten löschen?\n"
+            "Alle Staub-Bestände und Zeitguthaben werden entfernt.",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No,
         )

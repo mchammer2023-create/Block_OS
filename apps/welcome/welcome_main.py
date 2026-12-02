@@ -44,6 +44,15 @@ COLORS = {
     "gold_light": "#FFD860",
 }
 
+# Base64-encoded 16x16 checkmark SVG for checkbox indicator
+CHECK_ICON_B64 = (
+    "PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIg"
+    "ZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4K"
+    "PHBhdGggZD0iTTQgOEw3IDExTDEyIDQiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13"
+    "aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49"
+    "InJvdW5kIi8+Cjwvc3ZnPg=="
+)
+
 
 def get_font(size: int = 10, bold: bool = False) -> QFont:
     """Get Press Start 2P font with fallback."""
@@ -183,7 +192,7 @@ class BlockOSCheckBox(QCheckBox):
             QCheckBox::indicator:checked {{
                 background-color: {COLORS['grass_base']};
                 border-color: {COLORS['grass_light']};
-                image: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQgOEw3IDExTDEyIDQiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPg==);
+                image: url(data:image/svg+xml;base64,{CHECK_ICON_B64});
             }}
             QCheckBox::indicator:hover {{
                 border-color: {COLORS['grass_base']};
@@ -225,7 +234,9 @@ class WelcomePage(PageWidget):
         layout.setSpacing(24)
 
         # Top spacer
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Logo area
         logo_label = QLabel()
@@ -262,7 +273,9 @@ class WelcomePage(PageWidget):
         desc.setWordWrap(True)
         layout.addWidget(desc)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Language selector
         lang_frame = QFrame()
@@ -297,7 +310,9 @@ class WelcomePage(PageWidget):
 
         layout.addWidget(lang_frame)
 
-        layout.addSpacerItem(QSpacerItem(20, 60, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 60, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Continue button
         self.continue_btn = BlockOSButton(_("WEITER"), primary=True)
@@ -369,7 +384,9 @@ class ParentPinPage(PageWidget):
         layout.setContentsMargins(60, 60, 60, 60)
         layout.setSpacing(24)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Icon
         icon_label = QLabel("🔐")
@@ -445,7 +462,9 @@ class ParentPinPage(PageWidget):
 
         layout.addWidget(pin_frame)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Navigation buttons
         nav_layout = QHBoxLayout()
@@ -518,7 +537,9 @@ class KidNamePage(PageWidget):
         layout.setContentsMargins(60, 60, 60, 60)
         layout.setSpacing(24)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Icon
         icon_label = QLabel("👶")
@@ -570,7 +591,9 @@ class KidNamePage(PageWidget):
 
         layout.addWidget(name_frame)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Navigation buttons
         nav_layout = QHBoxLayout()
@@ -619,7 +642,9 @@ class ScreenTimePage(PageWidget):
         layout.setContentsMargins(60, 60, 60, 60)
         layout.setSpacing(24)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Icon
         icon_label = QLabel("⏰")
@@ -679,7 +704,9 @@ class ScreenTimePage(PageWidget):
         # Separator
         sep = QFrame()
         sep.setFrameShape(QFrame.HLine)
-        sep.setStyleSheet(f"color: {COLORS['stone_base']}; background-color: {COLORS['stone_base']};")
+        sep.setStyleSheet(
+            f"color: {COLORS['stone_base']}; background-color: {COLORS['stone_base']};"
+        )
         settings_layout.addWidget(sep)
 
         # Bedtime
@@ -702,7 +729,9 @@ class ScreenTimePage(PageWidget):
 
         layout.addWidget(settings_frame)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Navigation buttons
         nav_layout = QHBoxLayout()
@@ -745,7 +774,9 @@ class RewardsPage(PageWidget):
         layout.setContentsMargins(60, 60, 60, 60)
         layout.setSpacing(24)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Icon
         icon_label = QLabel("⛏️")
@@ -804,7 +835,9 @@ class RewardsPage(PageWidget):
 
         layout.addWidget(toggle_frame)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Navigation buttons
         nav_layout = QHBoxLayout()
@@ -847,7 +880,9 @@ class MinecraftPage(PageWidget):
         layout.setContentsMargins(60, 40, 60, 40)
         layout.setSpacing(20)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Icon
         icon_label = QLabel("⛏️")
@@ -980,7 +1015,9 @@ class MinecraftPage(PageWidget):
         note.setWordWrap(True)
         layout.addWidget(note)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Navigation buttons
         nav_layout = QHBoxLayout()
@@ -1003,7 +1040,8 @@ class MinecraftPage(PageWidget):
         QTimer.singleShot(100, self._check_status)
 
     def _check_status(self):
-        """Check if Prism Launcher is installed and if Minecraft account is signed in."""
+        """Check if Prism Launcher is installed and if Minecraft
+        account is signed in."""
         import shutil
         import subprocess
 
@@ -1026,7 +1064,15 @@ class MinecraftPage(PageWidget):
             self.status_text.setStyleSheet(f"color: {COLORS['stone_light']};")
 
             # Check for Minecraft account (look for Prism launcher accounts)
-            prism_accounts = Path.home() / ".var" / "app" / "org.prismlauncher.PrismLauncher" / "data" / "PrismLauncher" / "accounts.json"
+            prism_accounts = (
+                Path.home()
+                / ".var"
+                / "app"
+                / "org.prismlauncher.PrismLauncher"
+                / "data"
+                / "PrismLauncher"
+                / "accounts.json"
+            )
             if prism_accounts.exists():
                 try:
                     import json
@@ -1130,7 +1176,9 @@ class AppTourPage(PageWidget):
 
         layout.addWidget(grid)
 
-        layout.addSpacerItem(QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 20, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Navigation buttons
         nav_layout = QHBoxLayout()
@@ -1205,7 +1253,9 @@ class CompletePage(PageWidget):
         layout.setContentsMargins(60, 60, 60, 60)
         layout.setSpacing(24)
 
-        layout.addSpacerItem(QSpacerItem(20, 60, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 60, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Success icon
         icon_label = QLabel("✅")
@@ -1235,7 +1285,9 @@ class CompletePage(PageWidget):
         desc.setWordWrap(True)
         layout.addWidget(desc)
 
-        layout.addSpacerItem(QSpacerItem(20, 60, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 60, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Start button
         self.start_btn = BlockOSButton(_("BLOCKOS STARTEN"), primary=True)
@@ -1319,15 +1371,21 @@ class WelcomeWindow(QMainWindow):
     def _connect_signals(self):
         for i, page in enumerate(self.pages):
             if hasattr(page, 'next_btn'):
-                page.next_btn.clicked.connect(lambda checked, idx=i: self._next_page(idx))
+                page.next_btn.clicked.connect(
+                    lambda checked, idx=i: self._next_page(idx)
+                )
             if hasattr(page, 'back_btn'):
-                page.back_btn.clicked.connect(lambda checked, idx=i: self._prev_page(idx))
+                page.back_btn.clicked.connect(
+                    lambda checked, idx=i: self._prev_page(idx)
+                )
             if hasattr(page, 'finish_btn'):
                 page.finish_btn.clicked.connect(self._finish)
             if hasattr(page, 'start_btn'):
                 page.start_btn.clicked.connect(self._finish)
             if hasattr(page, 'continue_btn'):
-                page.continue_btn.clicked.connect(lambda checked, idx=i: self._next_page(idx))
+                page.continue_btn.clicked.connect(
+                    lambda checked, idx=i: self._next_page(idx)
+                )
 
     def _show_page(self, index: int):
         if 0 <= index < len(self.pages):

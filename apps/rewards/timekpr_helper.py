@@ -38,7 +38,10 @@ def add_time(kid_name: str, minutes: int) -> bool:
             print(f"[timekpr-helper] Failed: {result.stderr}", flush=True)
             return False
     except FileNotFoundError:
-        print(f"[timekpr-helper] timekpr command not found at {TIMEKPR_CMD}", flush=True)
+        print(
+            f"[timekpr-helper] timekpr command not found at {TIMEKPR_CMD}",
+            flush=True,
+        )
         return False
     except Exception as e:
         print(f"[timekpr-helper] Error: {e}", flush=True)

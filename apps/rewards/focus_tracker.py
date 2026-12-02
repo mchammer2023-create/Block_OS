@@ -52,7 +52,8 @@ def get_active_window_name() -> str:
     # Fallback: xprop
     win_id = run_cmd(["xprop", "-root", "_NET_ACTIVE_WINDOW"])
     if win_id:
-        # Extract window ID from output like "_NET_ACTIVE_WINDOW(WINDOW): window id # 0x123456"
+        # Extract window ID from output like
+        # "_NET_ACTIVE_WINDOW(WINDOW): window id # 0x123456"
         parts = win_id.split("#")
         if len(parts) > 1:
             wid = parts[1].strip()

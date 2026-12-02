@@ -87,7 +87,9 @@ WARN3 = 1
             subprocess.run(["systemctl", "reload", "timekpr-next"],
                          capture_output=True, check=False)
 
-            print(f"Applied screen time: {daily_min} min/day, bedtime {bedtime_hour}:00")
+            print(
+                f"Applied screen time: {daily_min} min/day, bedtime {bedtime_hour}:00"
+            )
             return True
 
         except Exception as e:

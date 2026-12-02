@@ -86,7 +86,9 @@ class RewardsDB:
             ("quiz", 5, 30, 0, 1),
         ]
         conn.executemany(
-            "INSERT OR IGNORE INTO earning_sources (source_name, dust_per_min, daily_cap_minutes, daily_earned_minutes, enabled) VALUES (?, ?, ?, ?, ?)",
+            "INSERT OR IGNORE INTO earning_sources "
+            "(source_name, dust_per_min, daily_cap_minutes, "
+            "daily_earned_minutes, enabled) VALUES (?, ?, ?, ?, ?)",
             default_sources,
         )
 
@@ -107,7 +109,10 @@ class RewardsDB:
         """Ensure a kid record exists."""
         conn = self._connect()
         conn.execute(
-            "INSERT OR IGNORE INTO kids (name, dust, total_earned, daily_earned, last_reset_date, bedtime_hour, screen_time_daily_min, time_left_min) VALUES (?, 0, 0, 0, '', 20, 120, 0)",
+            "INSERT OR IGNORE INTO kids "
+            "(name, dust, total_earned, daily_earned, last_reset_date, "
+            "bedtime_hour, screen_time_daily_min, time_left_min) "
+            "VALUES (?, 0, 0, 0, '', 20, 120, 0)",
             (name,),
         )
         conn.commit()
@@ -178,13 +183,17 @@ class RewardsDB:
 
             # Update kid
             conn.execute(
-                "UPDATE kids SET dust = dust + ?, total_earned = total_earned + ?, daily_earned = daily_earned + ? WHERE name = ?",
+                "UPDATE kids SET dust = dust + ?, "
+                "total_earned = total_earned + ?, daily_earned = daily_earned + ? "
+                "WHERE name = ?",
                 (amount, amount, amount, name),
             )
 
             # Record transaction
             conn.execute(
-                "INSERT INTO transactions (kid_name, amount, source, type, timestamp) VALUES (?, ?, ?, 'earn', ?)",
+                "INSERT INTO transactions "
+                "(kid_name, amount, source, type, timestamp) "
+                "VALUES (?, ?, ?, 'earn', ?)",
                 (name, amount, source, datetime.now().isoformat()),
             )
 
@@ -207,7 +216,9 @@ class RewardsDB:
             )
 
             conn.execute(
-                "INSERT INTO transactions (kid_name, amount, source, type, timestamp) VALUES (?, ?, ?, 'spend', ?)",
+                "INSERT INTO transactions "
+                "(kid_name, amount, source, type, timestamp) "
+                "VALUES (?, ?, ?, 'spend', ?)",
                 (name, amount, source, datetime.now().isoformat()),
             )
 
@@ -251,25 +262,32 @@ class RewardsDB:
 
             # Apply conversion
             conn.execute(
-                "UPDATE kids SET dust = dust - ?, time_left_min = time_left_min + ? WHERE name = ?",
+                "UPDATE kids SET dust = dust - ?, "
+                "time_left_min = time_left_min + ? WHERE name = ?",
                 (dust_amount, minutes, name),
             )
 
             # Update daily limits
             if limit_row:
                 conn.execute(
-                    "UPDATE daily_limits SET bonus_minutes_used = bonus_minutes_used + ? WHERE kid_name = ? AND date = ?",
+                    "UPDATE daily_limits SET "
+                    "bonus_minutes_used = bonus_minutes_used + ? "
+                    "WHERE kid_name = ? AND date = ?",
                     (minutes, name, today),
                 )
             else:
                 conn.execute(
-                    "INSERT INTO daily_limits (kid_name, date, bonus_minutes_used, max_bonus_minutes) VALUES (?, ?, ?, ?)",
+                    "INSERT INTO daily_limits "
+                    "(kid_name, date, bonus_minutes_used, max_bonus_minutes) "
+                    "VALUES (?, ?, ?, ?)",
                     (name, today, minutes, max_bonus),
                 )
 
             # Record transaction
             conn.execute(
-                "INSERT INTO transactions (kid_name, amount, source, type, timestamp) VALUES (?, ?, ?, 'convert', ?)",
+                "INSERT INTO transactions "
+                "(kid_name, amount, source, type, timestamp) "
+                "VALUES (?, ?, ?, 'convert', ?)",
                 (name, dust_amount, "conversion", datetime.now().isoformat()),
             )
 
@@ -308,7 +326,8 @@ class RewardsDB:
 
             # Update source daily counter
             conn.execute(
-                "UPDATE earning_sources SET daily_earned_minutes = daily_earned_minutes + ? WHERE source_name = ?",
+                "UPDATE earning_sources SET daily_earned_minutes = "
+                "daily_earned_minutes + ? WHERE source_name = ?",
                 (charge_minutes, source),
             )
 
@@ -320,7 +339,9 @@ class RewardsDB:
     def get_earning_sources(self) -> List[Dict[str, Any]]:
         """Get all earning sources."""
         conn = self._connect()
-        rows = conn.execute("SELECT * FROM earning_sources ORDER BY source_name").fetchall()
+        rows = conn.execute(
+            "SELECT * FROM earning_sources ORDER BY source_name"
+        ).fetchall()
         conn.close()
         return [dict(r) for r in rows]
 
@@ -356,7 +377,8 @@ class RewardsDB:
         """Get recent transactions for a kid."""
         conn = self._connect()
         rows = conn.execute(
-            "SELECT * FROM transactions WHERE kid_name = ? ORDER BY timestamp DESC LIMIT ?",
+            "SELECT * FROM transactions WHERE kid_name = ? "
+            "ORDER BY timestamp DESC LIMIT ?",
             (name, limit),
         ).fetchall()
         conn.close()

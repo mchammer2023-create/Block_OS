@@ -161,7 +161,9 @@ def test_daily_reset():
         # Simulate new day by directly updating last_reset_date
         import sqlite3
         conn = sqlite3.connect(str(db_path))
-        conn.execute("UPDATE kids SET last_reset_date = '2020-01-01' WHERE name = 'Alex'")
+        conn.execute(
+            "UPDATE kids SET last_reset_date = '2020-01-01' WHERE name = 'Alex'"
+        )
         conn.commit()
         conn.close()
 

@@ -212,21 +212,27 @@ class RedstoneShopWindow(QMainWindow):
         self.btn_quiz = QPushButton("QUIZ STARTEN")
         self.btn_quiz.setFont(get_font(12, True))
         self.btn_quiz.setFixedHeight(44)
-        self.btn_quiz.setStyleSheet(self._btn_style(COLORS["grass_base"], COLORS["grass_light"]))
+        self.btn_quiz.setStyleSheet(
+            self._btn_style(COLORS["grass_base"], COLORS["grass_light"])
+        )
         self.btn_quiz.clicked.connect(self._start_quiz)
         btn_layout.addWidget(self.btn_quiz)
 
         self.btn_convert = QPushButton("STAUB IN ZEIT UMTAUSCHEN")
         self.btn_convert.setFont(get_font(12, True))
         self.btn_convert.setFixedHeight(44)
-        self.btn_convert.setStyleSheet(self._btn_style(COLORS["redstone_base"], COLORS["redstone_light"]))
+        self.btn_convert.setStyleSheet(
+            self._btn_style(COLORS["redstone_base"], COLORS["redstone_light"])
+        )
         self.btn_convert.clicked.connect(self._convert_to_time)
         btn_layout.addWidget(self.btn_convert)
 
         self.btn_close = QPushButton("SCHLIESSEN")
         self.btn_close.setFont(get_font(12, True))
         self.btn_close.setFixedHeight(44)
-        self.btn_close.setStyleSheet(self._btn_style(COLORS["stone_base"], COLORS["stone_light"]))
+        self.btn_close.setStyleSheet(
+            self._btn_style(COLORS["stone_base"], COLORS["stone_light"])
+        )
         self.btn_close.clicked.connect(self.close)
         btn_layout.addWidget(self.btn_close)
 
@@ -363,7 +369,8 @@ class QuizDialog(QMessageBox):
         """Show quiz results."""
         results = self.session.get_results()
         msg = (
-            f"Du hast {results['score']} von {results['total_questions']} Fragen richtig!\n"
+            f"Du hast {results['score']} von "
+            f"{results['total_questions']} Fragen richtig!\n"
             f"Du hast {results['total_earned']} Redstone Staub verdient."
         )
         self.setWindowTitle("Quiz-Ergebnis")

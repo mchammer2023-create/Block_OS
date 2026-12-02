@@ -59,7 +59,9 @@ def test_question_bank_loading():
     # Check each category has 25 questions
     for cat in categories:
         cat_questions = bank.get_by_category(cat)
-        assert len(cat_questions) == 25, f"Expected 25 {cat} questions, got {len(cat_questions)}"
+        assert len(cat_questions) == 25, (
+            f"Expected 25 {cat} questions, got {len(cat_questions)}"
+        )
 
     print("  PASS: test_question_bank_loading")
 

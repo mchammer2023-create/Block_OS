@@ -1,6 +1,7 @@
 """
 BlockOS Live-Session Banner
-Shows a welcome banner in live mode: "You're trying BlockOS. Nothing is changed on this PC."
+Shows a welcome banner in live mode:
+"You're trying BlockOS. Nothing is changed on this PC."
 Only visible when booted from the BlockOS live ISO (casper).
 """
 
@@ -148,7 +149,9 @@ class LiveBannerWindow(QMainWindow):
         msg.setWordWrap(True)
         layout.addWidget(msg)
 
-        layout.addSpacerItem(QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding))
+        layout.addSpacerItem(
+            QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
+        )
 
         # Buttons
         btn_layout = QHBoxLayout()

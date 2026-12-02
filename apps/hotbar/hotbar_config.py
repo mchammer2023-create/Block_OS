@@ -28,7 +28,9 @@ def setup_i18n(lang=None):
     lang_code = lang_map.get(lang, lang.split('_')[0].lower())
 
     try:
-        translation = gettext.translation('blockos-hotbar', localedir=LOCALE_DIR, languages=[lang_code])
+        translation = gettext.translation(
+            'blockos-hotbar', localedir=LOCALE_DIR, languages=[lang_code]
+        )
         translation.install()
     except FileNotFoundError:
         translation = gettext.NullTranslations()
@@ -50,15 +52,42 @@ class HotbarConfig:
 
     DEFAULTS = {
         "slots": [
-            {"name": "Minecraft", "icon": "minecraft", "desktop_id": "prismlauncher.desktop", "category": "play"},
-            {"name": "Modrinth", "icon": "modrinth", "desktop_id": "modrinth-app.desktop", "category": "play"},
-            {"name": "Browser", "icon": "browser", "desktop_id": "brave-browser.desktop", "category": "internet"},
-            {"name": "YouTube Kids", "icon": "youtubekids", "desktop_id": "youtube-kids.desktop", "category": "internet"},
-            {"name": "Writer", "icon": "writer", "desktop_id": "libreoffice-writer.desktop", "category": "learn"},
-            {"name": "Paint", "icon": "tuxpaint", "desktop_id": "tuxpaint.desktop", "category": "create"},
-            {"name": "GCompris", "icon": "gcompris", "desktop_id": "gcompris.desktop", "category": "learn"},
-            {"name": "Code", "icon": "thonny", "desktop_id": "thonny.desktop", "category": "code"},
-            {"name": "Parent", "icon": "parent", "desktop_id": "blockos-welcome.desktop", "category": "parent"},
+            {
+                "name": "Minecraft", "icon": "minecraft",
+                "desktop_id": "prismlauncher.desktop", "category": "play",
+            },
+            {
+                "name": "Modrinth", "icon": "modrinth",
+                "desktop_id": "modrinth-app.desktop", "category": "play",
+            },
+            {
+                "name": "Browser", "icon": "browser",
+                "desktop_id": "brave-browser.desktop", "category": "internet",
+            },
+            {
+                "name": "YouTube Kids", "icon": "youtubekids",
+                "desktop_id": "youtube-kids.desktop", "category": "internet",
+            },
+            {
+                "name": "Writer", "icon": "writer",
+                "desktop_id": "libreoffice-writer.desktop", "category": "learn",
+            },
+            {
+                "name": "Paint", "icon": "tuxpaint",
+                "desktop_id": "tuxpaint.desktop", "category": "create",
+            },
+            {
+                "name": "GCompris", "icon": "gcompris",
+                "desktop_id": "gcompris.desktop", "category": "learn",
+            },
+            {
+                "name": "Code", "icon": "thonny",
+                "desktop_id": "thonny.desktop", "category": "code",
+            },
+            {
+                "name": "Parent", "icon": "parent",
+                "desktop_id": "blockos-welcome.desktop", "category": "parent",
+            },
         ],
         "slot_size": 64,
         "slot_spacing": 8,

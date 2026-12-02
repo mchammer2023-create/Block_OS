@@ -56,7 +56,9 @@ class RewardsDaemon:
             try:
                 self.server.settimeout(1.0)
                 conn, _ = self.server.accept()
-                threading.Thread(target=self._handle_client, args=(conn,), daemon=True).start()
+                threading.Thread(
+                    target=self._handle_client, args=(conn,), daemon=True
+                ).start()
             except socket.timeout:
                 continue
             except OSError:
