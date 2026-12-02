@@ -14,11 +14,11 @@ apt-get install -y flatpak
 flatpak remote-add --if-not-exists --system flathub https://flathub.org/repo/flathub.flatpakrepo
 
 # Install Modrinth App (Minecraft mod manager) system-wide
-# Modrinth App Flatpak ID: app.modrinth.Modrinth
-flatpak install --system --noninteractive --assumeyes flathub app.modrinth.Modrinth
+# Modrinth App Flatpak ID: com.modrinth.ModrinthApp (per modrinth.com/app)
+flatpak install --system --noninteractive --assumeyes flathub com.modrinth.ModrinthApp
 
 # Verify installation
-if flatpak list --system | grep -q "app.modrinth.Modrinth"; then
+if flatpak list --system | grep -q "com.modrinth.ModrinthApp"; then
     echo "Modrinth App installed successfully via Flatpak."
 else
     echo "WARNING: Modrinth App installation may have failed."
