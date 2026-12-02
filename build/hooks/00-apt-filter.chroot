@@ -1,0 +1,58 @@
+#!/bin/bash
+# Filter out bogus package names from apt-get install
+# live-build on Ubuntu 26.04 may pass host DMI strings (COMPUTER, Corp.-VALLEYVIEW,
+# etc.) as package names, causing apt-get to fail with "Unable to locate package".
+# This wrapper intercepts apt-get install and skips packages not in the cache.
+# Runs in chroot during live-build, before package installation.
+
+set -euo pipefail
+
+echo "Installing apt-get package name filter..."
+
+# Only wrap if not already wrapped
+if [[ -L /usr/bin/apt-get && "$(readlink /usr/bin/apt-get)" == "/usr/local/bin/apt-get-filter" ]]; then
+    echo "apt-get filter already installed."
+    exit 0
+fi
+
+# Move real apt-get aside
+if [[ -f /usr/bin/apt-get && ! -e /usr/bin/apt-get.real ]]; then
+    mv /usr/bin/apt-get /usr/bin/apt-get.real
+fi
+
+# Create wrapper script
+cat > /usr/local/bin/apt-get-filter <<'WRAPPER_EOF'
+#!/bin/bash
+REAL_APT_GET="/usr/bin/apt-get.real"
+
+if [[ "$1" == "install" ]]; then
+    shift
+    packages=()
+    for arg in "$@"; do
+        # Options start with -; pass them through
+        if [[ "$arg" == -* ]]; then
+            packages+=("$arg")
+            continue
+        fi
+        # Package name: check if it exists in the apt cache
+        if apt-cache policy "$arg" 2>/dev/null | grep -q "Candidate:"; then
+            packages+=("$arg")
+        else
+            echo "SKIPPING unknown package: $arg" >&2
+        fi
+    done
+    if [[ ${#packages[@]} -gt 0 ]]; then
+        exec "$REAL_APT_GET" install "${packages[@]}"
+    else
+        echo "No valid packages to install."
+        exit 0
+    fi
+fi
+
+exec "$REAL_APT_GET" "$@"
+WRAPPER_EOF
+
+chmod +x /usr/local/bin/apt-get-filter
+ln -sf /usr/local/bin/apt-get-filter /usr/bin/apt-get
+
+echo "apt-get package name filter installed."
