@@ -58,7 +58,7 @@ Details of each task are in PLAN.md.
 ## Phase 8: Try without installing (USB mode)
 - [x] T8.1 GRUB live entries (BIOS + UEFI): try, persistence, toram, safe graphics, install
 - [x] T8.2 scripts/make-persistent.sh with loopback-image test
-- [ ] T8.3 Live-session welcome banner and Install BlockOS shortcut
+- [x] T8.3 Live-session welcome banner and Install BlockOS shortcut
 - [ ] T8.4 docs/usb.md (Ventoy, Etcher, dd)
 
 ## Phase 9: Automation and release
