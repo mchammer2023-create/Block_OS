@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=BlockOS Live-Banner
+Name[de]=BlockOS Live-Banner
+Name[en]=BlockOS Live Banner
+Comment=Zeigt den Live-Modus-Hinweis und Installations-Shortcut
+Comment[de]=Zeigt den Live-Modus-Hinweis und Installations-Shortcut
+Comment[en]=Shows live mode hint and install shortcut
+Exec=blockos-live-banner
+Icon=blockos-logo
+Terminal=false
+Categories=System;Settings;
+X-GNOME-Autostart-enabled=true
+X-KDE-Autostart-enabled=true
+OnlyShowIn=LXQt;

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=BlockOS installieren
+Name[de]=BlockOS installieren
+Name[en]=Install BlockOS
+Comment=BlockOS auf diesem Computer installieren
+Comment[de]=BlockOS auf diesem Computer installieren
+Comment[en]=Install BlockOS on this computer
+Exec=calamares
+Icon=blockos-install
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true
+X-LXQt-OnlyShowIn=LXQt;

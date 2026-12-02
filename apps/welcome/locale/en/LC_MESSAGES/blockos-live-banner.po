@@ -1,0 +1,37 @@
+# BlockOS Live Banner English Translation
+# German is the SOURCE language - this file is the English translation
+
+msgid ""
+msgstr ""
+"Project-Id-Version: BlockOS Live Banner 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 00:00+0100\n"
+"PO-Revision-Date: 2026-12-02 00:00+0100\n"
+"Last-Translator: BlockOS Team\n"
+"Language-Team: BlockOS Team\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n
+
+msgid "BlockOS Live-Modus"
+msgstr "BlockOS Live Mode"
+
+msgid "BLOCKOS LIVE-MODUS"
+msgstr "BLOCKOS LIVE MODE"
+
+msgid "Du probierst BlockOS aus.\nDieser PC wird nicht verändert.\n\nDu kannst BlockOS ausprobieren,\nohne etwas auf diesem Computer zu ändern.\nAlle Dateien werden nur im RAM gespeichert\nund sind nach dem Neustart weg."
+msgstr "You're trying BlockOS. Nothing is changed on this PC.\n\nYou can try BlockOS\nwithout changing anything on this computer.\nAll files are stored in RAM only\nand will be gone after reboot."
+
+msgid "BLOCKOS INSTALLIEREN"
+msgstr "INSTALL BLOCKOS"
+
+msgid "SCHLIESSEN"
+msgstr "CLOSE"
+
+msgid "Installer nicht gefunden"
+msgstr "Installer not found"
+
+msgid "Calamares Installer konnte nicht gestartet werden."
+msgstr "The Calamares installer could not be started."

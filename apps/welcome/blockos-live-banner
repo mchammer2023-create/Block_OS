@@ -1,0 +1,4 @@
+#!/bin/bash
+# BlockOS Live Banner Launcher
+cd /usr/share/blockos-welcome
+exec python3 live_banner.py "$@"
