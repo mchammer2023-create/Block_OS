@@ -262,12 +262,21 @@ ruff check apps/
 
 ---
 
+## 📛 Name check / Namensprüfung
+
+**Deutsch:**
+Der Name "BlockOS" wird von anderen kleinen Projekten verwendet. Vor einer öffentlichen Veröffentlichung sollte eine Markenrechtsprüfung erfolgen, um Konflikte zu vermeiden.
+
+**English:**
+The name "BlockOS" is used by other small projects. A trademark check should be done before public release to avoid conflicts.
+
+---
+
 ## 📋 Status / Status
 
 Siehe `PROGRESS.md` für die aktuelle Task-Liste.
-Der Automation-Loop (`./run-all.sh`) arbeitet die Tasks sequenziell ab.
 
-**Aktueller Task:** `T0.2` – README.md schreiben und pushen.
+**Aktueller Task:** Siehe `PROGRESS.md` (Phase 9: Automation und Release).
 
 ---
 

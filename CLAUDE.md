@@ -4,7 +4,7 @@ Kid-friendly, block/pixel-themed Linux distro on Lubuntu LTS for older PCs.
 Repo: mchammer2023-create/Block_OS. Full plan: `PLAN.md` (read only the task you are working on).
 
 ## Current task
-T9.4 (update this line after every commit)
+All Phase 8 and Phase 9 tasks complete
 
 ## Hard rules
 - NEVER read, print, copy or commit anything in `credentials/`. Never put tokens in files.

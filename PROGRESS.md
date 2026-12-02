@@ -65,7 +65,7 @@ Details of each task are in PLAN.md.
 - [x] T9.1 GitHub Actions: lint (shellcheck, ruff) and tests
 - [x] T9.2 GitHub Actions: build Lite and Full ISOs, checksums
 - [x] T9.3 ISO hosting/splitting for the 2 GB release limit, release notes
-- [ ] T9.4 Docs: README screenshots, docs/hardware.md, name check note
+- [x] T9.4 Docs: README screenshots, docs/hardware.md, name check note
 
 ## Optional (NOT run by the loop, no checkboxes)
 - Bedrock via mcpelauncher (opt-in)
