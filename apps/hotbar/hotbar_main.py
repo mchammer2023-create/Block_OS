@@ -9,7 +9,8 @@ from typing import Optional, Dict, Any, List
 
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QLabel,
-    QFrame, QVBoxLayout, QToolTip,
+    QFrame, QVBoxLayout, QToolTip, QTabWidget, QScrollArea,
+    QGridLayout,
 )
 from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QPoint, QSize, Signal
 from PySide6.QtGui import QFont, QPainter, QColor, QEnterEvent, QMouseEvent
@@ -264,6 +265,170 @@ class HotbarCounter(QFrame):
         self.time_value.setText(f"{minutes} Min")
 
 
+# Category display names (German first, English via gettext)
+CATEGORY_LABELS = {
+    "learn": _("LERNEN"),
+    "create": _("ERSTELLEN"),
+    "play": _("SPIELEN"),
+    "code": _("PROGRAMMIEREN"),
+    "internet": _("INTERNET"),
+    "parent": _("ELTERN"),
+    "empty": _("LEER"),
+}
+
+
+class InventoryWindow(QMainWindow):
+    """Full-screen inventory grid of all kid-safe apps, with category tabs."""
+
+    def __init__(self, slots: List[Dict[str, Any]], parent=None):
+        super().__init__(parent)
+        self.slots = slots
+        self.setWindowTitle(_("INVENTAR"))
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WA_ShowWithoutActivating, True)
+        self._setup_ui()
+
+    def _setup_ui(self):
+        screen = QApplication.primaryScreen().geometry()
+        self.setGeometry(screen)
+
+        central = QWidget()
+        central.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setCentralWidget(central)
+
+        layout = QVBoxLayout(central)
+        layout.setContentsMargins(40, 40, 40, 40)
+        layout.setSpacing(20)
+
+        # Title
+        title = QLabel(_("INVENTAR"))
+        title.setFont(get_font(20, True))
+        title.setStyleSheet(f"color: {COLORS['gold_light']};")
+        title.setAlignment(Qt.AlignCenter)
+        layout.addWidget(title)
+
+        # Category tabs
+        self.tabs = QTabWidget()
+        self.tabs.setStyleSheet(f"""
+            QTabWidget::pane {{
+                border: 4px solid {COLORS['stone_base']};
+                background-color: {COLORS['stone_dark']};
+                border-radius: 8px;
+            }}
+            QTabBar::tab {{
+                background-color: {COLORS['stone_darker']};
+                color: {COLORS['stone_light']};
+                padding: 12px 24px;
+                font: bold 12px 'Press Start 2P', Monospace;
+                border: 2px solid {COLORS['stone_base']};
+                border-bottom: none;
+                border-top-left-radius: 8px;
+                border-top-right-radius: 8px;
+                min-width: 100px;
+            }}
+            QTabBar::tab:selected {{
+                background-color: {COLORS['grass_base']};
+                color: {COLORS['text-primary']};
+                border-color: {COLORS['grass_light']};
+            }}
+        """)
+
+        # Group slots by category
+        by_category: Dict[str, List[Dict[str, Any]]] = {}
+        for slot in self.slots:
+            cat = slot.get("category", "empty")
+            by_category.setdefault(cat, []).append(slot)
+
+        # Category order
+        category_order = ["play", "learn", "create", "code", "internet", "parent", "empty"]
+
+        for cat in category_order:
+            if cat not in by_category:
+                continue
+            tab_label = CATEGORY_LABELS.get(cat, cat.upper())
+            tab_widget = self._build_category_tab(by_category[cat])
+            scroll = QScrollArea()
+            scroll.setWidget(tab_widget)
+            scroll.setWidgetResizable(True)
+            scroll.setStyleSheet(f"QScrollArea {{ border: none; background: transparent; }}")
+            self.tabs.addTab(scroll, tab_label)
+
+        layout.addWidget(self.tabs)
+
+        # Close hint
+        hint = QLabel(_("ESC zum Schließen"))
+        hint.setFont(get_font(10, True))
+        hint.setStyleSheet(f"color: {COLORS['stone_light']};")
+        hint.setAlignment(Qt.AlignCenter)
+        layout.addWidget(hint)
+
+    def _build_category_tab(self, apps: List[Dict[str, Any]]) -> QWidget:
+        """Build a grid of app slots for a category."""
+        widget = QWidget()
+        widget.setAttribute(Qt.WA_TranslucentBackground, True)
+        layout = QGridLayout(widget)
+        layout.setSpacing(24)
+
+        cols = 5
+        for i, slot in enumerate(apps):
+            row = i // cols
+            col = i % cols
+
+            slot_config = dict(slot)
+            slot_config["slot_size"] = 80
+            slot_config["slot_spacing"] = 16
+
+            slot_widget = HotbarSlot(len(self.slots) + i, slot_config, self)
+            slot_widget.setFixedSize(80, 80)
+            slot_widget.clicked.connect(
+                lambda checked=False, s=slot: self._launch_from_inventory(s)
+            )
+            layout.addWidget(slot_widget, row, col)
+
+        return widget
+
+    def _launch_from_inventory(self, slot: Dict[str, Any]):
+        """Launch an app from the inventory."""
+        desktop_id = slot.get("desktop_id", "")
+        if not desktop_id:
+            return
+
+        if slot.get("category") == "parent":
+            self.close()
+            from PySide6.QtWidgets import QInputDialog
+            pin, ok = QInputDialog.getText(
+                self,
+                _("ELTERN-PIN"),
+                _("PIN eingeben:"),
+                QInputDialog.PasswordEchoOnEdit,
+            )
+            if ok and pin:
+                from welcome_integrate import verify_parent_pin
+                if verify_parent_pin(pin):
+                    subprocess.Popen(["blockos-welcome"], start_new_session=True)
+            return
+
+        try:
+            desktop_path = Path("/usr/share/applications") / desktop_id
+            if not desktop_path.exists():
+                desktop_path = Path.home() / ".local/share/applications" / desktop_id
+
+            if desktop_path.exists():
+                subprocess.Popen(["gio", "launch", str(desktop_path)], start_new_session=True)
+            else:
+                subprocess.Popen([desktop_id.replace(".desktop", "")], start_new_session=True)
+        except Exception as e:
+            print(f"Failed to launch {desktop_id}: {e}")
+
+        self.close()
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key_Escape, Qt.Key_E):
+            self.close()
+        super().keyPressEvent(event)
+
+
 class HotbarWindow(QMainWindow):
     """Main hotbar window - bottom of screen app bar."""
 
@@ -508,8 +673,9 @@ class HotbarWindow(QMainWindow):
 
     def _open_inventory(self):
         """Open full-screen inventory grid (T6.3)."""
-        # Placeholder - implemented in T6.3
-        pass
+        slots = self.config.get_slots()
+        self.inventory = InventoryWindow(slots, self)
+        self.inventory.show()
 
     def _hide_bar(self):
         """Auto-hide the bar (slide down)."""
