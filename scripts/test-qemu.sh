@@ -217,6 +217,7 @@ if [[ "$PERSISTENCE" == true ]]; then
         log_info "Creating persistence disk image: $DISK_IMG ($DISK_SIZE)"
         qemu-img create -f qcow2 "$DISK_IMG" "$DISK_SIZE"
     fi
+    # shellcheck disable=SC2054
     DISK_ARGS=(-drive file="$DISK_IMG",format=qcow2,if=virtio)
     log_info "Persistence enabled with disk: $DISK_IMG"
 fi
@@ -229,6 +230,7 @@ if [[ "$SNAPSHOT" == true ]]; then
 fi
 
 # Build QEMU command
+# shellcheck disable=SC2054
 QEMU_CMD=(
     qemu-system-x86_64
     -machine q35,accel=kvm:tcg

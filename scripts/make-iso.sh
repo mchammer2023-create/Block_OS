@@ -126,7 +126,6 @@ for tool in "${REQUIRED_TOOLS[@]}"; do
 done
 
 # Set up paths
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="$(realpath "$BUILD_DIR")"
 OUTPUT_DIR="$(realpath "$OUTPUT_DIR")"
 LIVE_BUILD_DIR="$BUILD_DIR/live-build-${EDITION}"

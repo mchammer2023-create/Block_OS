@@ -12,6 +12,7 @@ mkdir -p /etc/brave/policies/managed
 # Read edition to apply edition-specific settings
 EDITION_CONF="/etc/blockos/edition.conf"
 if [[ -f "$EDITION_CONF" ]]; then
+    # shellcheck disable=SC1090
     source "$EDITION_CONF"
 else
     EDITION="lite"
