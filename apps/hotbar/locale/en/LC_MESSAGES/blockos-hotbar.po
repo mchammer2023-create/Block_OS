@@ -1,0 +1,76 @@
+# BlockOS Hotbar English Translation
+# German (de) is the SOURCE language, English (en) is the TARGET translation
+
+msgid ""
+msgstr ""
+"Project-Id-Version: BlockOS Hotbar 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 00:00+0100\n"
+"PO-Revision-Date: 2026-12-02 00:00+0100\n"
+"Last-Translator: BlockOS Team\n"
+"Language-Team: BlockOS Team\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: hotbar_main.py
+msgid "ELTERN-PIN"
+msgstr "PARENT PIN"
+
+#: hotbar_main.py
+msgid "PIN eingeben:"
+msgstr "Enter PIN:"
+
+#: hotbar_main.py
+msgid "FEHLER"
+msgstr "ERROR"
+
+#: hotbar_main.py
+msgid "Falsche PIN!"
+msgstr "Wrong PIN!"
+
+#: hotbar_main.py
+msgid "STAUB"
+msgstr "DUST"
+
+#: hotbar_main.py
+msgid "ZEIT"
+msgstr "TIME"
+
+#: hotbar_main.py
+msgid "INVENTAR"
+msgstr "INVENTORY"
+
+#: hotbar_main.py
+msgid "LERNEN"
+msgstr "LEARN"
+
+#: hotbar_main.py
+msgid "ERSTELLEN"
+msgstr "CREATE"
+
+#: hotbar_main.py
+msgid "SPIELEN"
+msgstr "PLAY"
+
+#: hotbar_main.py
+msgid "PROGRAMMIEREN"
+msgstr "CODE"
+
+#: hotbar_main.py
+msgid "INTERNET"
+msgstr "INTERNET"
+
+#: hotbar_main.py
+msgid "ELTERN"
+msgstr "PARENT"
+
+#: hotbar_main.py
+msgid "LEER"
+msgstr "EMPTY"
+
+#: hotbar_main.py
+msgid "ESC zum Schließen"
+msgstr "ESC to close"

@@ -45,7 +45,7 @@ Details of each task are in PLAN.md.
 - [x] T6.2 Keyboard/mouse selection and launching .desktop apps
 - [x] T6.3 YAML config and inventory grid (E key)
 - [x] T6.4 Auto-hide, Rewards counter, Parent slot with PIN
-- [ ] T6.5 Package blockos-hotbar .deb, autostart, hide default panel for kid
+- [x] T6.5 Package blockos-hotbar .deb, autostart, hide default panel for kid
 
 ## Phase 7: Redstone Rewards
 - [ ] T7.1 DB schema and rewardsd core with unit tests

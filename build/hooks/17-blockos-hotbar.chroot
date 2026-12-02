@@ -1,0 +1,84 @@
+#!/bin/bash
+# Install BlockOS Hotbar Launcher
+# Runs in chroot during live-build
+
+set -euo pipefail
+
+echo "Installing BlockOS Hotbar..."
+
+# ============================================================
+# 1. Install required packages
+# ============================================================
+apt-get update -qq
+apt-get install -y -qq python3 python3-pyside6 python3-yaml gettext > /dev/null
+
+# ============================================================
+# 2. Install hotbar app files
+# ============================================================
+HOTBAR_SRC="/usr/share/blockos-branding/apps/hotbar"
+HOTBAR_DST="/usr/share/blockos-hotbar"
+
+mkdir -p "$HOTBAR_DST"
+mkdir -p "$HOTBAR_DST/locale/de/LC_MESSAGES"
+mkdir -p "$HOTBAR_DST/locale/en/LC_MESSAGES"
+
+# Copy Python modules
+cp "$HOTBAR_SRC/blockos-hotbar" "$HOTBAR_DST/"
+cp "$HOTBAR_SRC/hotbar_main.py" "$HOTBAR_DST/"
+cp "$HOTBAR_SRC/hotbar_config.py" "$HOTBAR_DST/"
+
+chmod +x "$HOTBAR_DST/blockos-hotbar"
+
+# Create wrapper script in /usr/bin
+cat > /usr/bin/blockos-hotbar << 'EOF'
+#!/bin/bash
+# BlockOS Hotbar Launcher
+cd /usr/share/blockos-hotbar
+exec python3 blockos-hotbar "$@"
+EOF
+chmod +x /usr/bin/blockos-hotbar
+
+# ============================================================
+# 3. Compile translation files
+# ============================================================
+echo "Compiling translation files..."
+msgfmt -o "$HOTBAR_DST/locale/de/LC_MESSAGES/blockos-hotbar.mo" \
+    "$HOTBAR_SRC/locale/de/LC_MESSAGES/blockos-hotbar.po" 2>/dev/null || true
+
+msgfmt -o "$HOTBAR_DST/locale/en/LC_MESSAGES/blockos-hotbar.mo" \
+    "$HOTBAR_SRC/locale/en/LC_MESSAGES/blockos-hotbar.po" 2>/dev/null || true
+
+# ============================================================
+# 4. Install system config
+# ============================================================
+mkdir -p /etc/blockos
+cp "$HOTBAR_SRC/hotbar.yaml" /etc/blockos/hotbar.yaml
+
+# ============================================================
+# 5. Install autostart .desktop file (for kid user)
+# ============================================================
+AUTOSTART_DIR="/etc/xdg/autostart"
+mkdir -p "$AUTOSTART_DIR"
+cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$AUTOSTART_DIR/"
+
+# Also install to skel for new users
+SKEL_AUTOSTART="/etc/skel/.config/autostart"
+mkdir -p "$SKEL_AUTOSTART"
+cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$SKEL_AUTOSTART/"
+
+# Kid's autostart dir
+KID_AUTOSTART="/home/kid/.config/autostart"
+mkdir -p "$KID_AUTOSTART"
+cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$KID_AUTOSTART/"
+chown kid:kid "$KID_AUTOSTART/blockos-hotbar.desktop"
+
+# ============================================================
+# 6. Install icon
+# ============================================================
+mkdir -p /usr/share/icons/hicolor/scalable/apps
+cp "$HOTBAR_SRC/blockos-hotbar.svg" /usr/share/icons/hicolor/scalable/apps/ 2>/dev/null || true
+
+# Update icon cache
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+
+echo "BlockOS Hotbar installed."

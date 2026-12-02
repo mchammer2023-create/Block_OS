@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="stoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#A0A0A0"/>
+      <stop offset="100%" style="stop-color:#505050"/>
+    </linearGradient>
+  </defs>
+  <!-- Bar background -->
+  <rect width="64" height="64" rx="6" fill="url(#stoneGrad)"/>
+  <!-- Slot outlines (3 visible slots) -->
+  <rect x="6" y="12" width="14" height="14" rx="2" fill="#363636" stroke="#7A7A7A" stroke-width="2"/>
+  <rect x="25" y="12" width="14" height="14" rx="2" fill="#363636" stroke="#FFD860" stroke-width="2"/>
+  <rect x="44" y="12" width="14" height="14" rx="2" fill="#363636" stroke="#7A7A7A" stroke-width="2"/>
+  <!-- Slot numbers -->
+  <text x="13" y="22" font-family="Press Start 2P" font-size="8" fill="#F0C040" text-anchor="middle">1</text>
+  <text x="32" y="22" font-family="Press Start 2P" font-size="8" fill="#F0C040" text-anchor="middle">2</text>
+  <text x="51" y="22" font-family="Press Start 2P" font-size="8" fill="#F0C040" text-anchor="middle">3</text>
+</svg>

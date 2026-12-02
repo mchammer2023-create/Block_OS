@@ -81,6 +81,18 @@ EOF
 # Set ownership
 chown -R kid:kid /home/kid/.config
 
+# Hide default LXQt panel for kid (replaced by BlockOS Hotbar)
+mkdir -p /home/kid/.config/lxqt
+cat > /home/kid/.config/lxqt/lxqt-panel.conf <<'EOF'
+[Appearance]
+autohide=true
+height=0
+[Position]
+alignment=0
+edge=bottom
+EOF
+chown kid:kid /home/kid/.config/lxqt/lxqt-panel.conf
+
 # Configure default applications for kid
 mkdir -p /home/kid/.config/mimeapps.list
 cat > /home/kid/.config/mimeapps.list <<'EOF'

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=BlockOS Hotbar
+Name[de]=BlockOS Hotbar
+GenericName=App-Leiste
+GenericName[en]=App Bar
+Comment=BlockOS kid-friendly app bar at bottom of screen
+Comment[de]=BlockOS kinderfreundliche App-Leiste am unteren Bildschirmrand
+Exec=blockos-hotbar
+Icon=blockos-hotbar
+Terminal=false
+Categories=System;
+OnlyShowIn=LXQt;
+X-GNOME-Autostart-enabled=true
+NoDisplay=false
