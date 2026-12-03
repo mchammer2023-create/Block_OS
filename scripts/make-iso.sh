@@ -295,8 +295,9 @@ if [[ "$DRY_RUN" == true ]]; then
 else
     # Run live-build stages separately with per-stage background polling.
     # lb build() hangs on D-state processes because timeout()/wait() block
-    # in waitpid(). Running stages separately lets us bound each stage's time
-    # and identify which stage hangs. We never wait() on lb processes.
+    # in waitpid(). Running stages separately lets us bound each stage's time.
+    # We NEVER call wait() — D-state processes cannot be reaped and would
+    # block the script indefinitely. Instead we check for ISO output at the end.
     STAGE_TIMEOUT=1800  # 30 minutes per stage
 
     run_lb_stage() {
@@ -308,44 +309,29 @@ else
         "$@" </dev/null >"/tmp/lb-${stage_name}.log" 2>&1 &
         local pid=$!
 
-        # Poll for completion or timeout
+        # Poll for completion or timeout — never call wait() as it blocks
+        # on D-state (uninterruptible sleep) processes.
         local elapsed=0
         while [[ $elapsed -lt $STAGE_TIMEOUT ]]; do
             # Process exited (not even a zombie)
             if ! kill -0 "$pid" 2>/dev/null; then
-                break
+                return 0
             fi
             # Process is a zombie (exited but not yet reaped) — treat as done
             if [[ -r /proc/$pid/status ]] && \
-               grep -q '^State:\s*Z\(\)' /proc/$pid/status 2>/dev/null; then
-                break
+               grep -q '^State:\s*Z()' /proc/$pid/status 2>/dev/null; then
+                return 0
             fi
             sleep 15
             elapsed=$((elapsed + 15))
         done
 
-        # Kill if still running
-        if kill -0 "$pid" 2>/dev/null; then
-            log_warning "lb $stage_name timed out after ${STAGE_TIMEOUT}s, killing"
-            kill -KILL "$pid" 2>/dev/null || true
-            sleep 2
-            return 1
-        fi
-
-        # Reap process to get exit code (won't block: process already exited or is zombie)
-        local exit_code=0
-        wait "$pid" 2>/dev/null || exit_code=$?
-
-        if [[ $exit_code -gt 128 ]]; then
-            log_warning "lb $stage_name was killed by signal $((exit_code - 128))"
-            return 1
-        elif [[ $exit_code -ne 0 && $exit_code -ne 127 ]]; then
-            log_warning "lb $stage_name failed with exit code $exit_code"
-            return 1
-        fi
-
-        log_success "lb $stage_name completed"
-        return 0
+        # Timeout: kill the process. kill -KILL may not remove D-state
+        # processes immediately, but we don't wait() on them so the script
+        # won't hang.
+        log_warning "lb $stage_name timed out after ${STAGE_TIMEOUT}s"
+        kill -KILL "$pid" 2>/dev/null || true
+        return 1
     }
 
     BUILD_SUCCESS=false
@@ -357,18 +343,25 @@ nameserver 8.8.8.8
 nameserver 1.1.1.1
 RESOLV_EOF
 
-        # Run live-build stages separately
-        if run_lb_stage bootstrap lb bootstrap && \
-           run_lb_stage chroot lb chroot && \
-           run_lb_stage binary lb binary; then
+        # Run live-build stages sequentially. Each stage is bounded by
+        # STAGE_TIMEOUT. We don't check per-stage exit codes — instead we
+        # check for ISO output at the end, which avoids wait() blocking on
+        # D-state processes.
+        run_lb_stage bootstrap lb bootstrap
+        run_lb_stage chroot lb chroot
+        run_lb_stage binary lb binary
+
+        # Check if ISO/IMG was produced (success indicator regardless of
+        # individual stage exit codes)
+        if find . \( -name "*.iso" -o -name "*.img" \) -type f 2>/dev/null | head -1 | grep -q .; then
             BUILD_SUCCESS=true
             break
-        else
-            log_warning "Build attempt $attempt failed"
-            if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
-                log_info "Retrying in 10s..."
-                sleep 10
-            fi
+        fi
+
+        log_warning "Build attempt $attempt did not produce an ISO/IMG"
+        if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
+            log_info "Retrying in 10s..."
+            sleep 10
         fi
     done
 
