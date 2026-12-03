@@ -54,6 +54,23 @@ cat > /usr/local/bin/apt-get-filter <<'WRAPPER_EOF'
 #!/bin/bash
 REAL_APT_GET="/usr/bin/apt-get.real"
 
+# Ensure start-stop-daemon is accessible to dpkg inside chroot.
+# dpkg calls start-stop-daemon during package upgrades/maintainer scripts,
+# but /sbin may not be in PATH inside the live-build chroot. Additionally,
+# lb_chroot_dpkg remove deconfigures /sbin/start-stop-daemon during cleanup.
+# This wrapper runs on every apt-get invocation, so creating it here ensures
+# it's available even when chroot hooks are skipped on retry.
+if [[ ! -e /usr/bin/start-stop-daemon ]]; then
+    cat > /usr/bin/start-stop-daemon <<'SSD_EOF'
+#!/bin/sh
+# No-op start-stop-daemon for live-build chroot.
+# dpkg calls this during package upgrades; service management is blocked
+# by policy-rc.d (exit 101) so this wrapper only needs to exist and exit 0.
+exit 0
+SSD_EOF
+    chmod +x /usr/bin/start-stop-daemon
+fi
+
 if [[ "$1" == "install" ]]; then
     shift
     packages=()
