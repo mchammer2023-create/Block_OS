@@ -53,6 +53,7 @@ REQUIREMENTS:
     - debootstrap
     - squashfs-tools
     - grub-pc-bin
+    - syslinux
     - xorriso
     - dosfstools
     - zstd
