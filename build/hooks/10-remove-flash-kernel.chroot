@@ -1,8 +1,19 @@
 #!/bin/bash
-# Remove flash-kernel symlink that conflicts with dpkg during chroot.
-# flash-kernel's postinst tries to create /usr/sbin/flash-kernel which
-# may already exist from the bootstrap cache, causing dpkg to fail with
-# "ln: failed to create symbolic link ... Already exists" (exit code 123).
-# Removing it before dpkg runs lets postinst create it fresh.
-rm -f /usr/sbin/flash-kernel
+# Prevent flash-kernel from being installed during chroot.
+# flash-kernel's postinst tries to create /usr/sbin/flash-kernel symlink,
+# which may already exist from the bootstrap cache or from a previous
+# dpkg operation, causing dpkg to fail with exit code 123
+# ("ln: failed to create symbolic link ... Already exists").
+# On amd64, flash-kernel is not needed (grub-pc handles bootloader).
+# Pin it to priority -1 so apt refuses to install it.
+cat > /etc/apt/preferences.d/99-no-flash-kernel <<'EOF'
+Package: flash-kernel
+Pin: release *
+Pin-Priority: -1
+EOF
+
+# Also remove the symlink if it already exists from the bootstrap cache,
+# to handle any package that might still try to create it.
+rm -f /usr/sbin/flash-kernel 2>/dev/null || true
+
 exit 0

@@ -1,0 +1,7 @@
+#!/bin/bash
+# Remove flash-kernel symlink from chroot during binary stage.
+# flash-kernel's postinst may have created /usr/sbin/flash-kernel during
+# the chroot stage. If binary stage re-enters chroot and runs dpkg again,
+# the symlink already exists and dpkg postinst fails with "Already exists".
+rm -f chroot/usr/sbin/flash-kernel 2>/dev/null || true
+exit 0
