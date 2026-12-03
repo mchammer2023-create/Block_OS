@@ -295,6 +295,10 @@ if [[ "$DRY_RUN" == true ]]; then
 else
     # Run the build with shell tracing, timeout, and retries.
     # set -x shows every command executed, so we can see where it hangs.
+    # timeout --signal=KILL ensures SIGKILL (not just SIGTERM) is sent to the
+    # entire process group so child processes spawned by lb build are also
+    # killed when the timeout expires. Plain timeout only signals the direct
+    # lb process; children can survive SIGTERM and keep the build hanging.
     BUILD_SUCCESS=false
     for attempt in 1 2; do
         log_info "=== Build attempt $attempt/$MAX_BUILD_RETRIES (timeout: ${BUILD_TIMEOUT}s) ==="
@@ -304,18 +308,23 @@ nameserver 8.8.8.8
 nameserver 1.1.1.1
 RESOLV_EOF
         set -x
-        if timeout --kill-after=60 "$BUILD_TIMEOUT" "${BUILD_CMD[@]}"; then
+        if setsid timeout --signal=KILL --kill-after=60 "$BUILD_TIMEOUT" "${BUILD_CMD[@]}"; then
             set +x
             BUILD_SUCCESS=true
             break
         else
             set +x
             EXIT_CODE=$?
-            if [[ $EXIT_CODE -eq 124 ]]; then
+            if [[ $EXIT_CODE -eq 137 ]]; then
+                log_warning "Build attempt $attempt killed by timeout after ${BUILD_TIMEOUT}s"
+            elif [[ $EXIT_CODE -eq 124 ]]; then
                 log_warning "Build attempt $attempt timed out after ${BUILD_TIMEOUT}s"
             else
                 log_warning "Build attempt $attempt failed with exit code $EXIT_CODE"
             fi
+            # Kill any lingering lb/build processes from this attempt
+            pkill -f "lb build" 2>/dev/null || true
+            pkill -f "live-build" 2>/dev/null || true
             if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
                 log_info "Retrying in 10s..."
                 sleep 10
