@@ -24,7 +24,7 @@ jobs:
 
       - name: Build BlockOS ${{ matrix.edition }} ISO
         run: |
-          sudo ./scripts/make-iso.sh --edition ${{ matrix.edition }} --build-dir ./build --output-dir ./output --keep-chroot --clean
+          sudo ./scripts/make-iso.sh --edition ${{ matrix.edition }} --build-dir ./build --output-dir ./output --keep-chroot --clean --verbose
 
       - name: Generate checksums
         run: |
