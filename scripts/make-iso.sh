@@ -385,6 +385,13 @@ RESOLV_EOF
         done
 
         if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
+            # Clean live-build state between attempts. A previous failed attempt
+            # may leave stage-completion flags (e.g. "binary_chroot already done")
+            # that cause the next attempt to skip critical steps. lb clean removes
+            # binary and chroot directories but keeps config and cache, so the
+            # next attempt can bootstrap from cache and rebuild cleanly.
+            log_info "Cleaning live-build state before retry..."
+            lb clean || true
             log_info "Retrying in 10s..."
             sleep 10
         fi
