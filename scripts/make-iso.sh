@@ -260,95 +260,45 @@ log_info "Package list files in config/package-lists/:"
 find "$PACKAGE_LIST_DIR" -type f -exec sh -c 'echo "  $1:"; cat "$1"' _ {} \;
 
 # Build command
-STAGE_TIMEOUT=2700  # 45 minutes per stage
+BUILD_CMD="lb build --verbose"
+BUILD_TIMEOUT=2700  # 45 minutes
+MAX_BUILD_RETRIES=2
 
 if [[ "$DRY_RUN" == true ]]; then
-    log_info "[DRY RUN] lb bootstrap"
-    log_info "[DRY RUN] lb chroot"
-    log_info "[DRY RUN] lb binary"
+    log_info "[DRY RUN] $BUILD_CMD"
 else
-    # Run live-build stages separately for better diagnostics.
-    # Each stage has its own timeout to prevent indefinite hangs.
+    # Run the build with shell tracing, timeout, and retries.
+    # set -x shows every command executed, so we can see where it hangs.
     BUILD_SUCCESS=false
     for attempt in 1 2; do
-        log_info "=== Build attempt $attempt/2 ==="
-
-        # Stage 1: Bootstrap (debootstrap)
-        log_info "Stage 1/3: lb bootstrap (debootstrap)..."
+        log_info "=== Build attempt $attempt/$MAX_BUILD_RETRIES (timeout: ${BUILD_TIMEOUT}s) ==="
         rm -f /etc/resolv.conf
         cat > /etc/resolv.conf <<'RESOLV_EOF'
 nameserver 8.8.8.8
 nameserver 1.1.1.1
 RESOLV_EOF
-        if timeout "$STAGE_TIMEOUT" lb bootstrap; then
-            log_success "lb bootstrap completed."
+        set -x
+        if timeout "$BUILD_TIMEOUT" $BUILD_CMD; then
+            set +x
+            BUILD_SUCCESS=true
+            break
         else
+            set +x
             EXIT_CODE=$?
             if [[ $EXIT_CODE -eq 124 ]]; then
-                log_warning "lb bootstrap timed out after ${STAGE_TIMEOUT}s"
+                log_warning "Build attempt $attempt timed out after ${BUILD_TIMEOUT}s"
             else
-                log_warning "lb bootstrap failed with exit code $EXIT_CODE"
+                log_warning "Build attempt $attempt failed with exit code $EXIT_CODE"
             fi
-            if [[ $attempt -lt 2 ]]; then
+            if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
                 log_info "Retrying in 10s..."
                 sleep 10
-                continue
             fi
-            log_error "Build failed at bootstrap stage after $attempt attempts"
-            exit 1
         fi
-
-        # Stage 2: Chroot (packages + hooks)
-        log_info "Stage 2/3: lb chroot (packages and hooks)..."
-        rm -f /etc/resolv.conf
-        cat > /etc/resolv.conf <<'RESOLV_EOF'
-nameserver 8.8.8.8
-nameserver 1.1.1.1
-RESOLV_EOF
-        if timeout "$STAGE_TIMEOUT" lb chroot; then
-            log_success "lb chroot completed."
-        else
-            EXIT_CODE=$?
-            if [[ $EXIT_CODE -eq 124 ]]; then
-                log_warning "lb chroot timed out after ${STAGE_TIMEOUT}s"
-            else
-                log_warning "lb chroot failed with exit code $EXIT_CODE"
-            fi
-            if [[ $attempt -lt 2 ]]; then
-                log_info "Retrying in 10s..."
-                sleep 10
-                continue
-            fi
-            log_error "Build failed at chroot stage after $attempt attempts"
-            exit 1
-        fi
-
-        # Stage 3: Binary (ISO creation)
-        log_info "Stage 3/3: lb binary (create ISO)..."
-        if timeout "$STAGE_TIMEOUT" lb binary; then
-            log_success "lb binary completed."
-        else
-            EXIT_CODE=$?
-            if [[ $EXIT_CODE -eq 124 ]]; then
-                log_warning "lb binary timed out after ${STAGE_TIMEOUT}s"
-            else
-                log_warning "lb binary failed with exit code $EXIT_CODE"
-            fi
-            if [[ $attempt -lt 2 ]]; then
-                log_info "Retrying in 10s..."
-                sleep 10
-                continue
-            fi
-            log_error "Build failed at binary stage after $attempt attempts"
-            exit 1
-        fi
-
-        BUILD_SUCCESS=true
-        break
     done
 
     if [[ "$BUILD_SUCCESS" != "true" ]]; then
-        log_error "Build failed after 2 attempts"
+        log_error "Build failed after $MAX_BUILD_RETRIES attempts"
         exit 1
     fi
     log_success "Build completed successfully!"
