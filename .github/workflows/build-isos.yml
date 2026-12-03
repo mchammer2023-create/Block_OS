@@ -39,11 +39,6 @@ jobs:
         run: |
           sudo ./scripts/make-iso.sh --edition ${{ matrix.edition }} --build-dir ./build --output-dir ./output --keep-chroot --clean --verbose
 
-      - name: Generate checksums
-        run: |
-          cd ./output
-          sudo sh -c 'for img in BlockOS-${{ matrix.edition }}-*.iso BlockOS-${{ matrix.edition }}-*.img; do [ -e "$img" ] && sha256sum "$img" > "$img.sha256"; done'
-
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
