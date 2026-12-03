@@ -259,8 +259,8 @@ export DEBIAN_FRONTEND=noninteractive
 log_info "Package list files in config/package-lists/:"
 find "$PACKAGE_LIST_DIR" -type f -exec sh -c 'echo "  $1:"; cat "$1"' _ {} \;
 
-# Use stdbuf for line-buffered output so GitHub Actions receives progress
-BUILD_CMD="stdbuf -oL -eL lb build"
+# Build command (stdbuf doesn't work with Perl scripts like lb)
+BUILD_CMD="lb build"
 if [[ "$VERBOSE" == true ]]; then
     BUILD_CMD="$BUILD_CMD --verbose"
 fi
@@ -272,16 +272,26 @@ BUILD_TIMEOUT=2700
 if [[ "$DRY_RUN" == true ]]; then
     log_info "[DRY RUN] $BUILD_CMD"
 else
-    # Run the build with a timeout to prevent indefinite hangs
-    if timeout "$BUILD_TIMEOUT" $BUILD_CMD; then
+    # Run the build with a timeout and heartbeat so GitHub Actions sees progress
+    # even if lb build itself produces no output (it's a Perl script that may
+    # buffer output silently).
+    log_info "Starting lb build (timeout: ${BUILD_TIMEOUT}s)..."
+    timeout "$BUILD_TIMEOUT" $BUILD_CMD &
+    BUILD_PID=$!
+    while kill -0 "$BUILD_PID" 2>/dev/null; do
+        log_info "lb build still running..."
+        sleep 30
+    done
+    wait "$BUILD_PID"
+    BUILD_EXIT=$?
+    if [[ $BUILD_EXIT -eq 0 ]]; then
         log_success "Build completed successfully!"
     else
-        EXIT_CODE=$?
-        if [[ $EXIT_CODE -eq 124 ]]; then
+        if [[ $BUILD_EXIT -eq 124 ]]; then
             log_error "Build timed out after ${BUILD_TIMEOUT}s - likely network/DNS hang inside chroot"
             log_error "Check /etc/resolv.conf inside chroot and archive.ubuntu.com reachability"
         else
-            log_error "Build failed with exit code $EXIT_CODE"
+            log_error "Build failed with exit code $BUILD_EXIT"
         fi
         exit 1
     fi
