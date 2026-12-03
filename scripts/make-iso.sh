@@ -302,7 +302,7 @@ nameserver 8.8.8.8
 nameserver 1.1.1.1
 RESOLV_EOF
         set -x
-        if timeout "$BUILD_TIMEOUT" "${BUILD_CMD[@]}"; then
+        if timeout --kill-after=60 "$BUILD_TIMEOUT" "${BUILD_CMD[@]}"; then
             set +x
             BUILD_SUCCESS=true
             break
