@@ -43,8 +43,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: blockos-${{ matrix.edition }}-iso
-          path: ./output/BlockOS-${{ matrix.edition }}-*.{iso,img}
+          path: ./output/BlockOS-${{ matrix.edition }}-*.iso
           retention-days: 7
+      - name: Upload IMG artifact (if any)
+        uses: actions/upload-artifact@v4
+        with:
+          name: blockos-${{ matrix.edition }}-img
+          path: ./output/BlockOS-${{ matrix.edition }}-*.img
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Upload checksum artifact
         uses: actions/upload-artifact@v4
