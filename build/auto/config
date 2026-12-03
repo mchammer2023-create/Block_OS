@@ -56,7 +56,7 @@ lb config noauto \
     --apt-source-archives false \
     --binary-images iso-hybrid \
     --binary-filesystem fat32 \
-    --bootloader syslinux \
+    --bootloader grub-pc \
     --iso-application "BlockOS" \
     --iso-publisher "BlockOS Project" \
     --iso-volume "BlockOS_${EDITION}_$(date +%Y%m%d)" \
