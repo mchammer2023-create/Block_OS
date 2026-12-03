@@ -259,42 +259,50 @@ export DEBIAN_FRONTEND=noninteractive
 log_info "Package list files in config/package-lists/:"
 find "$PACKAGE_LIST_DIR" -type f -exec sh -c 'echo "  $1:"; cat "$1"' _ {} \;
 
-# Build command (stdbuf doesn't work with Perl scripts like lb)
+# Build command
 BUILD_CMD="lb build"
 if [[ "$VERBOSE" == true ]]; then
     BUILD_CMD="$BUILD_CMD --verbose"
 fi
 
-# Timeout for lb build (45 minutes) to prevent indefinite hangs
-# on network issues inside the chroot.
+# Timeout for a single lb build attempt (45 minutes)
 BUILD_TIMEOUT=2700
+MAX_BUILD_RETRIES=2
 
 if [[ "$DRY_RUN" == true ]]; then
     log_info "[DRY RUN] $BUILD_CMD"
 else
-    # Run the build with a timeout and heartbeat so GitHub Actions sees progress
-    # even if lb build itself produces no output (it's a Perl script that may
-    # buffer output silently).
-    log_info "Starting lb build (timeout: ${BUILD_TIMEOUT}s)..."
-    timeout "$BUILD_TIMEOUT" $BUILD_CMD &
-    BUILD_PID=$!
-    while kill -0 "$BUILD_PID" 2>/dev/null; do
-        log_info "lb build still running..."
-        sleep 30
-    done
-    wait "$BUILD_PID"
-    BUILD_EXIT=$?
-    if [[ $BUILD_EXIT -eq 0 ]]; then
-        log_success "Build completed successfully!"
-    else
-        if [[ $BUILD_EXIT -eq 124 ]]; then
-            log_error "Build timed out after ${BUILD_TIMEOUT}s - likely network/DNS hang inside chroot"
-            log_error "Check /etc/resolv.conf inside chroot and archive.ubuntu.com reachability"
+    # Run the build with retries for transient network/DNS failures
+    BUILD_SUCCESS=false
+    for attempt in $(seq 1 $MAX_BUILD_RETRIES); do
+        log_info "Starting lb build (attempt $attempt/$MAX_BUILD_RETRIES, timeout: ${BUILD_TIMEOUT}s)..."
+        if timeout "$BUILD_TIMEOUT" $BUILD_CMD; then
+            BUILD_SUCCESS=true
+            break
         else
-            log_error "Build failed with exit code $BUILD_EXIT"
+            EXIT_CODE=$?
+            if [[ $EXIT_CODE -eq 124 ]]; then
+                log_warning "Build attempt $attempt timed out after ${BUILD_TIMEOUT}s"
+            else
+                log_warning "Build attempt $attempt failed with exit code $EXIT_CODE"
+            fi
+            if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
+                log_info "Reconfiguring DNS and retrying in 10s..."
+                rm -f /etc/resolv.conf
+                cat > /etc/resolv.conf <<'RESOLV_EOF'
+nameserver 8.8.8.8
+nameserver 1.1.1.1
+RESOLV_EOF
+                sleep 10
+            fi
         fi
+    done
+
+    if [[ "$BUILD_SUCCESS" != "true" ]]; then
+        log_error "Build failed after $MAX_BUILD_RETRIES attempts"
         exit 1
     fi
+    log_success "Build completed successfully!"
 
     # Find and copy the ISO
     BUILT_ISO=$(find . -name "*.iso" -type f | head -1)
