@@ -9,9 +9,9 @@
 #   1. Apt preferences pin (Pin-Priority: -1) — apt won't install/upgrade it
 #   2. dpkg purge --force-all — remove it if already installed from bootstrap
 #   3. dpkg hold / apt-mark hold — dpkg/apt won't install it later
-#   4. /usr/sbin/flash-kernel as a directory — flash-kernel's postinst uses
-#      `ln -s` (without -f), which fails if the target exists as a file/symlink
-#      but succeeds by creating the link inside a directory
+#   4. dpkg-divert — divert /usr/sbin/flash-kernel so dpkg installs the
+#      symlink at a diverted path instead, leaving /usr/sbin/flash-kernel
+#      free for flash-kernel's postinst to create its own symlink
 
 cat > /etc/apt/preferences.d/99-no-flash-kernel <<'EOF'
 Package: flash-kernel
@@ -20,18 +20,16 @@ Pin-Priority: -1
 EOF
 
 # Purge flash-kernel if already installed (e.g. from bootstrap cache).
-# --force-all handles packages in any broken state.
 dpkg --purge --force-all flash-kernel 2>/dev/null || true
+dpkg --remove --force-all flash-kernel 2>/dev/null || true
 
 # Mark flash-kernel as held so dpkg/apt won't install it later
 echo "flash-kernel hold" | dpkg --set-selections 2>/dev/null || true
 apt-mark hold flash-kernel 2>/dev/null || true
 
-# Ensure /usr/sbin/flash-kernel is a directory. flash-kernel's postinst runs
-# `ln -s /usr/bin/flash-kernel /usr/sbin/flash-kernel` without -f. If the path
-# exists as a file/symlink, ln fails with "Already exists". If it's a directory,
-# ln creates the link inside it (/usr/sbin/flash-kernel/flash-kernel) instead.
-rm -rf /usr/sbin/flash-kernel 2>/dev/null || true
-mkdir -p /usr/sbin/flash-kernel 2>/dev/null || true
+# Divert /usr/sbin/flash-kernel so dpkg doesn't try to create the symlink
+# there when unpacking flash-kernel's .deb. This leaves the path free for
+# flash-kernel's postinst (ln -s without -f) to create its own symlink.
+dpkg-divert --add --rename --divert /usr/sbin/flash-kernel.diverted /usr/sbin/flash-kernel 2>/dev/null || true
 
 exit 0

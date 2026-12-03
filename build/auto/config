@@ -67,7 +67,7 @@ lb config noauto \
     --memtest none \
     --system live \
     --linux-flavours generic \
-    --linux-packages linux-image-generic \
+    --linux-packages linux-image \
     --verbose \
     "${@}"
 
