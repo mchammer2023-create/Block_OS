@@ -21,10 +21,21 @@ chmod +x /usr/sbin/policy-rc.d
 
 # Ensure start-stop-daemon is accessible to dpkg inside chroot.
 # dpkg calls start-stop-daemon during package upgrades/maintainer scripts,
-# but /sbin may not be in PATH inside the live-build chroot, causing:
-#   dpkg: error: 1 expected program not found in PATH or not executable
-if [[ -f /sbin/start-stop-daemon && ! -e /usr/bin/start-stop-daemon ]]; then
-    ln -sf /sbin/start-stop-daemon /usr/bin/start-stop-daemon
+# but /sbin may not be in PATH inside the live-build chroot. Additionally,
+# lb_chroot_dpkg remove deconfigures /sbin/start-stop-daemon during cleanup,
+# which would break a symlink. Create a standalone no-op wrapper at
+# /usr/bin/start-stop-daemon so dpkg can find it regardless of PATH or
+# cleanup. Service management is already blocked by policy-rc.d (exit 101),
+# so this wrapper just needs to exist and succeed.
+if [[ ! -e /usr/bin/start-stop-daemon ]]; then
+    cat > /usr/bin/start-stop-daemon <<'SSD_EOF'
+#!/bin/sh
+# No-op start-stop-daemon for live-build chroot.
+# dpkg calls this during package upgrades; service management is blocked
+# by policy-rc.d (exit 101) so this wrapper only needs to exist and exit 0.
+exit 0
+SSD_EOF
+    chmod +x /usr/bin/start-stop-daemon
 fi
 
 # Only wrap if not already wrapped
