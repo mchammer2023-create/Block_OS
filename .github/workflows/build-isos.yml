@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        edition: [lite, full]
+        edition: [lite]
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -41,13 +41,13 @@ jobs:
       - name: Generate checksums
         run: |
           cd ./output
-          sudo sh -c 'for iso in BlockOS-${{ matrix.edition }}-*.iso; do sha256sum "$iso" > "$iso.sha256"; done'
+          sudo sh -c 'for img in BlockOS-${{ matrix.edition }}-*.{iso,img}; do sha256sum "$img" > "$img.sha256"; done'
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: blockos-${{ matrix.edition }}-iso
-          path: ./output/BlockOS-${{ matrix.edition }}-*.iso
+          path: ./output/BlockOS-${{ matrix.edition }}-*.{iso,img}
           retention-days: 7
 
       - name: Upload checksum artifact
@@ -69,7 +69,7 @@ jobs:
 
       - name: Upload ISOs to release
         run: |
-          for f in ./artifacts/*/BlockOS-*.iso; do
+          for f in ./artifacts/*/BlockOS-*.{iso,img}; do
             gh release upload "$RELEASE_TAG" "$f"
           done
           for f in ./artifacts/*/BlockOS-*.sha256; do
