@@ -68,6 +68,7 @@ lb config noauto \
     --system live \
     --linux-flavours generic \
     --linux-packages linux-image-generic \
+    --debootstrap-options "--exclude=flash-kernel" \
     --verbose \
     "${@}"
 

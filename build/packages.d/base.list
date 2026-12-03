@@ -1,6 +1,11 @@
 # Base packages for BlockOS (both Lite and Full editions)
 # Lubuntu LTS base system
 
+# flash-kernel is excluded: on amd64 it is not needed (grub-pc handles
+# bootloader) and its postinst fails when /usr/sbin/flash-kernel symlink
+# already exists from the bootstrap cache (dpkg exit code 123).
+!flash-kernel
+
 # Core system
 live-boot
 live-config
