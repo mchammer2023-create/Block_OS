@@ -7,10 +7,21 @@ set -euo pipefail
 echo "Installing BlockOS Plymouth theme..."
 
 # ============================================================
-# 1. Install required tools
-# ============================================================
-apt-get update -qq
-apt-get install -y -qq librsvg2-bin plymouth > /dev/null
+# 1. Install required tools (with retry for transient network failures)
+for attempt in 1 2 3; do
+    if apt-get update -qq 2>/dev/null; then
+        break
+    fi
+    echo "apt-get update failed (attempt $attempt/3), retrying in 5s..."
+    sleep 5
+done
+for attempt in 1 2 3; do
+    if apt-get install -y -qq librsvg2-bin plymouth > /dev/null 2>&1; then
+        break
+    fi
+    echo "apt-get install failed (attempt $attempt/3), retrying in 5s..."
+    sleep 5
+done
 
 # ============================================================
 # 2. Build Plymouth theme - Copy script and generate assets
