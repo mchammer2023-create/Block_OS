@@ -287,7 +287,6 @@ if [[ "$VERBOSE" == "true" ]]; then
 else
     BUILD_CMD=(lb build)
 fi
-BUILD_TIMEOUT=2700  # 45 minutes
 MAX_BUILD_RETRIES=2
 
 if [[ "$DRY_RUN" == true ]]; then
