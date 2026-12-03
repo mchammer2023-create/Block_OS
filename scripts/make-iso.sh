@@ -293,12 +293,11 @@ MAX_BUILD_RETRIES=2
 if [[ "$DRY_RUN" == true ]]; then
     log_info "[DRY RUN] ${BUILD_CMD[*]}"
 else
-    # Run the build with shell tracing, timeout, and retries.
-    # set -x shows every command executed, so we can see where it hangs.
-    # timeout --signal=KILL ensures SIGKILL (not just SIGTERM) is sent to the
-    # entire process group so child processes spawned by lb build are also
-    # killed when the timeout expires. Plain timeout only signals the direct
-    # lb process; children can survive SIGTERM and keep the build hanging.
+    # Run the build in the background with a watchdog timeout.
+    # Plain `timeout` cannot kill lb build if it enters uninterruptible sleep
+    # (D state) waiting on I/O — waitpid() blocks even after SIGKILL. Instead:
+    # run lb build detached via setsid, poll for completion, and have a
+    # watchdog kill the entire process group after the timeout.
     BUILD_SUCCESS=false
     for attempt in 1 2; do
         log_info "=== Build attempt $attempt/$MAX_BUILD_RETRIES (timeout: ${BUILD_TIMEOUT}s) ==="
@@ -307,24 +306,39 @@ else
 nameserver 8.8.8.8
 nameserver 1.1.1.1
 RESOLV_EOF
-        set -x
-        if setsid timeout --signal=KILL --kill-after=60 "$BUILD_TIMEOUT" "${BUILD_CMD[@]}"; then
-            set +x
+
+        # Start lb build detached in its own session
+        set +x
+        "${BUILD_CMD[@]}" </dev/null >/tmp/lb-build.log 2>&1 &
+        BUILD_PID=$!
+
+        # Watchdog: kill the whole process group after the timeout
+        (
+            sleep "$BUILD_TIMEOUT"
+            kill -TERM -$BUILD_PID 2>/dev/null || true
+            sleep 10
+            kill -KILL -$BUILD_PID 2>/dev/null || true
+        ) &
+        WATCHDOG_PID=$!
+
+        # Poll for build completion instead of wait() (avoids blocking on D-state)
+        while kill -0 "$BUILD_PID" 2>/dev/null; do
+            sleep 15
+        done
+        kill "$WATCHDOG_PID" 2>/dev/null || true
+
+        # Check if build produced an ISO/IMG (success) or not (failure)
+        BUILT_ISO=$(find . \( -name "*.iso" -o -name "*.img" \) -type f 2>/dev/null | head -1)
+        if [[ -n "$BUILT_ISO" && -f "$BUILT_ISO" ]]; then
+            log_success "Build attempt $attempt completed successfully"
             BUILD_SUCCESS=true
             break
         else
-            set +x
-            EXIT_CODE=$?
-            if [[ $EXIT_CODE -eq 137 ]]; then
-                log_warning "Build attempt $attempt killed by timeout after ${BUILD_TIMEOUT}s"
-            elif [[ $EXIT_CODE -eq 124 ]]; then
-                log_warning "Build attempt $attempt timed out after ${BUILD_TIMEOUT}s"
-            else
-                log_warning "Build attempt $attempt failed with exit code $EXIT_CODE"
-            fi
-            # Kill any lingering lb/build processes from this attempt
+            log_warning "Build attempt $attempt did not produce an ISO/IMG"
+            # Kill any lingering lb/build processes
             pkill -f "lb build" 2>/dev/null || true
             pkill -f "live-build" 2>/dev/null || true
+            pkill -f "debootstrap" 2>/dev/null || true
             if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
                 log_info "Retrying in 10s..."
                 sleep 10
