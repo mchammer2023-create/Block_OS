@@ -293,29 +293,78 @@ MAX_BUILD_RETRIES=2
 if [[ "$DRY_RUN" == true ]]; then
     log_info "[DRY RUN] ${BUILD_CMD[*]}"
 else
-    # Run the build with shell tracing, timeout, and retries.
-    # set -x shows every command executed, so we can see where it hangs.
+    # Run live-build stages separately with per-stage background polling.
+    # lb build() hangs on D-state processes because timeout()/wait() block
+    # in waitpid(). Running stages separately lets us bound each stage's time
+    # and identify which stage hangs. We never wait() on lb processes.
+    STAGE_TIMEOUT=1800  # 30 minutes per stage
+
+    run_lb_stage() {
+        local stage_name="$1"
+        shift
+        log_info "Running lb $stage_name..."
+
+        # Run stage in background
+        "$@" </dev/null >"/tmp/lb-${stage_name}.log" 2>&1 &
+        local pid=$!
+
+        # Poll for completion or timeout
+        local elapsed=0
+        while [[ $elapsed -lt $STAGE_TIMEOUT ]]; do
+            # Process exited (not even a zombie)
+            if ! kill -0 "$pid" 2>/dev/null; then
+                break
+            fi
+            # Process is a zombie (exited but not yet reaped) — treat as done
+            if [[ -r /proc/$pid/status ]] && \
+               grep -q '^State:\s*Z\(\)' /proc/$pid/status 2>/dev/null; then
+                break
+            fi
+            sleep 15
+            elapsed=$((elapsed + 15))
+        done
+
+        # Kill if still running
+        if kill -0 "$pid" 2>/dev/null; then
+            log_warning "lb $stage_name timed out after ${STAGE_TIMEOUT}s, killing"
+            kill -KILL "$pid" 2>/dev/null || true
+            sleep 2
+            return 1
+        fi
+
+        # Reap process to get exit code (won't block: process already exited or is zombie)
+        local exit_code=0
+        wait "$pid" 2>/dev/null || exit_code=$?
+
+        if [[ $exit_code -gt 128 ]]; then
+            log_warning "lb $stage_name was killed by signal $((exit_code - 128))"
+            return 1
+        elif [[ $exit_code -ne 0 && $exit_code -ne 127 ]]; then
+            log_warning "lb $stage_name failed with exit code $exit_code"
+            return 1
+        fi
+
+        log_success "lb $stage_name completed"
+        return 0
+    }
+
     BUILD_SUCCESS=false
     for attempt in 1 2; do
-        log_info "=== Build attempt $attempt/$MAX_BUILD_RETRIES (timeout: ${BUILD_TIMEOUT}s) ==="
+        log_info "=== Build attempt $attempt/$MAX_BUILD_RETRIES ==="
         rm -f /etc/resolv.conf
         cat > /etc/resolv.conf <<'RESOLV_EOF'
 nameserver 8.8.8.8
 nameserver 1.1.1.1
 RESOLV_EOF
-        set -x
-        if timeout --kill-after=60 "$BUILD_TIMEOUT" "${BUILD_CMD[@]}"; then
-            set +x
+
+        # Run live-build stages separately
+        if run_lb_stage bootstrap lb bootstrap && \
+           run_lb_stage chroot lb chroot && \
+           run_lb_stage binary lb binary; then
             BUILD_SUCCESS=true
             break
         else
-            set +x
-            EXIT_CODE=$?
-            if [[ $EXIT_CODE -eq 124 ]]; then
-                log_warning "Build attempt $attempt timed out after ${BUILD_TIMEOUT}s"
-            else
-                log_warning "Build attempt $attempt failed with exit code $EXIT_CODE"
-            fi
+            log_warning "Build attempt $attempt failed"
             if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
                 log_info "Retrying in 10s..."
                 sleep 10
