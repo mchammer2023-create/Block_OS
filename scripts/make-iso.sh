@@ -362,7 +362,7 @@ RESOLV_EOF
         # Run live-build stages sequentially. Each stage is bounded by
         # STAGE_TIMEOUT. If any stage fails or no ISO/IMG is produced,
         # show the stage logs for debugging.
-        local bootstrap_rc=0 chroot_rc=0 binary_rc=0
+        bootstrap_rc=0 chroot_rc=0 binary_rc=0
         run_lb_stage bootstrap lb bootstrap || bootstrap_rc=$?
         run_lb_stage chroot lb chroot || chroot_rc=$?
         run_lb_stage binary lb binary || binary_rc=$?
