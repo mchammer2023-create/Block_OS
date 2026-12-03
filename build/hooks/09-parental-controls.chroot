@@ -136,8 +136,8 @@ User=root
 Group=root
 EOF
 
-# Enable timekpr-next service
-systemctl enable timekpr-next.service
+# Enable timekpr-next service (non-fatal: not installed in chroot, systemd not running)
+systemctl enable timekpr-next.service 2>/dev/null || true
 
 # Create a helper script for the Redstone Rewards daemon to add bonus time
 mkdir -p /usr/local/bin
@@ -230,8 +230,8 @@ Cache=yes
 CacheSize=10M
 EOF
 
-# Ensure systemd-resolved is enabled
-systemctl enable systemd-resolved.service
+# Ensure systemd-resolved is enabled (non-fatal in chroot)
+systemctl enable systemd-resolved.service 2>/dev/null || true
 
 # Create a NetworkManager dispatcher script to ensure DNS is applied on all connections
 mkdir -p /etc/NetworkManager/dispatcher.d
@@ -351,7 +351,7 @@ echo "DNS verification complete."
 EOF
 
 chmod +x /usr/local/bin/blockos-dns-verify
-systemctl enable blockos-dns-verify.service
+systemctl enable blockos-dns-verify.service 2>/dev/null || true
 
 # Create a parent-admin script to toggle SafeSearch / DNS (for Welcome app)
 cat > /usr/local/bin/blockos-parental-dns <<'EOF'
@@ -374,15 +374,15 @@ case "$ACTION" in
         ;;
     enable)
         echo "Enabling CleanBrowsing Family DNS..."
-        systemctl restart systemd-resolved
-        systemctl restart NetworkManager
+        systemctl restart systemd-resolved 2>/dev/null || true
+        systemctl restart NetworkManager 2>/dev/null || true
         /usr/local/bin/blockos-dns-verify
         ;;
     disable)
         echo "Disabling CleanBrowsing Family DNS (reverting to DHCP)..."
         rm -f /etc/systemd/resolved.conf.d/blockos-dns.conf
-        systemctl restart systemd-resolved
-        systemctl restart NetworkManager
+        systemctl restart systemd-resolved 2>/dev/null || true
+        systemctl restart NetworkManager 2>/dev/null || true
         ;;
     test)
         /usr/local/bin/blockos-dns-verify
@@ -445,7 +445,7 @@ echo "=== BlockOS Parental Controls Status ==="
 echo ""
 
 echo "1. timekpr-next:"
-if systemctl is-active --quiet timekpr-next; then
+if systemctl is-active --quiet timekpr-next 2>/dev/null; then
     echo "   Service: ACTIVE"
     timekpr-next --cli --user kid --info 2>/dev/null | head -20 || echo "   (kid user not yet configured in timekpr)"
 else

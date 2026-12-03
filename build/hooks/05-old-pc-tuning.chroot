@@ -506,8 +506,8 @@ EOF
 
 chmod +x /usr/lib/blockos/apply-edition-settings.sh
 
-# Enable the service
-systemctl enable blockos-edition-apply.service
+# Enable the service (non-fatal in chroot: systemd not running)
+systemctl enable blockos-edition-apply.service 2>/dev/null || true
 
 # 9. Disable unnecessary kernel modules from loading at boot
 echo "Configuring kernel module blacklist..."
