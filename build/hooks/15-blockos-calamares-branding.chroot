@@ -114,8 +114,8 @@ CALAMARES_SETTINGS="/etc/calamares"
 mkdir -p "$CALAMARES_SETTINGS"
 mkdir -p "$CALAMARES_SETTINGS/modules"
 
-# Copy settings.conf from branding
-cp "$CALAMARES_SRC/settings.conf" "$CALAMARES_SETTINGS/"
+# Copy settings.conf from branding (optional - may not exist)
+cp "$CALAMARES_SRC/settings.conf" "$CALAMARES_SETTINGS/" 2>/dev/null || true
 
 # Copy module configs from branding
 for module in users locale keyboard partition welcome summary install finished; do
