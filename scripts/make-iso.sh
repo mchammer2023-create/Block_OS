@@ -168,9 +168,7 @@ else
     cp "$BUILD_DIR/auto/config" auto/config
     chmod +x auto/config
     export EDITION="$EDITION"
-    # Disable Linux flavour/package auto-detection to prevent live-build
-    # from reading host DMI strings as package names on Ubuntu 26.04.
-    lb config --linux-flavours "" --linux-packages ""
+    lb config
 fi
 
 # Prepare package lists
@@ -302,24 +300,43 @@ else
     run_lb_stage() {
         local stage_name="$1"
         shift
-        log_info "Running lb $stage_name..."
+        local log_file="/tmp/lb-${stage_name}.log"
+        log_info "Running lb $stage_name (logging to ${log_file})..."
 
-        # Run stage in background
-        "$@" </dev/null >"/tmp/lb-${stage_name}.log" 2>&1 &
+        # Run stage in background, tee output to both log file and stdout
+        # so CI logs capture live-build progress. Use a subshell so tee
+        # doesn't interfere with $! capture.
+        (
+            "$@" 2>&1 | tee "$log_file"
+        ) </dev/null &
         local pid=$!
 
         # Poll for completion or timeout — never call wait() as it blocks
         # on D-state (uninterruptible sleep) processes.
         local elapsed=0
         while [[ $elapsed -lt $STAGE_TIMEOUT ]]; do
-            # Process exited (not even a zombie)
+            # Process fully gone (not even a zombie) — safe to wait() for exit code
             if ! kill -0 "$pid" 2>/dev/null; then
-                return 0
+                local exit_code=0
+                wait "$pid" 2>/dev/null || exit_code=$?
+                if [[ $exit_code -eq 0 ]]; then
+                    log_success "lb $stage_name completed"
+                else
+                    log_error "lb $stage_name failed with exit code $exit_code"
+                fi
+                return $exit_code
             fi
-            # Process is a zombie (exited but not yet reaped) — treat as done
+            # Process is a zombie (exited but not yet reaped) — wait() won't block
             if [[ -r /proc/$pid/status ]] && \
                grep -q '^State:\s*Z()' /proc/$pid/status 2>/dev/null; then
-                return 0
+                local exit_code=0
+                wait "$pid" 2>/dev/null || exit_code=$?
+                if [[ $exit_code -eq 0 ]]; then
+                    log_success "lb $stage_name completed"
+                else
+                    log_error "lb $stage_name failed with exit code $exit_code"
+                fi
+                return $exit_code
             fi
             sleep 15
             elapsed=$((elapsed + 15))
@@ -343,21 +360,30 @@ nameserver 1.1.1.1
 RESOLV_EOF
 
         # Run live-build stages sequentially. Each stage is bounded by
-        # STAGE_TIMEOUT. We don't check per-stage exit codes — instead we
-        # check for ISO output at the end, which avoids wait() blocking on
-        # D-state processes.
-        run_lb_stage bootstrap lb bootstrap
-        run_lb_stage chroot lb chroot
-        run_lb_stage binary lb binary
+        # STAGE_TIMEOUT. If any stage fails or no ISO/IMG is produced,
+        # show the stage logs for debugging.
+        local bootstrap_rc=0 chroot_rc=0 binary_rc=0
+        run_lb_stage bootstrap lb bootstrap || bootstrap_rc=$?
+        run_lb_stage chroot lb chroot || chroot_rc=$?
+        run_lb_stage binary lb binary || binary_rc=$?
 
-        # Check if ISO/IMG was produced (success indicator regardless of
-        # individual stage exit codes)
+        # Check if ISO/IMG was produced
         if find . \( -name "*.iso" -o -name "*.img" \) -type f 2>/dev/null | head -1 | grep -q .; then
             BUILD_SUCCESS=true
             break
         fi
 
         log_warning "Build attempt $attempt did not produce an ISO/IMG"
+        log_warning "Stage exit codes: bootstrap=$bootstrap_rc chroot=$chroot_rc binary=$binary_rc"
+        # Dump stage logs for debugging
+        for stage in bootstrap chroot binary; do
+            local stage_log="/tmp/lb-${stage}.log"
+            if [[ -f "$stage_log" ]]; then
+                log_warning "=== lb ${stage} log (last 50 lines) ==="
+                tail -50 "$stage_log" >&2 || true
+            fi
+        done
+
         if [[ $attempt -lt $MAX_BUILD_RETRIES ]]; then
             log_info "Retrying in 10s..."
             sleep 10
