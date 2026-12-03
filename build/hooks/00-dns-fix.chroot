@@ -1,0 +1,27 @@
+#!/bin/bash
+# Configure DNS resolution inside the live-build chroot.
+# GitHub runners may have intermittent DNS issues reaching archive.ubuntu.com.
+# Runs early (before apt-get-using hooks) so package installation works.
+set -euo pipefail
+
+echo "Configuring DNS resolution inside chroot..."
+
+# Write a regular resolv.conf (not a symlink to systemd-resolved)
+rm -f /etc/resolv.conf
+cat > /etc/resolv.conf <<'RESOLV_EOF'
+nameserver 8.8.8.8
+nameserver 1.1.1.1
+RESOLV_EOF
+
+# Test DNS resolution
+if ! getent hosts archive.ubuntu.com > /dev/null 2>&1; then
+    echo "WARNING: DNS resolution for archive.ubuntu.com failed, retrying..."
+    sleep 5
+    rm -f /etc/resolv.conf
+    cat > /etc/resolv.conf <<'RESOLV_EOF'
+nameserver 1.1.1.1
+nameserver 8.8.8.8
+RESOLV_EOF
+fi
+
+echo "DNS resolution configured."

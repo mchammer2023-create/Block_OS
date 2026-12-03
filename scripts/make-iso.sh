@@ -265,14 +265,24 @@ if [[ "$VERBOSE" == true ]]; then
     BUILD_CMD="$BUILD_CMD --verbose"
 fi
 
+# Timeout for lb build (45 minutes) to prevent indefinite hangs
+# on network issues inside the chroot.
+BUILD_TIMEOUT=2700
+
 if [[ "$DRY_RUN" == true ]]; then
     log_info "[DRY RUN] $BUILD_CMD"
 else
-    # Run the build
-    if $BUILD_CMD; then
+    # Run the build with a timeout to prevent indefinite hangs
+    if timeout "$BUILD_TIMEOUT" $BUILD_CMD; then
         log_success "Build completed successfully!"
     else
-        log_error "Build failed!"
+        EXIT_CODE=$?
+        if [[ $EXIT_CODE -eq 124 ]]; then
+            log_error "Build timed out after ${BUILD_TIMEOUT}s - likely network/DNS hang inside chroot"
+            log_error "Check /etc/resolv.conf inside chroot and archive.ubuntu.com reachability"
+        else
+            log_error "Build failed with exit code $EXIT_CODE"
+        fi
         exit 1
     fi
 
