@@ -244,17 +244,23 @@ log_warning "This will take 10-30 minutes depending on your system and network."
 # Configure DNS resolution inside the chroot (live-build copies /etc/resolv.conf
 # from the host during debootstrap). GitHub runners may have intermittent DNS
 # issues reaching archive.ubuntu.com, so use reliable public nameservers.
+# Remove any symlink (e.g. to systemd-resolved) and write a regular file.
 log_info "Configuring DNS resolution for chroot..."
+rm -f /etc/resolv.conf
 cat > /etc/resolv.conf <<'RESOLV_EOF'
 nameserver 8.8.8.8
 nameserver 1.1.1.1
 RESOLV_EOF
 
+# Prevent debconf from waiting for interactive input inside chroot
+export DEBIAN_FRONTEND=noninteractive
+
 # Debug: show all package list files that lb build will read
 log_info "Package list files in config/package-lists/:"
 find "$PACKAGE_LIST_DIR" -type f -exec sh -c 'echo "  $1:"; cat "$1"' _ {} \;
 
-BUILD_CMD="lb build"
+# Use stdbuf for line-buffered output so GitHub Actions receives progress
+BUILD_CMD="stdbuf -oL -eL lb build"
 if [[ "$VERBOSE" == true ]]; then
     BUILD_CMD="$BUILD_CMD --verbose"
 fi
