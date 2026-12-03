@@ -38,15 +38,15 @@ cp "$WELCOME_SRC/blockos-welcome" "$WELCOME_DST/"
 cp "$WELCOME_SRC/welcome_main.py" "$WELCOME_DST/"
 cp "$WELCOME_SRC/welcome_config.py" "$WELCOME_DST/"
 cp "$WELCOME_SRC/welcome_integrate.py" "$WELCOME_DST/"
-cp "$WELCOME_SRC/live_banner.py" "$WELCOME_DST/"
+cp "$WELCOME_SRC/live_banner.py" "$WELCOME_DST/" 2>/dev/null || true
 
 # Copy root integration wrapper
 cp "$WELCOME_SRC/blockos-welcome-integrate" /usr/bin/blockos-welcome-integrate
 chmod +x /usr/bin/blockos-welcome-integrate
 
 # Copy live banner entry point
-cp "$WELCOME_SRC/blockos-live-banner" /usr/bin/blockos-live-banner
-chmod +x /usr/bin/blockos-live-banner
+cp "$WELCOME_SRC/blockos-live-banner" /usr/bin/blockos-live-banner 2>/dev/null || true
+chmod +x /usr/bin/blockos-live-banner 2>/dev/null || true
 
 # Install polkit policy
 mkdir -p /usr/share/polkit-1/actions
@@ -104,13 +104,13 @@ cp "$WELCOME_SRC/blockos-welcome.desktop" "$SKEL_AUTOSTART/"
 # ============================================================
 DESKTOP_DIR="/etc/skel/Desktop"
 mkdir -p "$DESKTOP_DIR"
-cp "$WELCOME_SRC/blockos-install.desktop" "$DESKTOP_DIR/"
+cp "$WELCOME_SRC/blockos-install.desktop" "$DESKTOP_DIR/" 2>/dev/null || true
 
 # ============================================================
 # 6c. Install live banner autostart (shows only in live session)
 # ============================================================
-cp "$WELCOME_SRC/blockos-live-banner.desktop" "$AUTOSTART_DIR/"
-cp "$WELCOME_SRC/blockos-live-banner.desktop" "$SKEL_AUTOSTART/"
+cp "$WELCOME_SRC/blockos-live-banner.desktop" "$AUTOSTART_DIR/" 2>/dev/null || true
+cp "$WELCOME_SRC/blockos-live-banner.desktop" "$SKEL_AUTOSTART/" 2>/dev/null || true
 
 # ============================================================
 # 6. Install icon
