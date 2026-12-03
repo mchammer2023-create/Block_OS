@@ -19,6 +19,14 @@ exit 101
 POLICY_EOF
 chmod +x /usr/sbin/policy-rc.d
 
+# Ensure start-stop-daemon is accessible to dpkg inside chroot.
+# dpkg calls start-stop-daemon during package upgrades/maintainer scripts,
+# but /sbin may not be in PATH inside the live-build chroot, causing:
+#   dpkg: error: 1 expected program not found in PATH or not executable
+if [[ -f /sbin/start-stop-daemon && ! -e /usr/bin/start-stop-daemon ]]; then
+    ln -sf /sbin/start-stop-daemon /usr/bin/start-stop-daemon
+fi
+
 # Only wrap if not already wrapped
 if [[ -L /usr/bin/apt-get && "$(readlink /usr/bin/apt-get)" == "/usr/local/bin/apt-get-filter" ]]; then
     echo "apt-get filter already installed."
