@@ -259,13 +259,17 @@ export DEBIAN_FRONTEND=noninteractive
 log_info "Package list files in config/package-lists/:"
 find "$PACKAGE_LIST_DIR" -type f -exec sh -c 'echo "  $1:"; cat "$1"' _ {} \;
 
-# Build command
-BUILD_CMD="lb build --verbose"
+# Build command (verbose flag controls --verbose)
+if [[ "$VERBOSE" == "true" ]]; then
+    BUILD_CMD=(lb build --verbose)
+else
+    BUILD_CMD=(lb build)
+fi
 BUILD_TIMEOUT=2700  # 45 minutes
 MAX_BUILD_RETRIES=2
 
 if [[ "$DRY_RUN" == true ]]; then
-    log_info "[DRY RUN] $BUILD_CMD"
+    log_info "[DRY RUN] ${BUILD_CMD[*]}"
 else
     # Run the build with shell tracing, timeout, and retries.
     # set -x shows every command executed, so we can see where it hangs.
@@ -278,7 +282,7 @@ nameserver 8.8.8.8
 nameserver 1.1.1.1
 RESOLV_EOF
         set -x
-        if timeout "$BUILD_TIMEOUT" $BUILD_CMD; then
+        if timeout "$BUILD_TIMEOUT" "${BUILD_CMD[@]}"; then
             set +x
             BUILD_SUCCESS=true
             break
