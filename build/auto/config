@@ -54,10 +54,9 @@ lb config noauto \
     --apt-recommends false \
     --apt-secure true \
     --apt-source-archives false \
-    --binary-images iso-hybrid \
-    --binary-filesystem fat32 \
+    --binary-images hdd \
+    --binary-filesystem ext4 \
     --bootloader grub-pc \
-    --binary-options "--allow-limited-size" \
     --iso-application "BlockOS" \
     --iso-publisher "BlockOS Project" \
     --iso-volume "BlockOS_${EDITION}_$(date +%Y%m%d)" \

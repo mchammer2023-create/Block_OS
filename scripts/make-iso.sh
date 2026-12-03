@@ -54,6 +54,7 @@ REQUIREMENTS:
     - squashfs-tools
     - grub-pc-bin
     - syslinux
+    - e2fsprogs
     - xorriso
     - dosfstools
     - zstd
@@ -328,8 +329,8 @@ RESOLV_EOF
     fi
     log_success "Build completed successfully!"
 
-    # Find and copy the ISO
-    BUILT_ISO=$(find . -name "*.iso" -type f | head -1)
+    # Find and copy the ISO/IMG
+    BUILT_ISO=$(find . \( -name "*.iso" -o -name "*.img" \) -type f | head -1)
     if [[ -n "$BUILT_ISO" && -f "$BUILT_ISO" ]]; then
         log_info "Copying ISO to output directory..."
         cp "$BUILT_ISO" "$ISO_OUTPUT"

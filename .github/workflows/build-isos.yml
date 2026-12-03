@@ -27,7 +27,7 @@ jobs:
             sleep 5
           done
           for attempt in 1 2 3; do
-            if timeout 300 sudo apt-get install -y live-build debootstrap squashfs-tools grub-pc-bin xorriso dosfstools zstd syslinux; then
+            if timeout 300 sudo apt-get install -y live-build debootstrap squashfs-tools grub-pc-bin xorriso dosfstools zstd e2fsprogs syslinux; then
               break
             fi
             echo "apt-get install failed (attempt $attempt/3), retrying in 5s..."
