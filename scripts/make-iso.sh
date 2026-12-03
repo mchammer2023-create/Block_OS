@@ -377,7 +377,7 @@ RESOLV_EOF
         log_warning "Stage exit codes: bootstrap=$bootstrap_rc chroot=$chroot_rc binary=$binary_rc"
         # Dump stage logs for debugging
         for stage in bootstrap chroot binary; do
-            local stage_log="/tmp/lb-${stage}.log"
+            stage_log="/tmp/lb-${stage}.log"
             if [[ -f "$stage_log" ]]; then
                 log_warning "=== lb ${stage} log (last 50 lines) ==="
                 tail -50 "$stage_log" >&2 || true
