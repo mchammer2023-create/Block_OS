@@ -1,0 +1,8 @@
+#!/bin/bash
+# Remove flash-kernel symlink that conflicts with dpkg during chroot.
+# flash-kernel's postinst tries to create /usr/sbin/flash-kernel which
+# may already exist from the bootstrap cache, causing dpkg to fail with
+# "ln: failed to create symbolic link ... Already exists" (exit code 123).
+# Removing it before dpkg runs lets postinst create it fresh.
+rm -f /usr/sbin/flash-kernel
+exit 0
