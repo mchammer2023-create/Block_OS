@@ -321,10 +321,20 @@ RESOLV_EOF
         ) &
         WATCHDOG_PID=$!
 
-        # Poll for build completion instead of wait() (avoids blocking on D-state)
-        while kill -0 "$BUILD_PID" 2>/dev/null; do
+        # Poll for build completion with max wait (avoids infinite loop on D-state
+        # processes that kill -KILL cannot remove immediately).
+        MAX_WAIT=$((BUILD_TIMEOUT + 60))  # timeout + grace period for process to die
+        ELAPSED=0
+        while kill -0 "$BUILD_PID" 2>/dev/null && [[ $ELAPSED -lt $MAX_WAIT ]]; do
             sleep 15
+            ELAPSED=$((ELAPSED + 15))
         done
+        # Force-kill if still alive after max wait
+        if kill -0 "$BUILD_PID" 2>/dev/null; then
+            log_warning "Build process still alive after ${MAX_WAIT}s, force-killing"
+            kill -KILL -$BUILD_PID 2>/dev/null || true
+            sleep 5
+        fi
         kill "$WATCHDOG_PID" 2>/dev/null || true
 
         # Check if build produced an ISO/IMG (success) or not (failure)
