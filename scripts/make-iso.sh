@@ -241,6 +241,15 @@ fi
 log_info "Starting live-build build process..."
 log_warning "This will take 10-30 minutes depending on your system and network."
 
+# Configure DNS resolution inside the chroot (live-build copies /etc/resolv.conf
+# from the host during debootstrap). GitHub runners may have intermittent DNS
+# issues reaching archive.ubuntu.com, so use reliable public nameservers.
+log_info "Configuring DNS resolution for chroot..."
+cat > /etc/resolv.conf <<'RESOLV_EOF'
+nameserver 8.8.8.8
+nameserver 1.1.1.1
+RESOLV_EOF
+
 # Debug: show all package list files that lb build will read
 log_info "Package list files in config/package-lists/:"
 find "$PACKAGE_LIST_DIR" -type f -exec sh -c 'echo "  $1:"; cat "$1"' _ {} \;
