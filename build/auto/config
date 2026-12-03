@@ -56,7 +56,7 @@ lb config noauto \
     --apt-source-archives false \
     --binary-images iso-hybrid \
     --binary-filesystem fat32 \
-    --bootloader grub-efi \
+    --bootloader syslinux \
     --iso-application "BlockOS" \
     --iso-publisher "BlockOS Project" \
     --iso-volume "BlockOS_${EDITION}_$(date +%Y%m%d)" \
@@ -66,8 +66,8 @@ lb config noauto \
     --chroot-filesystem squashfs \
     --memtest none \
     --system live \
-    --linux-flavours "" \
-    --linux-packages "" \
+    --linux-flavours generic \
+    --linux-packages linux-image-generic \
     --verbose \
     "${@}"
 

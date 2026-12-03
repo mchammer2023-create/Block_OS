@@ -52,7 +52,7 @@ REQUIREMENTS:
     - live-build
     - debootstrap
     - squashfs-tools
-    - grub-efi-amd64-bin
+    - syslinux
     - xorriso
     - dosfstools
     - zstd
@@ -117,7 +117,7 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 # Check required tools
-REQUIRED_TOOLS=(lb debootstrap mksquashfs grub-mkrescue xorriso mkfs.fat zstd)
+REQUIRED_TOOLS=(lb debootstrap mksquashfs syslinux xorriso mkfs.fat zstd)
 for tool in "${REQUIRED_TOOLS[@]}"; do
     if ! command -v "$tool" &> /dev/null; then
         log_error "Required tool '$tool' not found. Please install it."

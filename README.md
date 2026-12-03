@@ -52,7 +52,7 @@ git clone https://github.com/mchammer2023-create/Block_OS.git
 cd Block_OS
 
 # Abhängigkeiten installieren (einmalig)
-sudo apt update && sudo apt install -y live-build qemu-system-x86 xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools squashfs-tools
+sudo apt update && sudo apt install -y live-build qemu-system-x86 xorriso grub-pc-bin syslinux isolinux mtools dosfstools squashfs-tools
 
 # Lite-Edition bauen (Standard)
 sudo ./scripts/make-iso.sh --edition lite
