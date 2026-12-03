@@ -38,10 +38,26 @@ REAL_APT_GET="/usr/bin/apt-get.real"
 if [[ "$1" == "install" ]]; then
     shift
     packages=()
+    prev_arg=""
     for arg in "$@"; do
-        # Options start with -; pass them through
+        # If the previous option takes an argument, pass this through as its value
+        case "$prev_arg" in
+            -o|--option|-c|--config-file)
+                packages+=("$arg")
+                prev_arg=""
+                continue
+                ;;
+        esac
+        # Options that take a separate argument: remember to skip next token
+        if [[ "$arg" == -o || "$arg" == --option || "$arg" == -c || "$arg" == --config-file ]]; then
+            packages+=("$arg")
+            prev_arg="$arg"
+            continue
+        fi
+        # Other options start with -; pass them through
         if [[ "$arg" == -* ]]; then
             packages+=("$arg")
+            prev_arg=""
             continue
         fi
         # Package name: check if it exists in the apt cache
@@ -50,6 +66,7 @@ if [[ "$1" == "install" ]]; then
         else
             echo "SKIPPING unknown package: $arg" >&2
         fi
+        prev_arg=""
     done
     if [[ ${#packages[@]} -gt 0 ]]; then
         exec "$REAL_APT_GET" install "${packages[@]}"
