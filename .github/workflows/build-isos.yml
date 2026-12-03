@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 180
     strategy:
       matrix:
-        edition: [lite]
+        edition: [lite, full]
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
