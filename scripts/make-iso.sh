@@ -237,6 +237,26 @@ if [[ -d "$INCLUDES_SRC" ]]; then
     fi
 fi
 
+# Ensure start-stop-daemon is available in the chroot for dpkg.
+# lb_chroot_dpkg remove deconfigures /sbin/start-stop-daemon during chroot
+# cleanup, and dpkg needs to find start-stop-daemon in PATH during package
+# upgrades/maintainer scripts in the binary phase. Deliver it via
+# config/includes.chroot so it's copied into the chroot before any dpkg
+# operations and survives dpkg cleanup (not a dpkg-managed file).
+mkdir -p "$LIVE_BUILD_DIR/config/includes.chroot/usr/bin"
+cat > "$LIVE_BUILD_DIR/config/includes.chroot/usr/bin/start-stop-daemon" <<'SSD_EOF'
+#!/bin/sh
+# No-op start-stop-daemon for live-build chroot.
+# dpkg calls start-stop-daemon during package upgrades/maintainer scripts,
+# but /sbin may not be in PATH inside the live-build chroot and
+# lb_chroot_dpkg remove deconfigures /sbin/start-stop-daemon during cleanup.
+# This file is delivered via config/includes.chroot (not a dpkg package), so
+# it survives dpkg cleanup. Service management is blocked by policy-rc.d
+# (exit 101), so this wrapper only needs to exist and exit 0.
+exit 0
+SSD_EOF
+chmod +x "$LIVE_BUILD_DIR/config/includes.chroot/usr/bin/start-stop-daemon"
+
 # Build the ISO
 log_info "Starting live-build build process..."
 log_warning "This will take 10-30 minutes depending on your system and network."
