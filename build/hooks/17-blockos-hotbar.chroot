@@ -24,7 +24,7 @@ for attempt in 1 2 3; do
 done
 
 # ============================================================
-# 2. Install hotbar app files
+# 2. Install hotbar app files (only if branding source exists)
 # ============================================================
 HOTBAR_SRC="/usr/share/blockos-branding/apps/hotbar"
 HOTBAR_DST="/usr/share/blockos-hotbar"
@@ -33,12 +33,13 @@ mkdir -p "$HOTBAR_DST"
 mkdir -p "$HOTBAR_DST/locale/de/LC_MESSAGES"
 mkdir -p "$HOTBAR_DST/locale/en/LC_MESSAGES"
 
-# Copy Python modules
-cp "$HOTBAR_SRC/blockos-hotbar" "$HOTBAR_DST/"
-cp "$HOTBAR_SRC/hotbar_main.py" "$HOTBAR_DST/"
-cp "$HOTBAR_SRC/hotbar_config.py" "$HOTBAR_DST/"
-
-chmod +x "$HOTBAR_DST/blockos-hotbar"
+# Copy Python modules (skip if branding source missing)
+if [ -d "$HOTBAR_SRC" ]; then
+    cp "$HOTBAR_SRC/blockos-hotbar" "$HOTBAR_DST/"
+    cp "$HOTBAR_SRC/hotbar_main.py" "$HOTBAR_DST/"
+    cp "$HOTBAR_SRC/hotbar_config.py" "$HOTBAR_DST/"
+    chmod +x "$HOTBAR_DST/blockos-hotbar"
+fi
 
 # Create wrapper script in /usr/bin
 cat > /usr/bin/blockos-hotbar << 'EOF'
@@ -63,25 +64,25 @@ msgfmt -o "$HOTBAR_DST/locale/en/LC_MESSAGES/blockos-hotbar.mo" \
 # 4. Install system config
 # ============================================================
 mkdir -p /etc/blockos
-cp "$HOTBAR_SRC/hotbar.yaml" /etc/blockos/hotbar.yaml
+cp "$HOTBAR_SRC/hotbar.yaml" /etc/blockos/hotbar.yaml 2>/dev/null || true
 
 # ============================================================
 # 5. Install autostart .desktop file (for kid user)
 # ============================================================
 AUTOSTART_DIR="/etc/xdg/autostart"
 mkdir -p "$AUTOSTART_DIR"
-cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$AUTOSTART_DIR/"
+cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$AUTOSTART_DIR/" 2>/dev/null || true
 
 # Also install to skel for new users
 SKEL_AUTOSTART="/etc/skel/.config/autostart"
 mkdir -p "$SKEL_AUTOSTART"
-cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$SKEL_AUTOSTART/"
+cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$SKEL_AUTOSTART/" 2>/dev/null || true
 
 # Kid's autostart dir
 KID_AUTOSTART="/home/kid/.config/autostart"
 mkdir -p "$KID_AUTOSTART"
-cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$KID_AUTOSTART/"
-chown kid:kid "$KID_AUTOSTART/blockos-hotbar.desktop"
+cp "$HOTBAR_SRC/blockos-hotbar.desktop" "$KID_AUTOSTART/" 2>/dev/null || true
+chown kid:kid "$KID_AUTOSTART/blockos-hotbar.desktop" 2>/dev/null || true
 
 # ============================================================
 # 6. Install icon

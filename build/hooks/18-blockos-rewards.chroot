@@ -31,6 +31,8 @@ REWARDS_DST="/usr/share/blockos-rewards"
 
 mkdir -p "$REWARDS_DST"
 
+# Copy Python modules (skip if branding source missing)
+if [ -d "$REWARDS_SRC" ]; then
 cp "$REWARDS_SRC/rewardsd.py" "$REWARDS_DST/"
 cp "$REWARDS_SRC/rewards_db.py" "$REWARDS_DST/"
 cp "$REWARDS_SRC/test_rewards.py" "$REWARDS_DST/"
@@ -45,6 +47,8 @@ cp "$REWARDS_SRC/parent_admin.py" "$REWARDS_DST/"
 cp "$REWARDS_SRC/blockos-parent-admin" "$REWARDS_DST/"
 chmod +x "$REWARDS_DST/blockos-rewards-shop"
 chmod +x "$REWARDS_DST/blockos-parent-admin"
+chmod +x "$REWARDS_DST/rewardsd.py"
+fi
 
 # Create wrapper scripts in /usr/bin
 cat > /usr/bin/blockos-rewards-shop << 'EOF'
@@ -63,8 +67,6 @@ exec python3 blockos-parent-admin "$@"
 EOF
 chmod +x /usr/bin/blockos-parent-admin
 
-chmod +x "$REWARDS_DST/rewardsd.py"
-
 # Create wrapper script in /usr/bin
 cat > /usr/bin/blockos-rewardsd << 'EOF'
 #!/bin/bash
@@ -77,7 +79,7 @@ chmod +x /usr/bin/blockos-rewardsd
 # 3. Install systemd service
 # ============================================================
 mkdir -p /etc/systemd/system
-cp "$REWARDS_SRC/blockos-rewardsd.service" /etc/systemd/system/blockos-rewardsd.service
+cp "$REWARDS_SRC/blockos-rewardsd.service" /etc/systemd/system/blockos-rewardsd.service 2>/dev/null || true
 
 # ============================================================
 # 4. Create DB directory
@@ -89,13 +91,13 @@ chmod 755 /var/lib/blockos
 # 5. Install system config
 # ============================================================
 mkdir -p /etc/blockos
-cp "$REWARDS_SRC/rewards.yaml" /etc/blockos/rewards.yaml
+cp "$REWARDS_SRC/rewards.yaml" /etc/blockos/rewards.yaml 2>/dev/null || true
 
 # ============================================================
 # 6. Install polkit policy for timekpr conversion
 # ============================================================
 mkdir -p /usr/share/polkit-1/actions
-cp "$REWARDS_SRC/org.blockos.rewards.timekpr.policy" /usr/share/polkit-1/actions/
+cp "$REWARDS_SRC/org.blockos.rewards.timekpr.policy" /usr/share/polkit-1/actions/ 2>/dev/null || true
 cp "$REWARDS_SRC/org.blockos.rewards.convert.policy" /usr/share/polkit-1/actions/ 2>/dev/null || true
 
 # ============================================================
