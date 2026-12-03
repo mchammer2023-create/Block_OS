@@ -1,19 +1,31 @@
 #!/bin/bash
-# Prevent flash-kernel from being installed during chroot.
+# Prevent flash-kernel from causing dpkg conflicts during chroot.
 # flash-kernel's postinst tries to create /usr/sbin/flash-kernel symlink,
-# which may already exist from the bootstrap cache or from a previous
-# dpkg operation, causing dpkg to fail with exit code 123
-# ("ln: failed to create symbolic link ... Already exists").
+# which may already exist from the bootstrap cache, causing dpkg to fail
+# with exit code 123 ("ln: failed to create symbolic link ... Already exists").
 # On amd64, flash-kernel is not needed (grub-pc handles bootloader).
-# Pin it to priority -1 so apt refuses to install it.
+#
+# Multi-layered defense:
+#   1. Apt preferences pin (Pin-Priority: -1) — apt won't install it
+#   2. dpkg purge — remove it if already installed from bootstrap
+#   3. dpkg hold / apt-mark hold — dpkg/apt won't install it later
+#   4. rm -f symlink — remove the symlink if it already exists
+
 cat > /etc/apt/preferences.d/99-no-flash-kernel <<'EOF'
 Package: flash-kernel
 Pin: release *
 Pin-Priority: -1
 EOF
 
-# Also remove the symlink if it already exists from the bootstrap cache,
-# to handle any package that might still try to create it.
+# Purge flash-kernel if already installed (e.g. from bootstrap cache).
+# --force-depends handles the case where other packages depend on it.
+dpkg --purge --force-depends flash-kernel 2>/dev/null || true
+
+# Mark flash-kernel as held so dpkg/apt won't install it later
+echo "flash-kernel hold" | dpkg --set-selections 2>/dev/null || true
+apt-mark hold flash-kernel 2>/dev/null || true
+
+# Remove the symlink if it still exists
 rm -f /usr/sbin/flash-kernel 2>/dev/null || true
 
 exit 0
